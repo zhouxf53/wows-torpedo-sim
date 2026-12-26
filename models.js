@@ -237,7 +237,7 @@ const wakeTex=noiseCanvas(256,(g,n)=>{
  }
 });
 wakeTex.wrapS=wakeTex.wrapT=THREE.ClampToEdgeWrapping;
-function buildShip(key){
+function buildProceduralShip(key){
  var d=TARGETS[key],L=d.len,B=d.beam;
  var g=buildHull(L,B,d.deck,key),deckY=g.userData.deckY;
  var S=B/23; /* 结构缩放 */
@@ -370,6 +370,76 @@ function buildShip(key){
  g.userData.mainTurrets=[t1,t2,t3];
  batchShipParts(g,g.userData.mainTurrets);
  return g;
+}
+const YAMATO_WATERLINE=-0.184;
+const YAMATO_HEIGHT_RATIO=0.92;
+const YAMATO_FUNNEL=new THREE.Vector3(0,0.122,-0.065);
+function decodeBase64(str){
+ const raw=atob(str),bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ return bytes.buffer;
+}
+function mountYamatoGLB(root,fallback,gltf){
+ const model=gltf.scene,d=TARGETS.yamato;
+ model.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(model);
+ const size=bounds.getSize(new THREE.Vector3());
+ const center=bounds.getCenter(new THREE.Vector3());
+ if(!(size.x>0&&size.y>0&&size.z>0))return;
+ const sx=d.beam/size.x,sz=d.len/size.z,sy=sz*YAMATO_HEIGHT_RATIO;
+ model.scale.set(sx,sy,sz);
+ model.position.set(-center.x*sx,-YAMATO_WATERLINE*sy,-center.z*sz);
+ model.traverse(node=>{
+  if(!node.isMesh)return;
+  node.castShadow=true;node.receiveShadow=true;
+  const mats=Array.isArray(node.material)?node.material:[node.material];
+  mats.forEach(m=>{
+   if(!m)return;
+   if('metalness' in m)m.metalness=0.28;
+   if('roughness' in m)m.roughness=0.84;
+   if(m.map)m.map.anisotropy=4;
+   if(m.normalMap){
+    m.normalMap.anisotropy=4;
+    if(m.normalScale)m.normalScale.set(0.75,0.75);
+   }
+   m.needsUpdate=true;
+  });
+ });
+ const funnel=new THREE.Vector3(
+  (YAMATO_FUNNEL.x-center.x)*sx,
+  (YAMATO_FUNNEL.y-YAMATO_WATERLINE)*sy,
+  (YAMATO_FUNNEL.z-center.z)*sz
+ );
+ fallback.removeFromParent();
+ root.add(model);
+ root.userData.mainTurrets=[];
+ root.userData.exhaust=[addExhaust(root,funnel)];
+ root.userData.modelSource='glb';
+ if(typeof renderer!=='undefined'&&typeof camera!=='undefined'&&typeof scene!=='undefined'){
+  root.userData.exhaust.forEach(u=>u(water.time.value));
+  renderer.render(scene,camera);
+ }
+}
+function buildShip(key){
+ const fallback=buildProceduralShip(key);
+ if(key!=='yamato'||typeof THREE.GLTFLoader!=='function')return fallback;
+ const root=new THREE.Group();
+ root.add(fallback);
+ root.userData.mainTurrets=fallback.userData.mainTurrets;
+ root.userData.exhaust=fallback.userData.exhaust;
+ root.userData.deckY=fallback.userData.deckY;
+ root.userData.H=fallback.userData.H;
+ root.userData.modelSource='procedural';
+ const onError=()=>{root.userData.modelSource='procedural';};
+ try{
+  const loader=new THREE.GLTFLoader();
+  if(typeof yamatoGLB==='string'&&yamatoGLB.length){
+   loader.parse(decodeBase64(yamatoGLB),'',gltf=>mountYamatoGLB(root,fallback,gltf),onError);
+  }else if(location.protocol!=='file:'){
+   loader.load('assets/yamato.glb',gltf=>mountYamatoGLB(root,fallback,gltf),undefined,onError);
+  }
+ }catch(e){onError();}
+ return root;
 }
 /* ---------- 飞机 ---------- */
 var crossTex=noiseCanvas(128,function(g,s){

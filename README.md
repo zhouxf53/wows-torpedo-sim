@@ -52,11 +52,12 @@
 
 ## TODO
 
-- [ ] **大和号外观重做**。依据历史资料重建舰体线型、舰桥、主炮塔、甲板与烟囱细节，改善舰体材质和烟雾。保留 263 m × 38.9 m 的训练尺度并验证受击判定和跟随镜头。仅使用原创或授权素材。
+- [x] **大和号外观重做**。已内嵌历史比例 3D 舰体网格（`assets/yamato.js`，263 m × 38.9 m，水线、舰桥、烟囱与三座三联装主炮塔对齐，程序化舰体保留为回退）。后续可按需扩展至塞勒姆、岛风或拆分子炮塔动画。
 
 ## 素材
 
 - Three.js r186 来自原仓库内嵌包，见 [MIT 许可证](assets/three.LICENSE.txt)。
 - 天空贴图取自 Greg Zaal 与 Jarod Guest 的 [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)，Poly Haven CC0。缩放、裁切并内嵌以支持离线打开。
+- 大和号 3D 模型（`assets/yamato.js`）为项目原创生成并压缩内嵌的 glTF 2.0（GLB）网格，贴图压缩为 1K/512 JPEG 以支持直接打开 `index.html` 与 GitHub Pages 快速加载；缺失或解析失败时自动回退至 `models.js` 程序化舰体。
 
 非官方个人训练项目，与 Wargaming 无关联。

@@ -18,7 +18,7 @@ Open [the trainer](https://zhouxf53.github.io/wows-torpedo-sim/) or index.html. 
 | flight.js | Controls, boost, demo, camera, HUD and fixed 60 Hz update loop |
 | tests/ | Browser regression checks run against the actual game in a local iframe |
 
-The browser loads classic scripts in dependency order. Keep that order when editing. The Three.js bundle and the CC0 sky are local in assets/. GitHub Pages serves the static project from main.
+The browser loads classic scripts in dependency order. Keep that order when editing. The Three.js bundle, CC0 sky and embedded Yamato GLB mesh are local in assets/. GitHub Pages serves the static project from main.
 
 ## Test before publishing
 
@@ -29,7 +29,7 @@ The browser loads classic scripts in dependency order. Keep that order when edit
 
 ## Known limits and follow-up
 
-- **TODO · Yamato art**. See the [README](README.md#todo). The first visual pass added plated steel, more bridge and deck fittings, exhaust and trails. The next pass should compare the hull sheer, pagoda bridge, gun housings and funnel against historical references. Static ship parts are merged for rendering. Keep animating elements out of the merged geometry. Check broadside, overhead and close follow views. Keep hit geometry and displayed waterline aligned.
+- **Yamato 3D model**. `assets/yamato.js` embeds a static historical-proportion glTF 2.0 (GLB) Yamato mesh normalized to 263 × 38.9 m with waterline and funnel smoke aligned; `models.js` keeps the procedural Yamato as an immediate/offline fallback. Salem and Shimakaze still use procedural hulls, and Yamato's static GLB turrets do not independently rotate. Check broadside, overhead and close follow views after any ship visual change.
 - The default represents a single two-plane attack flight. Returning to setup replaces carrier deck operations. There is no full squadron economy, active AA damage, or multiplayer. The three-plane BT 1000 configuration deliberately preserves legacy practice settings.
 - The PC controls and Lexington data are sourced in README. Handling curves, boost duration, timings and damage remain approximations. Calibrate against player-provided replay timings before claiming patch parity.
 - Demo timing is calculated from the initial separation and target speed. The 9 km range is an exercise design choice. The speed-dependent turn rate, response and descent curves need replay calibration. Evasion is for manual practice. The lead cue assumes constant velocity. The aircraft use positive Z forward, so screen-right turns decrease heading.

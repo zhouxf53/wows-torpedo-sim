@@ -112,6 +112,35 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  check(G.evadeAI.detected,'evade detects incoming torpedo bombers');
  check(Math.abs(Math.cos(G.shipHeading-Math.atan2(G.planePos.x-G.shipPos.x,G.planePos.z-G.shipPos.z)))>.55,'evade turns to comb torpedo bombers');
  $('evade').checked=false;
+ // Random approach angle respects requested range.
+ setup('db-midway','random',5000,'yamato','real');
+ check(Math.abs(G.initialDistance-5000)<.5,'random approach honors range');
+ // Hit ribbons & rolling session stats accumulate manual strikes and ignore demo.
+ const prevPasses=sessionStats.passes;
+ setup('db-richthofen','bow',0,'yamato','real');
+ advance(G.demoDive);click();advance(squad().releaseAt);click();advance(3);
+ check($('ribbons').children.length>0,'hit ribbons appear on impact');
+ check(sessionStats.passes===prevPasses+1,'session stats record manual run');
+ setup('db-richthofen','bow',0,'yamato','real');
+ check($('ribbons').children.length===0,'ribbons clear on retry');
+ setDemo(true);advance(G.demoRelease+3);
+ check(sessionStats.passes===prevPasses+1,'demo runs do not alter session stats');
+ // Active AA flak spawns 3D clouds, reduces payload on plane loss, and resolves wipeout.
+ $('flak').checked=true;
+ setup('db-midway','bow',5000,'salem','real');
+ advance(4.5);
+ check(flakPool.some(c=>c.active),'active flak spawns 3D clouds');
+ check(G.planeHp.some(h=>h<squad().hp),'active AA damages planes');
+ $('flak').checked=false;
+ setup('db-midway','bow',0,'salem','real');
+ damagePlane(0,99999,false);
+ click();advance(squad().releaseAt);click();
+ check(G.fired===4,'downed plane reduces released bomb count');
+ setup('db-midway','bow',0,'salem','real');
+ for(let i=0;i<G.planeHp.length;i++)damagePlane(i,99999,false);
+ check(G.phase==='result'&&G.report?.lost,'squadron wipeout resolves cleanly');
+ $('muteBtn').click();check(audioMuted,'mute toggles audio off');
+ $('muteBtn').click();check(!audioMuted,'mute toggles audio back on');
  key('f');$('diveTab').click();
  check(!approach.hidden&&!$('approachRow').hidden&&$('diveTab').getAttribute('aria-pressed')==='true','dive menu');
  $('torpTab').click();

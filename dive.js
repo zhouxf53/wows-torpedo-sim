@@ -79,7 +79,8 @@ function plannedDive(s,speed){
 function setupBombPass(range){
  const s=squad(),speed=s.cruise*s.spdFactor;
  G.approach=$('approachSel').value;
- G.shipHeading={bow:Math.PI,stern:0,cross:-Math.PI/2}[G.approach];
+ const fixed={bow:Math.PI,stern:0,cross:-Math.PI/2};
+ G.shipHeading=G.approach==='random'?(Math.random()*Math.PI*2-Math.PI):fixed[G.approach];
  const targetSpeed=fwd(G.shipHeading).multiplyScalar(shipSpeedKn()*KNOT);
  const planned=plannedDive(s,speed);
  // Solve |relative position at the start of the exercise| = requested range.
@@ -151,15 +152,18 @@ function sampleBomb(shot,s,random=Math.random){
   .addScaledVector(shot.right,Math.sin(a)*r*shot.width);
 }
 function releaseBombs(){
- const s=squad(),shot=diveSolution(),total=s.count*s.payload;
- const volley={total,hits:0,damage:0,fires:0,impacts:[],shot,
+ const s=squad(),shot=diveSolution();
+ const alive=planeMeshes.filter((_,i)=>!G.planeHp||G.planeHp[i]>0);
+ if(!alive.length)return;
+ const total=alive.length*s.payload;
+ const volley={total,hits:0,damage:0,fires:0,citadels:0,impacts:[],shot,
   height:G.alt,heading:G.heading,accuracy:G.acc,releaseTime:G.time};
  G.releaseHeading=G.heading;
  G.releaseCenter=shot.center.clone();
  G.releaseTime=shot.fall;
  G.fired=total;
  G.following=$('follow').checked;
- planeMeshes.forEach(plane=>{
+ alive.forEach(plane=>{
   const rack=plane.userData.payload;
   for(let i=0;i<s.payload;i++){
    const start=rack.children[i].getWorldPosition(new THREE.Vector3());
@@ -173,6 +177,7 @@ function releaseBombs(){
  });
  G.phase='run';G.phaseT=0;G.messageTime=0;
  noiseBurst(.26,.07,1200);
+ playBombWhistle(shot.fall);
 }
 
 // Training damage model. Horizontal armor is divided into end plating,
@@ -199,9 +204,11 @@ function impactBomb(b){
  const kind=classifyBomb(s,G.shipKey,loc,v.shot.impactAngle);
  v.impacts.push({...loc,kind});
  if(kind==='miss'){
-  burst(b.end.clone().setY(.4),52,26,1.05,[.9,.97,1],42,1.4);
+  burst(b.end.clone().setY(.4),60,30,1.25,[.9,.97,1],44,1.9);
  }else{
   v.hits++;G.hits++;
+  if(kind==='citadel')v.citadels++;
+  addRibbon(kind,1);
   const ratio=bombResults[kind][1];
   const damage=Math.round(s.damage*ratio);
   if(damage>0&&G.shipHp>0){
@@ -214,18 +221,21 @@ function impactBomb(b){
    if(!G.fires[zone]){
     G.fires[zone]=G.shipKey==='yamato'?60:30;
     v.fires++;
+    addRibbon('fire',1);
    }
   }
-  burst(b.end,74,35,1.2,[1,.57,.24],28,1);
-  fireball(b.end,damage?72:28);
+  burst(b.end,kind==='citadel'?110:74,kind==='citadel'?44:35,1.3,[1,.57,.24],28,1.2);
+  fireball(b.end,kind==='citadel'?98:damage?72:30);
  }
  if(v.impacts.length===v.total){
-  G.shake=reduced?0:v.hits?.37:.08;
-  noiseBurst(.65,.14,v.hits?370:750);
+  G.shake=reduced?0:v.citadels?.55:v.hits?.37:.08;
+  if(v.citadels)playCitadelSound();
+  else noiseBurst(.65,.14,v.hits?370:750);
   G.phase='result';G.phaseT=0;
-  if(v.damage>0)spawnDmg(v.shot.center.clone().setY(deckHeight()+28),'−'+fmt(v.damage),'');
+  if(v.damage>0)spawnDmg(v.shot.center.clone().setY(deckHeight()+28),(v.citadels?'核心区 ':'')+'−'+fmt(v.damage),'');
   G.report=v;
   showBombReport(v);
+  if(typeof recordSessionResult==='function')recordSessionResult(v);
  }
 }
 function updateBombs(dt){

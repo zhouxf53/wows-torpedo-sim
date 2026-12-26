@@ -30,9 +30,11 @@ function rebuildFormation(){
   p.position.fromArray(offsets);
   p.userData.offset=p.position.clone();
   p.userData.payload.visible=true;
+  p.visible=true;
   p.rotation.set(0,0,0);
   formation.add(p);
  });
+ G.planeHp=planeMeshes.map(()=>s.hp);
 }
 function rebuildShip(){
  if(shipMesh)scene.remove(shipMesh);
@@ -78,16 +80,20 @@ function resetGame(){
    tactic:Math.random()<.55?0:1,jukeDone:false,throttle:1,
    lastPhase:'cruise',diveReactAt:Infinity
   },
-  shake:0,floodT:0,fires:[0,0,0,0],dotAcc:0,sinking:0,
+  shake:0,flakHitFlash:0,floodT:0,fires:[0,0,0,0],dotAcc:0,sinking:0,
   fired:0,hits:0,totalDamage:0,paused:false,following:false,report:null,
   message:'',messageTime:0,look:0,lookPitch:0
  });
+ G.planeHp=Array(s.count).fill(s.hp);
  const range=Number($('rangeSel').value);
  if(isTorp())setupTorpedoPass(s,range);
  else setupBombPass(range);
  $('hud').classList.toggle('diveMode',!isTorp());
+ $('hud').classList.remove('flakHit');
  $('bombReport').hidden=true;
  $('bombSight').style.display='none';
+ clearRibbons();
+ clearFlakClouds();
  clearProjectiles();
  rebuildFormation();
  rebuildShip();
@@ -281,16 +287,18 @@ function clearProjectiles(){
 function dropWeapons(){
  if(!isTorp())return releaseBombs();
  const s=squad();
- const volley={total:s.count,resolved:0,hits:0,damage:0,duds:0,fires:0,floods:0,longs:[],lats:[]};
+ const aliveIdx=planeMeshes.map((_,i)=>i).filter(i=>!G.planeHp||G.planeHp[i]>0);
+ if(!aliveIdx.length)return;
+ const volley={total:aliveIdx.length,resolved:0,hits:0,damage:0,duds:0,fires:0,floods:0,longs:[],lats:[],items:[]};
  const solution=torpedoSolution();
  const center=entryPoint();
  const fall=fallTime();
- G.fired=s.count;
+ G.fired=aliveIdx.length;
  G.releaseHeading=G.heading;
  G.releaseCenter=center;
  G.releaseTime=fall;
  G.following=$('follow').checked;
- for(let i=0;i<s.count;i++){
+ for(const i of aliveIdx){
   const start=planeMeshes[i].userData.payload.getWorldPosition(new THREE.Vector3());
   const common={start,pos:start.clone(),elapsed:0,fall,volley};
   const line=solution.lines[i];
@@ -331,25 +339,34 @@ function damageShip(amount,pos,volley,display=true){
  if(display)spawnDmg(pos,'−'+fmt(amount),'');
  if(G.shipHp<=0&&G.sinking===0){
   G.sinking=.001;showMsg('击沉 '+TARGETS[G.shipKey].name+'！');
+  addRibbon('sunk',1);playSunkHorn();
   const at=G.shipPos.clone().setY(16);
   burst(at,240,60,2.4,[1,.55,.2],26,1);fireball(at,180);
   noiseBurst(1.6,.24,420);G.shake=reduced?0:1.2;
  }
 }
-function resolveVolleyItem(volley,long,lat){
+function resolveVolleyItem(volley,long,lat,outcome){
  volley.resolved++;volley.longs.push(long);volley.lats.push(lat);
+ if(volley.items)volley.items.push({kind:outcome||'miss',long,lat});
  if(volley.resolved<volley.total)return;
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const lo=avg(volley.longs),la=avg(volley.lats);
+ const d=TARGETS[G.shipKey];
  let feedback='';
  if(volley.duds)feedback=volley.duds+' 枚未解锁 · 下次更早投放';
  else if(volley.hits===volley.total)feedback='全部命中 · 保持这个提前量';
- else if(Math.abs(lo)>TARGETS[G.shipKey].len*.32)feedback=(lo>0?'偏向舰艏 · 减少提前量':'偏向舰艉 · 增加提前量')+' '+fmt(Math.abs(lo))+' m';
+ else if(Math.abs(lo)>d.len*.32)feedback=(lo>0?'偏向舰艏 · 减少提前量':'偏向舰艉 · 增加提前量')+' '+fmt(Math.abs(lo))+' m';
  else feedback='最近点偏'+(la>0?'右':'左')+'舷 '+fmt(Math.abs(la))+' m · 调整进场角度';
  G.report={...volley,feedback};
  G.phase='result';G.phaseT=0;
- $('settle').innerHTML='<b>命中 '+volley.hits+' / '+volley.total+'</b>　直接伤害 '+fmt(volley.damage)+'<br>'+feedback;
+ const pills=(volley.items||[]).map((it,idx)=>{
+  const zone=it.long>d.len*.18?'舰艏':it.long<-d.len*.18?'舰艉':'中段';
+  const text=it.kind==='hit'?zone+'命中':it.kind==='dud'?'未解锁哑弹':(it.long>0?'偏艏 ':'偏艉 ')+fmt(Math.abs(it.long))+' m';
+  return '<span class="torpPill '+it.kind+'">#'+(idx+1)+' '+text+'</span>';
+ }).join('');
+ $('settle').innerHTML='<b>命中 '+volley.hits+' / '+volley.total+'</b>　直接伤害 '+fmt(volley.damage)+'<br>'+feedback+(pills?'<div class="torpStrip">'+pills+'</div>':'');
  $('settle').style.display='block';
+ if(typeof recordSessionResult==='function')recordSessionResult(G.report);
 }
 function updateTorps(dt){
  const d=TARGETS[G.shipKey],s=squad();
@@ -364,7 +381,7 @@ function updateTorps(dt){
   t.pos.copy(t.origin).addScaledVector(fwd(t.heading),t.run).setY(.45);
 
   if(!t.armed&&t.run>=s.arming){
-   t.armed=true;if(t.tri)t.tri.visible=true;beep(1180,0.16,'sine',0.05);
+   t.armed=true;if(t.tri)t.tri.visible=true;playTorpArmSound();
    burst(t.pos,16,9,0.7,[0.45,1,0.6],18,1);
   }
   t.mesh.position.copy(t.pos);t.mesh.rotation.set(0,t.heading,0);
@@ -381,29 +398,34 @@ function updateTorps(dt){
   if(dist<t.closest){t.closest=dist;t.closeLong=loc.long;t.closeLat=loc.lat;}
   var hitHull=Math.abs(loc.long)<d.len/2&&Math.abs(loc.lat)<d.beam*.5*hullProfile(.5+loc.long/d.len)+.55;
   if(hitHull&&G.sinking===0){
+   let outcome='dud';
    if(t.armed){
+    outcome='hit';
     var dmg=s.damage*(1-d.tds);
-    burst(new THREE.Vector3(t.pos.x,10,t.pos.z),190,52,2.0,[1,0.6,0.22],30,1);
-    burst(new THREE.Vector3(t.pos.x,4,t.pos.z),130,34,1.8,[0.92,0.97,1],38,1.25);
-    fireball(new THREE.Vector3(t.pos.x,16,t.pos.z),105);
+    burst(new THREE.Vector3(t.pos.x,10,t.pos.z),190,52,2.0,[1,0.6,0.22],30,1.2);
+    burst(new THREE.Vector3(t.pos.x,4,t.pos.z),160,42,2.1,[0.92,0.97,1],38,2.1);
+    fireball(new THREE.Vector3(t.pos.x,16,t.pos.z),115);
     noiseBurst(0.9,0.30,520);G.shake=Math.max(G.shake,reduced?0:0.75);
     showMsg('鱼雷命中！');
+    addRibbon('torp',1);
     damageShip(dmg,new THREE.Vector3(t.pos.x,26,t.pos.z),t.volley);
     if(Math.random()*100<s.flood&&G.sinking===0){
      G.floodT=30;if(t.volley)t.volley.floods++;
+     addRibbon('flood',1);
      showMsg('命中并造成进水！');
     }
    }else{
-    t.volley.duds++;spawnDmg(new THREE.Vector3(t.pos.x,24,t.pos.z),'未解锁 · 哑弹','dud');
+    t.volley.duds++;addRibbon('dud',1);
+    spawnDmg(new THREE.Vector3(t.pos.x,24,t.pos.z),'未解锁 · 哑弹','dud');
     showMsg('未解锁撞击——不爆炸！');
     burst(t.pos,50,20,1.1,[0.85,0.92,0.95],34,1);beep(190,0.3,'square',0.05);
    }
-   resolveVolleyItem(t.volley,loc.long,loc.lat);
+   resolveVolleyItem(t.volley,loc.long,loc.lat,outcome);
    removeWeapon(t);torps.splice(i,1);continue;
   }
   var passedShip=(G.shipPos.x-t.pos.x)*Math.sin(t.heading)+(G.shipPos.z-t.pos.z)*Math.cos(t.heading)<-260;
   if(t.run>=s.torpRange||(t.run>250&&(passedShip||(t.closest<1100&&dist>t.closest+620)))){
-   resolveVolleyItem(t.volley,t.closeLong,t.closeLat);
+   resolveVolleyItem(t.volley,t.closeLong,t.closeLat,'miss');
    removeWeapon(t);torps.splice(i,1);
   }
  }
@@ -546,31 +568,123 @@ function updateShip(dt){
  }
 }
 var aaTimer=0,flakTimer=0;
+const AA_PROFILES={
+ salem:{range:5400,minRange:520,wallEvery:1.35,puffs:4,flakPct:.44,dps:95,radius:46},
+ yamato:{range:4800,minRange:520,wallEvery:1.75,puffs:3,flakPct:.38,dps:62,radius:44},
+ shimakaze:{range:3600,minRange:480,wallEvery:2.35,puffs:2,flakPct:.32,dps:32,radius:40}
+};
+function damagePlane(index,amount,fromFlak){
+ if(!G.planeHp||G.planeHp[index]<=0)return;
+ G.planeHp[index]=Math.max(0,G.planeHp[index]-amount);
+ if(fromFlak){
+  G.flakHitFlash=Math.max(G.flakHitFlash||0,.28);
+  G.shake=Math.max(G.shake,reduced?0:.22);
+  playFlakBoom();
+ }
+ if(G.planeHp[index]<=0){
+  const plane=planeMeshes[index];
+  if(plane&&plane.visible){
+   const wp=plane.getWorldPosition(new THREE.Vector3());
+   burst(wp,65,30,1.4,[1,.5,.18],22,1);
+   burst(wp,40,18,1.9,[.16,.17,.19],-2,.4);
+   fireball(wp,52);
+   plane.visible=false;
+  }
+  const left=G.planeHp.filter(h=>h>0).length;
+  if(left>0){
+   showMsg('战机被防空击落 · 剩余 '+left+' 架',1.2);
+  }else if(G.phase!=='result'&&!G.fired){
+   G.phase='result';G.phaseT=0;
+   G.report={total:0,hits:0,damage:0,duds:0,fires:0,floods:0,citadels:0,lost:true,
+    feedback:'编队在防空火网中全毁 · 蛇形机动与变速避开黑云'};
+   $('settle').innerHTML='<b>编队全毁</b>　防空击落<br>'+G.report.feedback;
+   $('settle').style.display='block';
+   showMsg('编队全毁 · 按 Enter 重练',2.0);
+   if(typeof recordSessionResult==='function')recordSessionResult(G.report);
+  }
+ }
+}
 function updateAA(dt){
+ G.flakHitFlash=Math.max(0,(G.flakHitFlash||0)-dt);
+ // Always tick active 3D flak clouds so they expand, collide and fade cleanly.
+ const s=squad();
+ const combatAA=G.flak&&!G.demo&&G.started&&!G.fired&&G.phase!=='result'&&G.sinking===0;
+ const worldPositions=combatAA?planeMeshes.map((p,i)=>G.planeHp[i]>0?p.getWorldPosition(new THREE.Vector3()):null):null;
+ for(let i=0;i<flakPool.length;i++){
+  const c=flakPool[i];
+  if(!c.active)continue;
+  c.age+=dt;
+  if(c.age>=c.max){c.active=false;c.cloud.visible=false;c.core.visible=false;c.hitSet.clear();continue;}
+  const k=c.age/c.max;
+  const grow=Math.min(1,c.age/.26);
+  c.cloud.scale.setScalar(c.radius*(1.1+grow*.55+k*.35));
+  c.cloud.material.opacity=Math.min(1,c.age/.10)*.94*(1-Math.max(0,(k-.58)/.42));
+  const coreFade=Math.max(0,1-c.age/.48);
+  c.core.scale.setScalar(c.radius*(.7+c.age*.85));
+  c.core.material.opacity=coreFade*.95;
+  if(combatAA&&c.age>=.28&&c.age<=1.85){
+   const prof=AA_PROFILES[G.shipKey]||AA_PROFILES.yamato;
+   for(let pi=0;pi<worldPositions.length;pi++){
+    const wp=worldPositions[pi];
+    if(!wp||c.hitSet.has(pi))continue;
+    if(wp.distanceTo(c.pos)<=c.radius){
+     c.hitSet.add(pi);
+     damagePlane(pi,s.hp*prof.flakPct,true);
+     if(G.planeHp[pi]>0)showMsg('黑云命中！蛇形转向躲避防空',.95);
+    }
+   }
+  }
+ }
  if(!G.started||G.sinking>0||G.following)return;
  var dist=G.planePos.distanceTo(G.shipPos);
- if(dist>2800||dist<260)return;
+ const prof=AA_PROFILES[G.shipKey]||AA_PROFILES.yamato;
+ const maxRange=combatAA?prof.range:2800;
+ if(dist>maxRange||dist<260)return;
  aaTimer-=dt;flakTimer-=dt;
  var d=TARGETS[G.shipKey];
  if(aaTimer<=0){
   aaTimer=0.09+Math.random()*0.08;
-  /* 防空曳光弹：自舰体防空炮位射向编队预测位置（氛围，无伤害） */
   var side=Math.random()<0.5?-1:1;
-  var c=Math.cos(G.shipHeading),s=Math.sin(G.shipHeading);
+  var c=Math.cos(G.shipHeading),sn=Math.sin(G.shipHeading);
   var lx=side*d.beam*0.42,lz=(Math.random()-0.5)*d.len*0.5;
-  var from=new THREE.Vector3(G.shipPos.x+lx*c+lz*s,22+Math.random()*14,G.shipPos.z-lx*s+lz*c);
+  var from=new THREE.Vector3(G.shipPos.x+lx*c+lz*sn,22+Math.random()*14,G.shipPos.z-lx*sn+lz*c);
   var lead=G.planePos.clone().add(fwd(G.heading).multiplyScalar(dist*0.32));
   lead.x+=(Math.random()-0.5)*70;lead.y+=(Math.random()-0.5)*36;lead.z+=(Math.random()-0.5)*70;
   var vel=lead.sub(from);var tFly=vel.length()/620;vel.multiplyScalar(1/tFly);
   spawnP(from.x,from.y,from.z,vel.x,vel.y,vel.z,tFly,1,0.72,0.28,0);
   if(Math.random()<0.4)spawnP(from.x,from.y,from.z,vel.x*0.99,vel.y*0.99,vel.z*0.99,tFly,1,0.45,0.2,0);
  }
+ if(combatAA&&dist<prof.range*.74){
+  const leadIdx=G.planeHp.findIndex(h=>h>0);
+  if(leadIdx>=0)damagePlane(leadIdx,prof.dps*dt,false);
+ }
  if(flakTimer<=0){
-  flakTimer=0.55+Math.random()*0.7;
-  var fp=G.planePos.clone();
-  fp.x+=(Math.random()-0.5)*150;fp.y+=(Math.random()-0.5)*55;fp.z+=(Math.random()-0.5)*150;
-  burst(fp,14,13,1.15,[0.18,0.18,0.19],-1.5,0.4);
-  burst(fp,6,20,0.4,[1,0.62,0.25],0,0.5);
-  if(fp.distanceTo(G.planePos)<85&&!reduced)G.shake=Math.max(G.shake,0.04);
+  if(combatAA&&dist>prof.minRange){
+   flakTimer=prof.wallEvery*(.85+Math.random()*.3);
+   // Spawn a WoWS-style flak wall ahead along the flight vector, leaving a dodgeable lane.
+   const speed=G.speedKn*s.spdFactor;
+   const leadSec=1.35+Math.random()*.55;
+   const ahead=Math.min(dist-220,speed*leadSec);
+   if(ahead>160){
+    const dir=fwd(G.heading),right=lateral(G.heading);
+    const gapSlot=Math.floor(Math.random()*(prof.puffs+1));
+    const spacing=prof.radius*2.25;
+    for(let slot=0;slot<=prof.puffs;slot++){
+     if(slot===gapSlot)continue;
+     const off=(slot-prof.puffs*.5)*spacing+(Math.random()-.5)*18;
+     const fp=G.planePos.clone().addScaledVector(dir,ahead+(Math.random()-.5)*45).addScaledVector(right,off);
+     fp.y=Math.max(28,G.alt+(Math.random()-.5)*22);
+     spawnFlakCloud(fp,prof.radius);
+     burst(fp,12,18,.9,[.16,.17,.19],-1.2,.3);
+    }
+   }
+  }else{
+   flakTimer=0.55+Math.random()*0.7;
+   var fp=G.planePos.clone();
+   fp.x+=(Math.random()-0.5)*150;fp.y+=(Math.random()-0.5)*55;fp.z+=(Math.random()-0.5)*150;
+   burst(fp,14,13,1.15,[0.18,0.18,0.19],-1.5,0.4);
+   burst(fp,6,20,0.4,[1,0.62,0.25],0,0.5);
+   if(fp.distanceTo(G.planePos)<85&&!reduced)G.shake=Math.max(G.shake,0.04);
+  }
  }
 }

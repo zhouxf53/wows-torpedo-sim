@@ -60,11 +60,40 @@ function updateLoadout(){
  if(G.paused&&G.started)$('startBtn').textContent=setupChanged()?'重新进场':'继续训练';
 }
 function setupChanged(){
- return setupFields.some(id=>$(id).value!==G.settings[id])||G.evade!==$('evade').checked;
+ return setupFields.some(id=>$(id).value!==G.settings[id])||G.evade!==$('evade').checked||G.flak!==$('flak').checked;
 }
 function lockMouse(){
  if(matchMedia('(pointer:coarse)').matches||document.pointerLockElement)return;
  try{canvas.requestPointerLock()?.catch(()=>{})}catch(e){}
+}
+const sessionStats={passes:0,hits:0,fired:0,damage:0,citadels:0,fires:0,floods:0,sunk:0,streak:0,bestDamage:0};
+function renderSessionStats(){
+ const s=sessionStats;
+ const rate=s.fired?Math.round(s.hits/s.fired*100):0;
+ const line=s.passes?'累计 '+s.passes+' 轮 · 命中 '+rate+'%'+(s.citadels?' · 核心 '+s.citadels:'')+(s.streak>1?' · 连中 '+s.streak:''):'';
+ if($('sessionLine'))$('sessionLine').textContent=line;
+ const brief=$('briefStats');
+ if(brief){
+  brief.hidden=!s.passes;
+  if(s.passes){
+   const avg=Math.round(s.damage/s.passes);
+   brief.textContent='本次训练 '+s.passes+' 轮 · 命中率 '+rate+'% · 场均伤害 '+fmt(avg)+' · 最高 '+fmt(s.bestDamage)+(s.citadels?' · 核心 '+s.citadels:'')+(s.sunk?' · 击沉 '+s.sunk:'');
+  }
+ }
+}
+function recordSessionResult(report){
+ if(G.demo||!report)return;
+ sessionStats.passes++;
+ sessionStats.hits+=report.hits||0;
+ sessionStats.fired+=report.total||0;
+ sessionStats.damage+=report.damage||0;
+ sessionStats.citadels+=report.citadels||0;
+ sessionStats.fires+=report.fires||0;
+ sessionStats.floods+=report.floods||0;
+ if(G.sinking>0)sessionStats.sunk++;
+ sessionStats.streak=(report.hits||0)>0?sessionStats.streak+1:0;
+ if((report.damage||0)>sessionStats.bestDamage)sessionStats.bestDamage=report.damage;
+ renderSessionStats();
 }
 function startPass(demo=false){
  initAudio();
@@ -74,6 +103,7 @@ function startPass(demo=false){
  G.started=true;
  G.settings=Object.fromEntries(setupFields.map(id=>[id,$(id).value]));
  G.evade=$('evade').checked;
+ G.flak=$('flak').checked;
  resetGame();
  setDemo(demo);
  if(engineGain)engineGain.gain.value=.021;
@@ -102,12 +132,24 @@ function openMenu(recall=false){
  $('overlay').scrollTop=0;updateLoadout();
 }
 $('startBtn').onclick=resume;
+$('combatBtn').onclick=()=>{
+ $('evade').checked=true;$('flak').checked=true;
+ if($('rangeSel').value==='0')$('rangeSel').value='5000';
+ if(SQUADS[$('modeSel').value].type==='dive')$('approachSel').value='random';
+ updateLoadout();
+ startPass(false);
+};
 $('demoStartBtn').onclick=()=>startPass(true);
 $('demoBtn').onclick=()=>G.demo?takeControl():startPass(true);
 $('helpBtn').onclick=()=>openMenu();
 $('resetBtn').onclick=()=>startPass();
+$('muteBtn').onclick=()=>{
+ setMuted(!audioMuted);
+ $('muteBtn').textContent=audioMuted?'🔇':'🔊';
+ $('muteBtn').classList.toggle('on',!audioMuted);
+};
 $('sense').oninput=()=>$('senseValue').value=$('sense').value+'%';
-for(const id of [...setupFields,'evade'])$(id).onchange=updateLoadout;
+for(const id of [...setupFields,'evade','flak'])$(id).onchange=updateLoadout;
 function fire(){
  if(!airborne())return;
  takeControl();
@@ -173,6 +215,20 @@ function holdButton(id,key){
  };
  button.onlostpointercapture=button.onpointercancel=button.onpointerup=()=>{G.keys[key]=false};
 }
+function triggerCooling(){
+ if(!airborne()||G.phase==='result')return;
+ takeControl();
+ if(G.boostUsed){showMsg('本次进场已使用冷却');return;}
+ G.boost=1;G.exhausted=false;G.cooling=5;G.boostUsed=true;
+ showMsg('发动机已冷却 · 5 s');
+}
+function toggleFollowView(){
+ if(!airborne()||!G.fired)return;
+ G.following=!G.following;
+ $('follow').checked=G.following;
+}
+$('btnCool').onclick=triggerCooling;
+$('btnFollow').onclick=toggleFollowView;
 holdButton('btnLeft','a');holdButton('btnRight','d');
 holdButton('btnFast','w');holdButton('btnSlow','s');
 window.addEventListener('keydown',e=>{
@@ -201,15 +257,8 @@ window.addEventListener('keydown',e=>{
  if(key===' ')fire();
  if(key==='enter')startPass();
  if(key==='f')openMenu(true);
- if(key==='r'){
-  if(G.boostUsed){showMsg('本次进场已使用冷却');return;}
-  G.boost=1;G.exhausted=false;G.cooling=5;G.boostUsed=true;
-  showMsg('发动机已冷却 · 5 s');
- }
- if(key==='c'&&G.fired){
-  G.following=!G.following;
-  $('follow').checked=G.following;
- }
+ if(key==='r')triggerCooling();
+ if(key==='c')toggleFollowView();
  if(key==='m'){
   if(document.pointerLockElement)document.exitPointerLock();
   else if(canvas.requestPointerLock)canvas.requestPointerLock()?.catch(()=>showMsg('浏览器未允许锁定鼠标'));
@@ -488,13 +537,32 @@ function drawMinimap(){
 }
 
 
+function renderSquadHp(){
+ const wrap=$('squadHp');if(!wrap)return;
+ const show=G.flak&&!G.demo&&G.planeHp&&G.planeHp.length>0;
+ wrap.hidden=!show;
+ if(!show)return;
+ const maxHp=squad().hp;
+ if(wrap.children.length!==G.planeHp.length){
+  wrap.innerHTML=G.planeHp.map(()=>'<span class="planeBar"><i></i></span>').join('');
+ }
+ for(let i=0;i<G.planeHp.length;i++){
+  const pct=clamp(G.planeHp[i]/maxHp,0,1);
+  const bar=wrap.children[i],fill=bar.firstChild;
+  bar.classList.toggle('dead',pct<=0);
+  fill.style.width=(pct*100).toFixed(1)+'%';
+  fill.style.background=pct>.6?'#66f5a8':pct>.25?'#ffd269':'#ff5e4d';
+ }
+}
 function updateHud(){
  const s=squad(),pre=G.phase==='pre';
  const assisted=$('assist').checked;
  const shot=!isTorp()&&!G.fired?diveSolution():null;
  const solution=shot||(isTorp()&&attacking()?intercept():null);
  drawBombSight(shot);
- markers(solution);drawCompass();drawMinimap();
+ markers(solution);drawCompass();drawMinimap();renderSquadHp();
+ $('hud').classList.toggle('flakHit',(G.flakHitFlash||0)>0);
+ if($('lockBadge'))$('lockBadge').textContent=document.pointerLockElement?'· 已锁鼠标':'· M 锁鼠标';
  $('speedVal').textContent=Math.round(G.speedKn);
  $('altVal').textContent='高度 '+fmt(G.alt)+' m';
  $('boostFill').style.strokeDasharray=(100*G.boost)+' 100';
@@ -569,13 +637,15 @@ function updateHud(){
   }
  }else{
   title=G.demo?'即将重复演示':touch?'再练一次':'左键或 Enter 重新进场';
-  button='再练一次';cue=G.sinking?'目标击沉':'';
-  if(!isTorp()&&!G.sinking)cue=G.fires.filter(Boolean).length?'目标起火 · 持续伤害中':'落点图 · 舰艏向右';
+  button='再练一次';cue=G.report?.lost?'编队全毁 · 蛇形机动避开黑云':G.sinking?'目标击沉':'';
+  if(!isTorp()&&!G.sinking&&!G.report?.lost)cue=G.fires.filter(Boolean).length?'目标起火 · 持续伤害中':'落点图 · 舰艏向右';
  }
  $('hud').style.setProperty('--tone',tone);
  $('phaseText').textContent=title;$('timerText').textContent=timer;
  $('cue').textContent=cue;$('attackBtn').textContent=button;
  $('attackBtn').disabled=pre||G.phase==='run';
+ if($('btnCool'))$('btnCool').disabled=G.boostUsed||G.phase==='result';
+ if($('btnFollow'))$('btnFollow').disabled=!G.fired;
  if(G.demo&&G.phase!=='result')$('phaseText').textContent='直航演示 · '+title;
 }
 function step(dt){

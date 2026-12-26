@@ -1,9 +1,54 @@
-# WoWS Torpedo Bomber Simulator
+# WoWS Torpedo Bomber Simulator — 战舰世界鱼雷机投弹模拟
 
-A browser 3D simulator inspired by World of Warships carrier gameplay: steer a torpedo bomber squadron with mouse/WASD, left-click to dive, left-click again to drop torpedoes on a moving warship (Yamato).
+浏览器里玩的 3D 鱼雷机投弹模拟小游戏，玩法与操作对标《战舰世界》航母鱼雷机攻击流程。
+目标舰为大和号，飞机为美系 TBF 复仇者鱼雷机编队。
 
-Mechanics: aiming cone narrowing (缩圈), transparent arming zone + yellow dashed arming line + green armed zone, torpedo surfacing triangle marker, flooding/fire damage, rearm and re-attack.
+在线玩：https://zhouxf53.github.io/wows-torpedo-sim/
 
-Play: open index.html or the GitHub Pages site.
+## 操作（与正式游戏一致）
 
-Data calibrated from iwarship.net (浩舰) wowsdb. Fan-made, not affiliated with Wargaming.
+| 输入 | 作用 |
+|---|---|
+| 鼠标移动 | 编队转向（平滑转向） |
+| W / S | 加速 / 减速 |
+| A / D | 左转 / 右转 |
+| 鼠标左键（第一次） | 开始 dive，进入攻击模式，飞机降高 |
+| 鼠标左键（第二次） | 投放鱼雷（3 条） |
+| F | 拉起取消攻击 / 重组 |
+
+攻击过程中鼠标与 WASD 均可转向；转向会影响缩圈（见下）。
+
+## 核心机制
+
+### 缩圈（瞄准收窄）
+- 进入攻击模式后准星为黄色（准备），飞机降高，瞄准锥逐渐收窄，3 条鱼雷航迹线间距缩小。
+- 不机动时持续收窄到最小散布；左右转向会暂停收窄，剧烈机动会让锥重新变宽、散布大增。
+- 准星变绿后可投，但等锥缩到最窄再投精度最高。
+- 攻击窗口有倒计时，超时自动取消，飞机爬升重组后可再次出击。
+
+### 上浮距离（解锁距离）
+- 鱼雷入水后需航行一段距离才上浮解除保险。瞄准锥近端为**透明区域**（未上浮，投在这里无伤害），
+  **黄色虚线**为上浮分界，线外为**绿色区域**（已上浮，可造成伤害）。
+- 正确打法：把对方控制在绿色线条区域内再投。
+- 鱼雷上浮后，上方出现白色小三角标记，出现三角才证明已上浮、能造成伤害。
+
+### 鱼雷参数
+- 航速 55 节，射程 3 km，上浮/解锁距离 591 m，单发伤害 4,533（希尔德布兰德 BT 1000）。
+- 命中造成进水持续伤害；投弹模式另有起火持续伤害。
+- 目标会机动梳雷迹；结算显示纵向/横向提前量偏差。
+
+## 数据来源
+舰船与飞机参数从浩舰 iwarship.net/wowsdb 扒取校准（ASIA 0.15.11）。
+大和：长 263 m，极速 27 节；可切换岛风 / 塞勒姆目标与 35 / 45 节航速。
+
+## 画面目标
+接近《战舰世界》游戏内鱼雷机攻击视角：
+- 第三人称追尾视角，编队在画面下方中央，海面占下半，目标舰在前方中距离。
+- 大和精细模型：放样船体、木甲板、塔楼舰桥、三联装 460 mm 主炮塔（转动跟踪）、
+  副炮/防空群、烟囱烟雾、水线红漆、舰首菊纹、尾迹艏浪。
+- TBF 精细模型：曲面机身、座舱玻璃、星条机徽、螺旋桨模糊盘、挂载鱼雷。
+- 海洋波浪法线与太阳反射、天空云层、方向光阴影、ACES 色调映射、抗锯齿。
+
+## 技术
+HTML5 + WebGL (Three.js)，单文件 `index.html`，GitHub Pages 托管。
+粉丝作品，与 Wargaming 无关。

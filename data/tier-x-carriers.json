@@ -1,0 +1,3615 @@
+{
+  "game": "World of Warships PC",
+  "tier": 10,
+  "retrieved": "2026-12-26",
+  "wiki_roster": "https://wiki.worldofwarships.com/Ship:Aircraft_Carriers",
+  "wiki_roster_revision": 42931,
+  "catalog": "https://www.twtships.com/guides?type=AirCarrier&tier=10",
+  "catalog_patch": "15.11",
+  "carriers": [
+    {
+      "name": "Essex",
+      "wiki": "https://wiki.worldofwarships.com/Ship:Essex",
+      "revision": 43505,
+      "hull": {
+        "hp": 59500,
+        "torpedo_protection_pct": 34,
+        "belt_mm": 102,
+        "deck_mm": 30,
+        "superstructure_mm": 13,
+        "extremities_mm": 19,
+        "max_kn": 33,
+        "turn_radius_m": 1120,
+        "rudder_shift_s": 13.9,
+        "sea_detection_km": 13.49,
+        "air_detection_km": 10,
+        "smoke_detection_km": null,
+        "depth_detection_km": 10
+      },
+      "systems": {
+        "SECONDARY BATTERY": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Secondary battery range (km)",
+              5,
+              9
+            ]
+          ]
+        },
+        "SECONDARY ARMAMENT 1": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Shell type",
+              "HE"
+            ],
+            [
+              "Name",
+              "127 mm HE Mk33"
+            ],
+            [
+              "Arrangement",
+              "4×1 127mm"
+            ],
+            [
+              "Rate of fire (shots/min)",
+              10,
+              7.5
+            ],
+            [
+              "Maximum damage",
+              1800
+            ],
+            [
+              "Shell velocity (m/s)",
+              792
+            ],
+            [
+              "Penetration (mm)",
+              21
+            ],
+            [
+              "Fire chance (%)",
+              5
+            ]
+          ]
+        },
+        "SECONDARY ARMAMENT 2": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Shell type",
+              "HE"
+            ],
+            [
+              "Name",
+              "127 mm HE Mk33"
+            ],
+            [
+              "Arrangement",
+              "4×2 127mm"
+            ],
+            [
+              "Rate of fire (shots/min)",
+              10,
+              7.5
+            ],
+            [
+              "Maximum damage",
+              1800
+            ],
+            [
+              "Shell velocity (m/s)",
+              792
+            ],
+            [
+              "Penetration (mm)",
+              21
+            ],
+            [
+              "Fire chance (%)",
+              5
+            ]
+          ]
+        },
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "127 mm",
+              "4 × 2 + 4 × 1"
+            ],
+            [
+              "40 mm",
+              "17 × 4"
+            ],
+            [
+              "20 mm",
+              "56 × 1"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Short-range",
+              396,
+              95,
+              2
+            ],
+            [
+              "Mid-range",
+              441,
+              100,
+              3.5
+            ],
+            [
+              "Long-range",
+              105,
+              100,
+              5.8
+            ]
+          ]
+        },
+        "EXPLOSIONS / SALVO": {
+          "columns": [
+            "DAMAGE",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "5",
+              1610,
+              100,
+              "3.5–5.8"
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "rocket",
+          "configuration": "stock",
+          "aircraft": "F8F Bearcat Tiny Tim",
+          "hp": 1450,
+          "cruise_kn": 176,
+          "max_kn": 216,
+          "squadrons": 1,
+          "squadron_size": 5,
+          "flight_size": 5,
+          "on_deck": 5,
+          "regeneration_s": 136,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "Tiny Tim",
+          "weapon_type": "HE ROCKET",
+          "payload": 2,
+          "damage": 5400,
+          "firing_delay_s": 5,
+          "armor_penetration_mm": 68,
+          "fire_pct": 33
+        },
+        {
+          "role": "rocket",
+          "configuration": "researchable",
+          "aircraft": "F8F Bearcat Tiny Tim",
+          "hp": 1510,
+          "cruise_kn": 176,
+          "max_kn": 216,
+          "squadrons": 1,
+          "squadron_size": 6,
+          "flight_size": 6,
+          "on_deck": 6,
+          "regeneration_s": 126,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "Tiny Tim",
+          "weapon_type": "HE ROCKET",
+          "payload": 2,
+          "damage": 5400,
+          "firing_delay_s": 5,
+          "armor_penetration_mm": 68,
+          "fire_pct": 33
+        },
+        {
+          "role": "torpedo",
+          "configuration": "stock",
+          "aircraft": "AD-1 Skyraider",
+          "hp": 2040,
+          "cruise_kn": 126,
+          "max_kn": 161,
+          "squadrons": 1,
+          "squadron_size": 8,
+          "flight_size": 2,
+          "on_deck": 16,
+          "regeneration_s": 90,
+          "listed_preparation_s": 10,
+          "detection_km": 10,
+          "weapon": "Torpedo Mk.13-2 Mod 1",
+          "payload": 2,
+          "damage": 5067,
+          "flood_pct": 42,
+          "torpedo_kn": 43,
+          "arming_m": 577,
+          "range_km": 3.5,
+          "torpedoes_per_drop": 4
+        },
+        {
+          "role": "torpedo",
+          "configuration": "researchable",
+          "aircraft": "BTD Destroyer",
+          "hp": 2120,
+          "cruise_kn": 131,
+          "max_kn": 166,
+          "squadrons": 1,
+          "squadron_size": 8,
+          "flight_size": 2,
+          "on_deck": 16,
+          "regeneration_s": 101,
+          "listed_preparation_s": 10,
+          "detection_km": 10,
+          "weapon": "Torpedo Mk.13-2 Mod 2",
+          "payload": 2,
+          "damage": 6433,
+          "flood_pct": 53,
+          "torpedo_kn": 43,
+          "arming_m": 577,
+          "range_km": 3.5,
+          "torpedoes_per_drop": 4
+        },
+        {
+          "role": "dive",
+          "configuration": "stock",
+          "aircraft": "TB2D Skypirate",
+          "hp": 3010,
+          "cruise_kn": 130,
+          "max_kn": 165,
+          "squadrons": 1,
+          "squadron_size": 5,
+          "flight_size": 5,
+          "on_deck": 5,
+          "regeneration_s": 156,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "AN-M63",
+          "weapon_type": "HE BOMB",
+          "payload": 4,
+          "damage": 5400,
+          "armor_penetration_mm": 42,
+          "fire_pct": 31
+        },
+        {
+          "role": "dive",
+          "configuration": "researchable",
+          "aircraft": "TB2D Skypirate",
+          "hp": 3140,
+          "cruise_kn": 130,
+          "max_kn": 165,
+          "squadrons": 1,
+          "squadron_size": 6,
+          "flight_size": 6,
+          "on_deck": 6,
+          "regeneration_s": 144,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "AN-M63",
+          "weapon_type": "HE BOMB",
+          "payload": 4,
+          "damage": 5400,
+          "armor_penetration_mm": 42,
+          "fire_pct": 31
+        }
+      ],
+      "nation": "U.S.A.",
+      "ship_id": "4273977328",
+      "catalog_url": "https://www.twtships.com/ship/4273977328",
+      "catalog_default_torpedo": {
+        "aircraft": "AD-1 Skyraider",
+        "hp": 2040,
+        "cruise_kn": 126,
+        "damage": 5067,
+        "range_km": 3.5,
+        "torpedo_kn": 43
+      },
+      "conflicts": []
+    },
+    {
+      "name": "Midway",
+      "wiki": "https://wiki.worldofwarships.com/Ship:Midway",
+      "revision": 43314,
+      "hull": {
+        "hp": 67600,
+        "torpedo_protection_pct": 25,
+        "belt_mm": 178,
+        "deck_mm": 87,
+        "superstructure_mm": 13,
+        "extremities_mm": 19,
+        "max_kn": 33,
+        "turn_radius_m": 1230,
+        "rudder_shift_s": 18.2,
+        "sea_detection_km": 15.38,
+        "air_detection_km": 10,
+        "smoke_detection_km": null,
+        "depth_detection_km": 10
+      },
+      "systems": {
+        "SECONDARY BATTERY": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Secondary battery range (km)",
+              5,
+              9
+            ]
+          ]
+        },
+        "SECONDARY ARMAMENT 1": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Shell type",
+              "HE"
+            ],
+            [
+              "Name",
+              "127 mm HE Mk41"
+            ],
+            [
+              "Arrangement",
+              "18x1 127mm"
+            ],
+            [
+              "Rate of fire (shots/min)",
+              15,
+              11.3
+            ],
+            [
+              "Maximum damage",
+              1800
+            ],
+            [
+              "Shell velocity (m/s)",
+              808
+            ],
+            [
+              "Penetration (mm)",
+              21
+            ],
+            [
+              "Fire chance (%)",
+              9
+            ]
+          ]
+        },
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Aircraft HP",
+              2000
+            ],
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "127 mm",
+              "18 × 1"
+            ],
+            [
+              "40 mm",
+              "10 × 4 + 11 × 2"
+            ],
+            [
+              "20 mm",
+              "28 × 2"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Short-range",
+              326,
+              95,
+              2
+            ],
+            [
+              "Mid-range",
+              452,
+              100,
+              3.5
+            ],
+            [
+              "Long-range",
+              224,
+              100,
+              6
+            ]
+          ]
+        },
+        "EXPLOSIONS / SALVO": {
+          "columns": [
+            "DAMAGE",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "9",
+              1610,
+              100,
+              "3.5–6.0"
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "rocket",
+          "configuration": "stock",
+          "aircraft": "F4U Corsair",
+          "hp": 1530,
+          "cruise_kn": 173,
+          "max_kn": 213,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 68,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "HVAR 127 mm",
+          "weapon_type": "HE ROCKET",
+          "payload": 10,
+          "damage": 2000,
+          "firing_delay_s": 3.5,
+          "armor_penetration_mm": 33,
+          "fire_pct": 7
+        },
+        {
+          "role": "rocket",
+          "configuration": "researchable",
+          "aircraft": "F8F Bearcat HVAR 127 mm",
+          "hp": 1590,
+          "cruise_kn": 176,
+          "max_kn": 216,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 76,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "HVAR 127 mm",
+          "weapon_type": "HE ROCKET",
+          "payload": 10,
+          "damage": 2000,
+          "firing_delay_s": 3.5,
+          "armor_penetration_mm": 33,
+          "fire_pct": 7
+        },
+        {
+          "role": "rocket",
+          "configuration": "researchable",
+          "aircraft": "F8F Bearcat Tiny Tim",
+          "hp": 1660,
+          "cruise_kn": 176,
+          "max_kn": 216,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 76,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "Tiny Tim",
+          "weapon_type": "HE ROCKET",
+          "payload": 3,
+          "damage": 5400,
+          "firing_delay_s": 5,
+          "armor_penetration_mm": 68,
+          "fire_pct": 33
+        },
+        {
+          "role": "torpedo",
+          "configuration": "stock",
+          "aircraft": "AD-1 Skyraider",
+          "hp": 1960,
+          "cruise_kn": 128,
+          "max_kn": 163,
+          "squadrons": 1,
+          "squadron_size": 8,
+          "flight_size": 2,
+          "on_deck": 12,
+          "regeneration_s": 88,
+          "listed_preparation_s": 10,
+          "detection_km": 10,
+          "weapon": "Torpedo Mk.7 mod. 1",
+          "payload": 2,
+          "damage": 5067,
+          "flood_pct": 42,
+          "torpedo_kn": 35,
+          "arming_m": 470,
+          "range_km": 4,
+          "torpedoes_per_drop": 4
+        },
+        {
+          "role": "torpedo",
+          "configuration": "researchable",
+          "aircraft": "BTD Destroyer",
+          "hp": 2040,
+          "cruise_kn": 131,
+          "max_kn": 166,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 90,
+          "listed_preparation_s": 10,
+          "detection_km": 10,
+          "weapon": "Torpedo Mk.7 mod. 1",
+          "payload": 2,
+          "damage": 5067,
+          "flood_pct": 42,
+          "torpedo_kn": 35,
+          "arming_m": 517,
+          "range_km": 4,
+          "torpedoes_per_drop": 6
+        },
+        {
+          "role": "dive",
+          "configuration": "stock",
+          "aircraft": "AD-1 Skyraider",
+          "hp": 2060,
+          "cruise_kn": 128,
+          "max_kn": 163,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 76,
+          "listed_preparation_s": 6,
+          "detection_km": 10,
+          "weapon": "AN-M66",
+          "weapon_type": "HE BOMB",
+          "payload": 2,
+          "damage": 11200,
+          "armor_penetration_mm": 67,
+          "fire_pct": 64
+        },
+        {
+          "role": "dive",
+          "configuration": "researchable",
+          "aircraft": "BTD Destroyer",
+          "hp": 2150,
+          "cruise_kn": 131,
+          "max_kn": 166,
+          "squadrons": 1,
+          "squadron_size": 12,
+          "flight_size": 3,
+          "on_deck": 18,
+          "regeneration_s": 69,
+          "listed_preparation_s": 6,
+          "detection_km": 10,
+          "weapon": "AN-M66",
+          "weapon_type": "HE BOMB",
+          "payload": 2,
+          "damage": 11200,
+          "armor_penetration_mm": 67,
+          "fire_pct": 64
+        }
+      ],
+      "nation": "U.S.A.",
+      "ship_id": "4179605488",
+      "catalog_url": "https://www.twtships.com/ship/4179605488",
+      "catalog_default_torpedo": {
+        "aircraft": "AD-1 Skyraider",
+        "hp": 1960,
+        "cruise_kn": 128,
+        "damage": 5067,
+        "range_km": 4,
+        "torpedo_kn": 35
+      },
+      "conflicts": []
+    },
+    {
+      "name": "Franklin D. Roosevelt",
+      "wiki": "https://wiki.worldofwarships.com/Ship:Franklin_D._Roosevelt",
+      "revision": 41212,
+      "hull": {
+        "hp": 67600,
+        "torpedo_protection_pct": 25,
+        "belt_mm": 178,
+        "deck_mm": 87,
+        "superstructure_mm": 13,
+        "extremities_mm": 19,
+        "max_kn": 33,
+        "turn_radius_m": 1230,
+        "rudder_shift_s": 17.3,
+        "sea_detection_km": 15.38,
+        "air_detection_km": 10,
+        "smoke_detection_km": null,
+        "depth_detection_km": 10
+      },
+      "systems": {
+        "SECONDARY BATTERY": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Secondary battery range (km)",
+              5,
+              9
+            ]
+          ]
+        },
+        "SECONDARY ARMAMENT 1": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Shell type",
+              "HE"
+            ],
+            [
+              "Name",
+              "127 mm HE Mk41"
+            ],
+            [
+              "Arrangement",
+              "14x1 127mm"
+            ],
+            [
+              "Rate of fire (shots/min)",
+              15,
+              11.3
+            ],
+            [
+              "Maximum damage",
+              1800
+            ],
+            [
+              "Shell velocity (m/s)",
+              808
+            ],
+            [
+              "Penetration (mm)",
+              21
+            ],
+            [
+              "Fire chance (%)",
+              9
+            ]
+          ]
+        },
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "127 mm",
+              "14 × 1"
+            ],
+            [
+              "40 mm",
+              "21 × 4"
+            ],
+            [
+              "20 mm",
+              "16 × 1"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Short-range",
+              112,
+              95,
+              2
+            ],
+            [
+              "Mid-range",
+              539,
+              100,
+              3.5
+            ],
+            [
+              "Long-range",
+              175,
+              100,
+              6
+            ]
+          ]
+        },
+        "EXPLOSIONS / SALVO": {
+          "columns": [
+            "DAMAGE",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "8",
+              1610,
+              100,
+              "3.5–6.0"
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "rocket",
+          "configuration": "fixed",
+          "aircraft": "TB2D Skypirate",
+          "hp": 3040,
+          "cruise_kn": 124,
+          "squadrons": 1,
+          "flight_size": 2,
+          "squadron_size": 14,
+          "regeneration_s": 114,
+          "weapon": "HVAR 127mm",
+          "weapon_type": "High-Explosive (HE) Rocket",
+          "payload": 26,
+          "damage": 1650,
+          "listed_preparation_s": 114
+        },
+        {
+          "role": "torpedo",
+          "configuration": "fixed",
+          "aircraft": "TB2D Skypirate",
+          "hp": 3505,
+          "cruise_kn": 119,
+          "squadron_size": 14,
+          "flight_size": 2,
+          "on_deck": 21,
+          "listed_preparation_s": 141,
+          "detection_km": 10,
+          "weapon": "Torpedo Mk.7D",
+          "payload": 4,
+          "damage": 4223,
+          "flood_pct": 30,
+          "torpedo_kn": 35,
+          "arming_m": 572,
+          "range_km": 4,
+          "squadrons": 1,
+          "torpedoes_per_drop": 8
+        },
+        {
+          "role": "dive",
+          "configuration": "fixed",
+          "aircraft": "TB2D Skypirate",
+          "hp": 3525,
+          "cruise_kn": 119,
+          "squadron_size": 14,
+          "flight_size": 2,
+          "on_deck": 21,
+          "listed_preparation_s": 131,
+          "detection_km": 10,
+          "weapon": "AN-M66",
+          "weapon_type": "High-Explosive (HE) Bomb",
+          "payload": 4,
+          "damage": 10600,
+          "squadrons": 1
+        }
+      ],
+      "nation": "U.S.A.",
+      "ship_id": "3760175088",
+      "catalog_url": "https://www.twtships.com/ship/3760175088",
+      "catalog_default_torpedo": {
+        "aircraft": "TB2D Skypirate",
+        "hp": 3505,
+        "cruise_kn": 119,
+        "damage": 4233,
+        "range_km": 4,
+        "torpedo_kn": 35
+      },
+      "conflicts": [
+        "damage"
+      ]
+    },
+    {
+      "name": "Manfred von Richthofen",
+      "wiki": "https://wiki.worldofwarships.com/Ship:Manfred_von_Richthofen",
+      "revision": 43302,
+      "hull": {
+        "hp": 65300,
+        "torpedo_protection_pct": 22,
+        "belt_mm": "145-150",
+        "deck_mm": 50,
+        "superstructure_mm": "13-150",
+        "extremities_mm": "19-60-90",
+        "max_kn": 32,
+        "turn_radius_m": 1200,
+        "rudder_shift_s": 16.4,
+        "sea_detection_km": 13.58,
+        "air_detection_km": 10,
+        "smoke_detection_km": null,
+        "depth_detection_km": 10
+      },
+      "systems": {
+        "SECONDARY BATTERY": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Secondary battery range (km)",
+              6.8,
+              10
+            ]
+          ]
+        },
+        "SECONDARY ARMAMENT 1": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Shell type",
+              "HE"
+            ],
+            [
+              "Name",
+              "105 mm Spr.Gr. Kz."
+            ],
+            [
+              "Arrangement",
+              "12x2 105mm"
+            ],
+            [
+              "Rate of fire (shots/min)",
+              17.9,
+              13.5
+            ],
+            [
+              "Maximum damage",
+              1200
+            ],
+            [
+              "Shell velocity (m/s)",
+              900
+            ],
+            [
+              "Penetration (mm)",
+              26
+            ],
+            [
+              "Fire chance (%)",
+              5
+            ]
+          ]
+        },
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Aircraft HP",
+              2000
+            ],
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "105 mm",
+              "12 × 2"
+            ],
+            [
+              "55 mm",
+              "12 × 2"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Mid-range",
+              473,
+              100,
+              4
+            ],
+            [
+              "Long-range",
+              224,
+              100,
+              5.2
+            ]
+          ]
+        },
+        "EXPLOSIONS / SALVO": {
+          "columns": [
+            "DAMAGE",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "9",
+              1540,
+              100,
+              "3.5–5.2"
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "rocket",
+          "configuration": "stock",
+          "aircraft": "Fw 190A8",
+          "hp": 1380,
+          "cruise_kn": 167,
+          "max_kn": 207,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 67,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "Panzerbrechend 2 L/4.8",
+          "weapon_type": "AP ROCKET",
+          "payload": 4,
+          "damage": 3100,
+          "firing_delay_s": 1.5,
+          "armor_penetration_mm": 277,
+          "threshold_mm": 25,
+          "fuse_s": 0.022,
+          "fire_pct": null
+        },
+        {
+          "role": "rocket",
+          "configuration": "researchable",
+          "aircraft": "Me 155G",
+          "hp": 1440,
+          "cruise_kn": 172,
+          "max_kn": 212,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 74,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "Panzerbrechend 2 L/4.8",
+          "weapon_type": "AP ROCKET",
+          "payload": 4,
+          "damage": 3100,
+          "firing_delay_s": 1.5,
+          "armor_penetration_mm": 277,
+          "threshold_mm": 25,
+          "fuse_s": 0.022,
+          "fire_pct": null
+        },
+        {
+          "role": "torpedo",
+          "configuration": "stock",
+          "aircraft": "Fw 190G8",
+          "hp": 1640,
+          "cruise_kn": 154,
+          "max_kn": 194,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 81,
+          "listed_preparation_s": 10,
+          "detection_km": 10,
+          "weapon": "BT 1000",
+          "payload": 1,
+          "damage": 4533,
+          "flood_pct": 39,
+          "torpedo_kn": 55,
+          "arming_m": 591,
+          "range_km": 3,
+          "torpedoes_per_drop": 3
+        },
+        {
+          "role": "torpedo",
+          "configuration": "researchable",
+          "aircraft": "Ta 152C-1/R14",
+          "hp": 1710,
+          "cruise_kn": 174,
+          "max_kn": 214,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 90,
+          "listed_preparation_s": 10,
+          "detection_km": 10,
+          "weapon": "BT 1000",
+          "payload": 1,
+          "damage": 4533,
+          "flood_pct": 39,
+          "torpedo_kn": 55,
+          "arming_m": 591,
+          "range_km": 3,
+          "torpedoes_per_drop": 3
+        },
+        {
+          "role": "dive",
+          "configuration": "stock",
+          "aircraft": "Fw 190G8",
+          "hp": 1470,
+          "cruise_kn": 154,
+          "max_kn": 194,
+          "squadrons": 1,
+          "squadron_size": 12,
+          "flight_size": 3,
+          "on_deck": 18,
+          "regeneration_s": 62,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "PC 500",
+          "weapon_type": "AP BOMB",
+          "payload": 1,
+          "damage": 7800,
+          "armor_penetration_mm": 256,
+          "threshold_mm": 30,
+          "fuse_s": 0.03,
+          "fire_pct": null
+        },
+        {
+          "role": "dive",
+          "configuration": "researchable",
+          "aircraft": "Ta 152C-1/R14",
+          "hp": 1530,
+          "cruise_kn": 174,
+          "max_kn": 214,
+          "squadrons": 1,
+          "squadron_size": 12,
+          "flight_size": 3,
+          "on_deck": 18,
+          "regeneration_s": 69,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "PC 1000",
+          "weapon_type": "AP BOMB",
+          "payload": 1,
+          "damage": 8800,
+          "armor_penetration_mm": 331,
+          "threshold_mm": 30,
+          "fuse_s": 0.03,
+          "fire_pct": null
+        }
+      ],
+      "nation": "Germany",
+      "ship_id": "4179605296",
+      "catalog_url": "https://www.twtships.com/ship/4179605296",
+      "catalog_default_torpedo": {
+        "aircraft": "Fw 190G8",
+        "hp": 1640,
+        "cruise_kn": 154,
+        "damage": 4533,
+        "range_km": 3,
+        "torpedo_kn": 55
+      },
+      "conflicts": []
+    },
+    {
+      "name": "Max Immelmann",
+      "wiki": "https://wiki.worldofwarships.com/Ship:Max_Immelmann",
+      "revision": 41602,
+      "hull": {
+        "hp": 65300,
+        "torpedo_protection_pct": 22,
+        "belt_mm": 150,
+        "deck_mm": 50,
+        "superstructure_mm": 13,
+        "extremities_mm": 19,
+        "max_kn": 32,
+        "turn_radius_m": 1200,
+        "rudder_shift_s": 16.4,
+        "sea_detection_km": 13.58,
+        "air_detection_km": 10,
+        "smoke_detection_km": null,
+        "depth_detection_km": 10
+      },
+      "systems": {
+        "SECONDARY BATTERY": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Secondary battery range (km)",
+              6.8,
+              10
+            ]
+          ]
+        },
+        "SECONDARY ARMAMENT 1": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Shell type",
+              "HE"
+            ],
+            [
+              "Name",
+              "105 mm Spr.Gr. Kz."
+            ],
+            [
+              "Arrangement",
+              "12x2 105mm"
+            ],
+            [
+              "Rate of fire (shots/min)",
+              17.9,
+              13.5
+            ],
+            [
+              "Maximum damage",
+              1200
+            ],
+            [
+              "Shell velocity (m/s)",
+              900
+            ],
+            [
+              "Penetration (mm)",
+              26
+            ],
+            [
+              "Fire chance (%)",
+              5
+            ]
+          ]
+        },
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Aircraft HP",
+              2000
+            ],
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "105 mm",
+              "12 × 2"
+            ],
+            [
+              "30 mm",
+              "11 × 4"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Short-range",
+              319,
+              95,
+              3
+            ],
+            [
+              "Long-range",
+              235,
+              100,
+              5.2
+            ]
+          ]
+        },
+        "EXPLOSIONS / SALVO": {
+          "columns": [
+            "DAMAGE",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "9",
+              1540,
+              100,
+              "3.5–5.2"
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "torpedo",
+          "configuration": "fixed",
+          "aircraft": "FW 190G8",
+          "hp": 1640,
+          "cruise_kn": 154,
+          "squadron_size": 12,
+          "flight_size": 4,
+          "on_deck": 24,
+          "listed_preparation_s": 68,
+          "detection_km": 10,
+          "weapon": "F5f",
+          "payload": 1,
+          "damage": 4767,
+          "flood_pct": 27,
+          "torpedo_kn": 35,
+          "arming_m": 470,
+          "range_km": 6,
+          "squadrons": 1,
+          "torpedoes_per_drop": 4
+        },
+        {
+          "role": "skip",
+          "configuration": "fixed",
+          "aircraft": "Ta 152C-1/R14",
+          "hp": 1710,
+          "cruise_kn": 174,
+          "squadron_size": 12,
+          "flight_size": 4,
+          "on_deck": 24,
+          "listed_preparation_s": 64,
+          "detection_km": 10,
+          "weapon": "SC 1000",
+          "weapon_type": "HE SKIP",
+          "payload": 1,
+          "damage": 11000,
+          "armor_penetration_mm": 68,
+          "fire_pct": 63,
+          "squadrons": 1
+        }
+      ],
+      "nation": "Germany",
+      "ship_id": "3655317296",
+      "catalog_url": "https://www.twtships.com/ship/3655317296",
+      "catalog_default_torpedo": {
+        "aircraft": "Fw 190G8",
+        "hp": 1640,
+        "cruise_kn": 154,
+        "damage": 4767,
+        "range_km": 6,
+        "torpedo_kn": 35
+      },
+      "conflicts": []
+    },
+    {
+      "name": "Hakuryū",
+      "wiki": "https://wiki.worldofwarships.com/Ship:Hakury%C5%AB",
+      "revision": 43771,
+      "hull": {
+        "hp": 63100,
+        "torpedo_protection_pct": 16,
+        "belt_mm": 130,
+        "deck_mm": 95,
+        "superstructure_mm": 13,
+        "extremities_mm": 19,
+        "max_kn": 34.5,
+        "turn_radius_m": 1250,
+        "rudder_shift_s": 17.1,
+        "sea_detection_km": 15.19,
+        "air_detection_km": 10,
+        "smoke_detection_km": null,
+        "depth_detection_km": 10
+      },
+      "systems": {
+        "SECONDARY BATTERY": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Secondary battery range (km)",
+              5,
+              9
+            ]
+          ]
+        },
+        "SECONDARY ARMAMENT 1": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Shell type",
+              "HE"
+            ],
+            [
+              "Name",
+              "100 mm HE Type 98"
+            ],
+            [
+              "Arrangement",
+              "12×2 100mm"
+            ],
+            [
+              "Rate of fire (shots/min)",
+              21,
+              15.8
+            ],
+            [
+              "Maximum damage",
+              1700
+            ],
+            [
+              "Shell velocity (m/s)",
+              1000
+            ],
+            [
+              "Penetration (mm)",
+              30
+            ],
+            [
+              "Fire chance (%)",
+              6
+            ]
+          ]
+        },
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "100 mm",
+              "12 × 2"
+            ],
+            [
+              "40 mm",
+              "22 × 2"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Mid-range",
+              392,
+              100,
+              3.5
+            ],
+            [
+              "Long-range",
+              284,
+              100,
+              5.8
+            ]
+          ]
+        },
+        "EXPLOSIONS / SALVO": {
+          "columns": [
+            "DAMAGE",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "11",
+              1540,
+              100,
+              "3.5–5.8"
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "rocket",
+          "configuration": "stock",
+          "aircraft": "A7M Reppū",
+          "hp": 1450,
+          "cruise_kn": 156,
+          "max_kn": 196,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 67,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "Type 5 No. 6 Mk. 9",
+          "weapon_type": "HE ROCKET",
+          "payload": 6,
+          "damage": 3150,
+          "firing_delay_s": 4,
+          "armor_penetration_mm": 30,
+          "fire_pct": 14
+        },
+        {
+          "role": "rocket",
+          "configuration": "researchable",
+          "aircraft": "A8M Rikufū",
+          "hp": 1510,
+          "cruise_kn": 165,
+          "max_kn": 205,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 74,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "Type 5 No. 6 Mk. 9",
+          "weapon_type": "HE ROCKET",
+          "payload": 6,
+          "damage": 3150,
+          "firing_delay_s": 4,
+          "armor_penetration_mm": 30,
+          "fire_pct": 14
+        },
+        {
+          "role": "torpedo",
+          "configuration": "stock",
+          "aircraft": "C6N Saiun",
+          "hp": 1750,
+          "cruise_kn": 141,
+          "max_kn": 181,
+          "squadrons": 1,
+          "squadron_size": 10,
+          "flight_size": 2,
+          "on_deck": 20,
+          "regeneration_s": 72,
+          "listed_preparation_s": 10,
+          "detection_km": 10,
+          "weapon": "Type 91 mod. 7",
+          "payload": 1,
+          "damage": 9333,
+          "flood_pct": 40,
+          "torpedo_kn": 50,
+          "arming_m": 671,
+          "range_km": 6,
+          "torpedoes_per_drop": 2
+        },
+        {
+          "role": "torpedo",
+          "configuration": "researchable",
+          "aircraft": "J5N Tenrai Type 91 mod. 7",
+          "hp": 1820,
+          "cruise_kn": 145,
+          "max_kn": 185,
+          "squadrons": 1,
+          "squadron_size": 12,
+          "flight_size": 2,
+          "on_deck": 24,
+          "regeneration_s": 71,
+          "listed_preparation_s": 10,
+          "detection_km": 10,
+          "weapon": "Type 91 mod. 7",
+          "payload": 1,
+          "damage": 9333,
+          "flood_pct": 40,
+          "torpedo_kn": 50,
+          "arming_m": 671,
+          "range_km": 6,
+          "torpedoes_per_drop": 2
+        },
+        {
+          "role": "dive",
+          "configuration": "stock",
+          "aircraft": "A7M Reppū",
+          "hp": 1720,
+          "cruise_kn": 148,
+          "max_kn": 188,
+          "squadrons": 1,
+          "squadron_size": 12,
+          "flight_size": 3,
+          "on_deck": 18,
+          "regeneration_s": 61,
+          "listed_preparation_s": 7,
+          "detection_km": 10,
+          "weapon": "Type 99 No. 80 Mk. 5",
+          "weapon_type": "AP BOMB",
+          "payload": 1,
+          "damage": 6800,
+          "armor_penetration_mm": null,
+          "fire_pct": null
+        },
+        {
+          "role": "dive",
+          "configuration": "researchable",
+          "aircraft": "J5N Tenrai",
+          "hp": 1790,
+          "cruise_kn": 152,
+          "max_kn": 192,
+          "squadrons": 1,
+          "squadron_size": 12,
+          "flight_size": 3,
+          "on_deck": 18,
+          "regeneration_s": 68,
+          "listed_preparation_s": 7,
+          "detection_km": 10,
+          "weapon": "Type 99 No. 80 Mk. 5",
+          "weapon_type": "AP BOMB",
+          "payload": 1,
+          "damage": 6800,
+          "armor_penetration_mm": null,
+          "fire_pct": null
+        }
+      ],
+      "nation": "Japan",
+      "ship_id": "4179605200",
+      "catalog_url": "https://www.twtships.com/ship/4179605200",
+      "catalog_default_torpedo": {
+        "aircraft": "C6N Saiun",
+        "hp": 1750,
+        "cruise_kn": 141,
+        "damage": 9333,
+        "range_km": 6,
+        "torpedo_kn": 50
+      },
+      "conflicts": []
+    },
+    {
+      "name": "Shinano",
+      "wiki": "https://wiki.worldofwarships.com/Ship:Shinano",
+      "revision": 44780,
+      "hull": {
+        "hp": 71700,
+        "torpedo_protection_pct": 55,
+        "belt_mm": "160 - 400",
+        "deck_mm": 75,
+        "superstructure_mm": 13,
+        "extremities_mm": 27,
+        "max_kn": 27,
+        "turn_radius_m": 1200,
+        "rudder_shift_s": 18.7,
+        "sea_detection_km": 14.3,
+        "air_detection_km": 10,
+        "smoke_detection_km": null,
+        "depth_detection_km": 10
+      },
+      "systems": {
+        "SECONDARY BATTERY": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Secondary battery range (km)",
+              5.9,
+              9.5
+            ]
+          ]
+        },
+        "SECONDARY ARMAMENT 1": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Shell type",
+              "HE"
+            ],
+            [
+              "Name",
+              "127 mm HE Type2"
+            ],
+            [
+              "Arrangement",
+              "8x2 127mm"
+            ],
+            [
+              "Rate of fire (shots/min)",
+              12,
+              9
+            ],
+            [
+              "Maximum damage",
+              2100
+            ],
+            [
+              "Shell velocity (m/s)",
+              725
+            ],
+            [
+              "Penetration (mm)",
+              21
+            ],
+            [
+              "Fire chance (%)",
+              8
+            ]
+          ]
+        },
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "120 mm",
+              "12 × 28"
+            ],
+            [
+              "127 mm",
+              "8 × 2"
+            ],
+            [
+              "25 mm",
+              "40 × 1"
+            ],
+            [
+              "25 mm",
+              "35 × 3"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Short-range",
+              382,
+              95,
+              2.5
+            ],
+            [
+              "Long-range",
+              207,
+              100,
+              5.8
+            ]
+          ]
+        },
+        "EXPLOSIONS / SALVO": {
+          "columns": [
+            "DAMAGE",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "4",
+              1540,
+              100,
+              "3.5–5.8"
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "torpedo",
+          "configuration": "fixed",
+          "aircraft": "B7A Ryūsei",
+          "hp": 1670,
+          "cruise_kn": 137,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 12,
+          "listed_preparation_s": 55,
+          "detection_km": 10,
+          "weapon": "Type 91 mod. 5",
+          "payload": 1,
+          "damage": 6533,
+          "flood_pct": 40,
+          "torpedo_kn": 50,
+          "arming_m": 537,
+          "range_km": 5,
+          "squadrons": 1,
+          "torpedoes_per_drop": 3
+        },
+        {
+          "role": "dive",
+          "configuration": "fixed",
+          "aircraft": "J5N Tenrai",
+          "hp": 1710,
+          "cruise_kn": 152,
+          "squadron_size": 8,
+          "flight_size": 8,
+          "on_deck": 8,
+          "listed_preparation_s": 120,
+          "detection_km": 10,
+          "weapon": "Type Type 90 No. 50 Mk. 2",
+          "weapon_type": "High-Explosive (HE) Bomb",
+          "payload": 1,
+          "damage": 8800,
+          "squadrons": 1
+        },
+        {
+          "role": "skip",
+          "configuration": "fixed",
+          "aircraft": "B7A Ryūsei",
+          "hp": 1650,
+          "cruise_kn": 145,
+          "squadron_size": 12,
+          "flight_size": 4,
+          "on_deck": 18,
+          "listed_preparation_s": 65,
+          "detection_km": 10,
+          "weapon": "Type 99 No. 80 Mk. 7",
+          "weapon_type": "Armor-Piercing (AP) Bomb",
+          "payload": 1,
+          "damage": 6100,
+          "squadrons": 1
+        }
+      ],
+      "nation": "Japan",
+      "ship_id": "3550459600",
+      "catalog_url": "https://www.twtships.com/ship/3550459600",
+      "catalog_default_torpedo": {
+        "aircraft": "B7A Ryūsei",
+        "hp": 1670,
+        "cruise_kn": 137,
+        "damage": 6533,
+        "range_km": 5,
+        "torpedo_kn": 50
+      },
+      "conflicts": []
+    },
+    {
+      "name": "AL Shinano",
+      "wiki": "https://wiki.worldofwarships.com/Ship:AL_Shinano",
+      "revision": 44497,
+      "hull": {
+        "hp": 71700,
+        "torpedo_protection_pct": 55,
+        "belt_mm": "160 - 400",
+        "deck_mm": 75,
+        "superstructure_mm": 13,
+        "extremities_mm": 27,
+        "max_kn": 27,
+        "turn_radius_m": 1200,
+        "rudder_shift_s": 18.7,
+        "sea_detection_km": 14.3,
+        "air_detection_km": 10,
+        "smoke_detection_km": null,
+        "depth_detection_km": 10
+      },
+      "systems": {
+        "SECONDARY BATTERY": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Secondary battery range (km)",
+              5.9,
+              9.5
+            ]
+          ]
+        },
+        "SECONDARY ARMAMENT 1": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Shell type",
+              "HE"
+            ],
+            [
+              "Name",
+              "127 mm HE Type2"
+            ],
+            [
+              "Arrangement",
+              "8x2 127mm"
+            ],
+            [
+              "Rate of fire (shots/min)",
+              12,
+              9
+            ],
+            [
+              "Maximum damage",
+              2100
+            ],
+            [
+              "Shell velocity (m/s)",
+              725
+            ],
+            [
+              "Penetration (mm)",
+              21
+            ],
+            [
+              "Fire chance (%)",
+              8
+            ]
+          ]
+        },
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "120 mm",
+              "12 × 28"
+            ],
+            [
+              "127 mm",
+              "8 × 2"
+            ],
+            [
+              "25 mm",
+              "40 × 1"
+            ],
+            [
+              "25 mm",
+              "35 × 3"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Short-range",
+              382,
+              95,
+              2.5
+            ],
+            [
+              "Long-range",
+              207,
+              100,
+              5.8
+            ]
+          ]
+        },
+        "EXPLOSIONS / SALVO": {
+          "columns": [
+            "DAMAGE",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "4",
+              1540,
+              100,
+              "3.5–5.8"
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "torpedo",
+          "configuration": "fixed",
+          "aircraft": "B7A Ryūsei",
+          "hp": 1670,
+          "cruise_kn": 137,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 12,
+          "listed_preparation_s": 55,
+          "detection_km": 10,
+          "weapon": "Type 91 mod. 5",
+          "payload": 1,
+          "damage": 6533,
+          "flood_pct": 40,
+          "torpedo_kn": 50,
+          "arming_m": 537,
+          "range_km": 5,
+          "squadrons": 1,
+          "torpedoes_per_drop": 3
+        },
+        {
+          "role": "dive",
+          "configuration": "fixed",
+          "aircraft": "J5N Tenrai",
+          "hp": 1710,
+          "cruise_kn": 152,
+          "squadron_size": 8,
+          "flight_size": 8,
+          "on_deck": 8,
+          "listed_preparation_s": 120,
+          "detection_km": 10,
+          "weapon": "Type Type 90 No. 50 Mk. 2",
+          "weapon_type": "High-Explosive (HE) Bomb",
+          "payload": 1,
+          "damage": 8800,
+          "squadrons": 1
+        },
+        {
+          "role": "skip",
+          "configuration": "fixed",
+          "aircraft": "B7A Ryūsei",
+          "hp": 1650,
+          "cruise_kn": 145,
+          "squadron_size": 12,
+          "flight_size": 4,
+          "on_deck": 18,
+          "listed_preparation_s": 65,
+          "detection_km": 10,
+          "weapon": "Type 99 No. 80 Mk. 7",
+          "weapon_type": "Armor-Piercing (AP) Bomb",
+          "payload": 1,
+          "damage": 6100,
+          "squadrons": 1
+        }
+      ],
+      "nation": "Japan",
+      "ship_id": "3330258640",
+      "catalog_url": "https://www.twtships.com/ship/3330258640",
+      "catalog_default_torpedo": {
+        "aircraft": "B7A Ryūsei",
+        "hp": 1670,
+        "cruise_kn": 137,
+        "damage": 6533,
+        "range_km": 5,
+        "torpedo_kn": 50
+      },
+      "conflicts": []
+    },
+    {
+      "name": "Admiral Nakhimov",
+      "wiki": "https://wiki.worldofwarships.com/Ship:Admiral_Nakhimov",
+      "revision": 43317,
+      "hull": {
+        "hp": 67100,
+        "torpedo_protection_pct": 25,
+        "belt_mm": 125,
+        "deck_mm": 50,
+        "superstructure_mm": 13,
+        "extremities_mm": 19,
+        "max_kn": 31,
+        "turn_radius_m": 1160,
+        "rudder_shift_s": 17.1,
+        "sea_detection_km": 14.67,
+        "air_detection_km": 10,
+        "smoke_detection_km": null,
+        "depth_detection_km": 10
+      },
+      "systems": {
+        "SECONDARY BATTERY": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Secondary battery range (km)",
+              5,
+              9
+            ]
+          ]
+        },
+        "SECONDARY ARMAMENT 1": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Shell type",
+              "HE"
+            ],
+            [
+              "Name",
+              "130 mm/58 on a BL-132 mount"
+            ],
+            [
+              "Arrangement",
+              "6x4 130mm"
+            ],
+            [
+              "Rate of fire (shots/min)",
+              12,
+              9
+            ],
+            [
+              "Maximum damage",
+              1800
+            ],
+            [
+              "Shell velocity (m/s)",
+              950
+            ],
+            [
+              "Penetration (mm)",
+              22
+            ],
+            [
+              "Fire chance (%)",
+              8
+            ]
+          ]
+        },
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Aircraft HP",
+              2000
+            ],
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "130 mm",
+              "6 × 4"
+            ],
+            [
+              "57 mm",
+              "8 × 4"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Mid-range",
+              326,
+              100,
+              4
+            ],
+            [
+              "Long-range",
+              270,
+              100,
+              6
+            ]
+          ]
+        },
+        "EXPLOSIONS / SALVO": {
+          "columns": [
+            "DAMAGE",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "10",
+              1890,
+              100,
+              "3.5–6.0"
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "rocket",
+          "configuration": "stock",
+          "aircraft": "Lavochkin La-5FN",
+          "hp": 1050,
+          "cruise_kn": 161,
+          "max_kn": 201,
+          "squadrons": 1,
+          "squadron_size": 8,
+          "flight_size": 8,
+          "on_deck": 20,
+          "regeneration_s": 60,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "S-21",
+          "weapon_type": "HE ROCKET",
+          "payload": 2,
+          "damage": 4050,
+          "firing_delay_s": 5,
+          "armor_penetration_mm": 40,
+          "fire_pct": 22
+        },
+        {
+          "role": "rocket",
+          "configuration": "researchable",
+          "aircraft": "Lavochkin La-9",
+          "hp": 1090,
+          "cruise_kn": 168,
+          "max_kn": 208,
+          "squadrons": 1,
+          "squadron_size": 8,
+          "flight_size": 8,
+          "on_deck": 20,
+          "regeneration_s": 66,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "S-21",
+          "weapon_type": "HE ROCKET",
+          "payload": 4,
+          "damage": 4050,
+          "firing_delay_s": 5,
+          "armor_penetration_mm": 40,
+          "fire_pct": 22
+        },
+        {
+          "role": "torpedo",
+          "configuration": "stock",
+          "aircraft": "Chyetverikov PT-1 (M-82)",
+          "hp": 1410,
+          "cruise_kn": 122,
+          "max_kn": 160,
+          "squadrons": 1,
+          "squadron_size": 7,
+          "flight_size": 7,
+          "on_deck": 18,
+          "regeneration_s": 80,
+          "listed_preparation_s": 10,
+          "detection_km": 10,
+          "weapon": "45-36AN-A",
+          "payload": 1,
+          "damage": 4533,
+          "flood_pct": 39,
+          "torpedo_kn": 41,
+          "arming_m": 826,
+          "range_km": 6,
+          "torpedoes_per_drop": 7
+        },
+        {
+          "role": "torpedo",
+          "configuration": "researchable",
+          "aircraft": "Polikarpov VIT-2 (VK-107)",
+          "hp": 1470,
+          "cruise_kn": 124,
+          "max_kn": 162,
+          "squadrons": 1,
+          "squadron_size": 7,
+          "flight_size": 7,
+          "on_deck": 18,
+          "regeneration_s": 88,
+          "listed_preparation_s": 10,
+          "detection_km": 10,
+          "weapon": "45-36AN-B",
+          "payload": 1,
+          "damage": 5200,
+          "flood_pct": 45,
+          "torpedo_kn": 41,
+          "arming_m": 826,
+          "range_km": 6,
+          "torpedoes_per_drop": 7
+        },
+        {
+          "role": "skip",
+          "configuration": "stock",
+          "aircraft": "Kochyerigin OPB (M-82)",
+          "hp": 1250,
+          "cruise_kn": 122,
+          "max_kn": 158,
+          "squadrons": 1,
+          "squadron_size": 7,
+          "flight_size": 7,
+          "on_deck": 18,
+          "regeneration_s": 77,
+          "listed_preparation_s": 6,
+          "detection_km": 10,
+          "weapon": "FAB-500",
+          "weapon_type": "HE SKIP",
+          "payload": 1,
+          "damage": 8700,
+          "armor_penetration_mm": 54,
+          "fire_pct": 49
+        },
+        {
+          "role": "skip",
+          "configuration": "researchable",
+          "aircraft": "Sukhoi Su-6 (AM-42)",
+          "hp": 1310,
+          "cruise_kn": 125,
+          "max_kn": 162,
+          "squadrons": 1,
+          "squadron_size": 7,
+          "flight_size": 7,
+          "on_deck": 18,
+          "regeneration_s": 86,
+          "listed_preparation_s": 6,
+          "detection_km": 10,
+          "weapon": "FAB-500",
+          "weapon_type": "HE SKIP",
+          "payload": 1,
+          "damage": 8700,
+          "armor_penetration_mm": 54,
+          "fire_pct": 49
+        }
+      ],
+      "nation": "U.S.S.R.",
+      "ship_id": "4179604944",
+      "catalog_url": "https://www.twtships.com/ship/4179604944",
+      "catalog_default_torpedo": null,
+      "conflicts": []
+    },
+    {
+      "name": "Audacious",
+      "wiki": "https://wiki.worldofwarships.com/Ship:Audacious",
+      "revision": 43308,
+      "hull": {
+        "hp": 63400,
+        "torpedo_protection_pct": 34,
+        "belt_mm": "25-114",
+        "deck_mm": "38-102",
+        "superstructure_mm": 13,
+        "extremities_mm": 21,
+        "max_kn": 32,
+        "turn_radius_m": 1040,
+        "rudder_shift_s": 15.7,
+        "sea_detection_km": 14.32,
+        "air_detection_km": 10,
+        "smoke_detection_km": null,
+        "depth_detection_km": 10
+      },
+      "systems": {
+        "SECONDARY BATTERY": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Secondary battery range (km)",
+              5,
+              9
+            ]
+          ]
+        },
+        "SECONDARY ARMAMENT 1": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Shell type",
+              "HE"
+            ],
+            [
+              "Name",
+              "113 mm HE 5crh"
+            ],
+            [
+              "Arrangement",
+              "8x2 113mm"
+            ],
+            [
+              "Rate of fire (shots/min)",
+              12,
+              9
+            ],
+            [
+              "Maximum damage",
+              1700
+            ],
+            [
+              "Shell velocity (m/s)",
+              746
+            ],
+            [
+              "Penetration (mm)",
+              19
+            ],
+            [
+              "Fire chance (%)",
+              8
+            ]
+          ]
+        },
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Aircraft HP",
+              2000
+            ],
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "113 mm",
+              "8 × 2"
+            ],
+            [
+              "40 mm",
+              "8 × 6 + 2 × 2 + 9 × 1"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Mid-range",
+              452,
+              100,
+              3.5
+            ],
+            [
+              "Long-range",
+              84,
+              100,
+              5.8
+            ]
+          ]
+        },
+        "EXPLOSIONS / SALVO": {
+          "columns": [
+            "DAMAGE",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "4",
+              1470,
+              100,
+              "3.5–5.8"
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "rocket",
+          "configuration": "stock",
+          "aircraft": "Firebrand",
+          "hp": 2190,
+          "cruise_kn": 137,
+          "max_kn": 177,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 67,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "RP-3 60 lb No2 Mk.I",
+          "weapon_type": "HE ROCKET",
+          "payload": 10,
+          "damage": 2350,
+          "firing_delay_s": 3,
+          "armor_penetration_mm": 28,
+          "fire_pct": 9
+        },
+        {
+          "role": "rocket",
+          "configuration": "researchable",
+          "aircraft": "Wyvern",
+          "hp": 2280,
+          "cruise_kn": 140,
+          "max_kn": 180,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 74,
+          "listed_preparation_s": 5,
+          "detection_km": 10,
+          "weapon": "RP-3 60 lb No2 Mk.I",
+          "weapon_type": "HE ROCKET",
+          "payload": 12,
+          "damage": 2350,
+          "firing_delay_s": 3,
+          "armor_penetration_mm": 28,
+          "fire_pct": 9
+        },
+        {
+          "role": "torpedo",
+          "configuration": "stock",
+          "aircraft": "Firebrand",
+          "hp": 2250,
+          "cruise_kn": 136,
+          "max_kn": 171,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 81,
+          "listed_preparation_s": 10,
+          "detection_km": 10,
+          "weapon": "Mark XVII",
+          "payload": 1,
+          "damage": 5933,
+          "flood_pct": 51,
+          "torpedo_kn": 35,
+          "arming_m": 470,
+          "range_km": 2.4,
+          "torpedoes_per_drop": 3
+        },
+        {
+          "role": "torpedo",
+          "configuration": "researchable",
+          "aircraft": "Wyvern",
+          "hp": 2340,
+          "cruise_kn": 142,
+          "max_kn": 177,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 90,
+          "listed_preparation_s": 10,
+          "detection_km": 10,
+          "weapon": "Mark XVII",
+          "payload": 1,
+          "damage": 5933,
+          "flood_pct": 51,
+          "torpedo_kn": 35,
+          "arming_m": 493,
+          "range_km": 2.4,
+          "torpedoes_per_drop": 3
+        },
+        {
+          "role": "dive",
+          "configuration": "stock",
+          "aircraft": "Firebrand",
+          "hp": 2320,
+          "cruise_kn": 134,
+          "max_kn": 169,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 76,
+          "listed_preparation_s": 9,
+          "detection_km": 10,
+          "weapon": "500 lb G.P. Bomb",
+          "weapon_type": "HE BOMB",
+          "payload": 4,
+          "damage": 6400,
+          "armor_penetration_mm": 41,
+          "fire_pct": 36
+        },
+        {
+          "role": "dive",
+          "configuration": "researchable",
+          "aircraft": "Wyvern",
+          "hp": 2420,
+          "cruise_kn": 142,
+          "max_kn": 177,
+          "squadrons": 1,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 14,
+          "regeneration_s": 84,
+          "listed_preparation_s": 9,
+          "detection_km": 10,
+          "weapon": "500 lb G.P. Bomb",
+          "weapon_type": "HE BOMB",
+          "payload": 6,
+          "damage": 6400,
+          "armor_penetration_mm": 41,
+          "fire_pct": 36
+        }
+      ],
+      "nation": "United Kingdom",
+      "ship_id": "4074747856",
+      "catalog_url": "https://www.twtships.com/ship/4074747856",
+      "catalog_default_torpedo": {
+        "aircraft": "Blackburn Firebrand",
+        "hp": 2250,
+        "cruise_kn": 136,
+        "damage": 5933,
+        "range_km": 2.4,
+        "torpedo_kn": 35
+      },
+      "conflicts": []
+    },
+    {
+      "name": "Malta",
+      "wiki": "https://wiki.worldofwarships.com/Ship:Malta",
+      "revision": 44750,
+      "hull": {
+        "hp": 66600,
+        "torpedo_protection_pct": 34,
+        "belt_mm": 102,
+        "deck_mm": "38-102",
+        "superstructure_mm": 13,
+        "extremities_mm": 21,
+        "max_kn": 33.6,
+        "turn_radius_m": 1220,
+        "rudder_shift_s": 16.9,
+        "sea_detection_km": 15.19,
+        "air_detection_km": 10,
+        "smoke_detection_km": null,
+        "depth_detection_km": 10
+      },
+      "systems": {
+        "SECONDARY BATTERY": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Secondary battery range (km)",
+              5,
+              9
+            ]
+          ]
+        },
+        "SECONDARY ARMAMENT": {
+          "columns": [
+            "Automatic",
+            "Manual control"
+          ],
+          "rows": [
+            [
+              "Shell type",
+              "HE"
+            ],
+            [
+              "Name",
+              "113 mm HE Mk XVI"
+            ],
+            [
+              "Arrangement",
+              "8x2 113mm"
+            ],
+            [
+              "Rate of fire (shots/min)",
+              12,
+              9
+            ],
+            [
+              "Maximum damage",
+              1600
+            ],
+            [
+              "Shell velocity (m/s)",
+              746
+            ],
+            [
+              "Penetration (mm)",
+              19
+            ],
+            [
+              "Fire chance (%)",
+              7
+            ]
+          ]
+        },
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Aircraft HP",
+              2000
+            ],
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "113 mm",
+              "8 × 2"
+            ],
+            [
+              "40 mm",
+              "9 × 6"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Mid-range",
+              312,
+              100,
+              3.5
+            ],
+            [
+              "Long-range",
+              144,
+              100,
+              5.8
+            ]
+          ]
+        },
+        "EXPLOSIONS / SALVO": {
+          "columns": [
+            "DAMAGE",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "6",
+              1540,
+              100,
+              "3.5–5.8"
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "rocket",
+          "configuration": "fixed",
+          "aircraft": "Blackburn Firebrand",
+          "hp": 2190,
+          "cruise_kn": 137,
+          "max_kn": 191,
+          "squadrons": 1,
+          "squadron_size": 12,
+          "flight_size": 4,
+          "on_deck": 18,
+          "regeneration_s": 64,
+          "weapon": "RP-3 60 lb No2 Mk.1",
+          "weapon_type": "HE ROCKET",
+          "payload": 10,
+          "damage": 2350,
+          "armor_penetration_mm": 28,
+          "firing_delay_s": 3,
+          "listed_preparation_s": 5
+        },
+        {
+          "role": "torpedo",
+          "configuration": "fixed",
+          "aircraft": "Blackburn Firebrand",
+          "hp": 2250,
+          "cruise_kn": 184,
+          "max_kn": 191,
+          "squadron_size": 12,
+          "flight_size": 4,
+          "on_deck": 18,
+          "listed_preparation_s": 64,
+          "detection_km": 10,
+          "weapon": "Mark XIX",
+          "payload": 1,
+          "damage": 6533,
+          "flood_pct": 56,
+          "torpedo_kn": 35,
+          "arming_m": 470,
+          "range_km": 2.4,
+          "squadrons": 1,
+          "torpedoes_per_drop": 4
+        },
+        {
+          "role": "dive",
+          "configuration": "fixed",
+          "aircraft": "Blackburn Firebrand",
+          "hp": 2320,
+          "cruise_kn": 134,
+          "max_kn": 191,
+          "squadron_size": 15,
+          "flight_size": 5,
+          "on_deck": 23,
+          "listed_preparation_s": 51,
+          "detection_km": 10,
+          "weapon": "500 lb G.P. Bomb",
+          "weapon_type": "AP BOMB",
+          "payload": 3,
+          "damage": 4300,
+          "penetration_mm": 109,
+          "threshold_mm": 30,
+          "fuse_s": 0.03,
+          "squadrons": 1
+        }
+      ],
+      "nation": "United Kingdom",
+      "ship_id": "3760175056",
+      "catalog_url": "https://www.twtships.com/ship/3760175056",
+      "catalog_default_torpedo": {
+        "aircraft": "Blackburn Firebrand",
+        "hp": 2250,
+        "cruise_kn": 136,
+        "damage": 6533,
+        "range_km": 2.4,
+        "torpedo_kn": 35
+      },
+      "conflicts": [
+        "cruise_kn"
+      ]
+    },
+    {
+      "name": "Ocean",
+      "wiki": "https://wiki.worldofwarships.com/Ship:Ocean",
+      "revision": 44751,
+      "hull": {
+        "hp": 54100,
+        "torpedo_protection_pct": 13,
+        "belt_mm": 19,
+        "deck_mm": 30,
+        "superstructure_mm": 13,
+        "extremities_mm": 19,
+        "max_kn": 25,
+        "turn_radius_m": 950,
+        "rudder_shift_s": 10.7,
+        "sea_detection_km": 11.36,
+        "air_detection_km": 9.69,
+        "smoke_detection_km": null,
+        "depth_detection_km": 9.69
+      },
+      "systems": {
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Aircraft HP",
+              2000
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "40 mm",
+              "6 × 4"
+            ],
+            [
+              "40 mm",
+              "9 × 1"
+            ],
+            [
+              "40 mm",
+              "8 × 1"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Mid-range",
+              410,
+              100,
+              3.5
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "tactical_rocket",
+          "configuration": "fixed",
+          "aircraft": "JET, de Havilland Sea Vampire",
+          "hp": 1200,
+          "cruise_kn": 161,
+          "max_kn": 322,
+          "squadrons": 1,
+          "squadron_size": 3,
+          "regeneration_s": 160,
+          "weapon": "RP-3 60 lb No2 Mk.III",
+          "weapon_type": "HE ROCKET",
+          "payload": 8,
+          "damage": 2650,
+          "armor_penetration_mm": 28,
+          "fire_pct": 11,
+          "listed_preparation_s": 5
+        },
+        {
+          "role": "torpedo",
+          "configuration": "fixed",
+          "aircraft": "Westland Wyvern",
+          "hp": 2340,
+          "cruise_kn": 142,
+          "max_kn": 177,
+          "squadron_size": 9,
+          "flight_size": 3,
+          "on_deck": 18,
+          "listed_preparation_s": 79,
+          "detection_km": 10,
+          "weapon": "Mark XIV",
+          "payload": 1,
+          "damage": 5567,
+          "flood_pct": 47,
+          "torpedo_kn": 41,
+          "arming_m": 468,
+          "range_km": 2.4,
+          "squadrons": 1,
+          "torpedoes_per_drop": 3
+        },
+        {
+          "role": "tactical_dive",
+          "configuration": "fixed",
+          "aircraft": "JET, de Havilland Sea Vampire",
+          "hp": 1230,
+          "cruise_kn": 154,
+          "max_kn": 308,
+          "squadron_size": 4,
+          "flight_size": 4,
+          "on_deck": 4,
+          "listed_preparation_s": 180,
+          "detection_km": 15,
+          "weapon": "500 lb G.P. Bomb Mk.II",
+          "weapon_type": "HE BOMB",
+          "payload": 2,
+          "damage": 9100,
+          "armor_penetration_mm": 62,
+          "fire_pct": 52,
+          "squadrons": 1
+        }
+      ],
+      "nation": "United Kingdom",
+      "ship_id": "3550459856",
+      "catalog_url": "https://www.twtships.com/ship/3550459856",
+      "catalog_default_torpedo": {
+        "aircraft": "Westland Wyvern",
+        "hp": 2340,
+        "cruise_kn": 142,
+        "damage": 5567,
+        "range_km": 2.4,
+        "torpedo_kn": 41
+      },
+      "conflicts": []
+    },
+    {
+      "name": "Independencia",
+      "wiki": "https://wiki.worldofwarships.com/Ship:Independencia",
+      "revision": 42026,
+      "hull": {
+        "hp": 54100,
+        "torpedo_protection_pct": 13,
+        "belt_mm": 21,
+        "deck_mm": 30,
+        "superstructure_mm": 13,
+        "extremities_mm": 19,
+        "max_kn": 25,
+        "turn_radius_m": 950,
+        "rudder_shift_s": 10.7,
+        "sea_detection_km": 11.36,
+        "air_detection_km": 9.69,
+        "smoke_detection_km": null,
+        "depth_detection_km": 9.69
+      },
+      "systems": {
+        "ASW AIRSTRIKE (DEPTH CHARGES)": {
+          "columns": [
+            ""
+          ],
+          "rows": [
+            [
+              "Aircraft HP",
+              2000
+            ],
+            [
+              "Range (km)",
+              8
+            ],
+            [
+              "Minimum range (km)",
+              0.5
+            ],
+            [
+              "Reload time (sec)",
+              25
+            ],
+            [
+              "Number of aircraft",
+              1
+            ],
+            [
+              "Depth charges in payload",
+              1
+            ],
+            [
+              "Damage",
+              4900
+            ],
+            [
+              "Deployment",
+              "Automatic"
+            ]
+          ]
+        },
+        "AA ARMAMENT": {
+          "columns": [
+            "MOUNTS × BARRELS"
+          ],
+          "rows": [
+            [
+              "40 mm",
+              "1 × 4 + 9 × 2"
+            ]
+          ]
+        },
+        "RANGE": {
+          "columns": [
+            "DPS",
+            "HIT CHANCE",
+            "ACTION ZONE (km)"
+          ],
+          "rows": [
+            [
+              "Mid-range",
+              242,
+              100,
+              3.5
+            ]
+          ]
+        }
+      },
+      "aircraft": [
+        {
+          "role": "rocket",
+          "configuration": "fixed",
+          "aircraft": "F8F Bearcat",
+          "hp": 1710,
+          "cruise_kn": 176,
+          "max_kn": 216,
+          "squadrons": 1,
+          "squadron_size": 10,
+          "flight_size": 5,
+          "on_deck": 15,
+          "regeneration_s": 76,
+          "weapon": "Tiny Tim",
+          "weapon_type": "HE ROCKET",
+          "payload": 3,
+          "damage": 4600,
+          "armor_penetration_mm": 69,
+          "fire_pct": 26,
+          "firing_delay_s": 5,
+          "listed_preparation_s": 5
+        },
+        {
+          "role": "torpedo",
+          "configuration": "fixed",
+          "aircraft": "BTD Destroyer",
+          "hp": 2720,
+          "cruise_kn": 119,
+          "max_kn": 154,
+          "squadron_size": 12,
+          "flight_size": 4,
+          "on_deck": 8,
+          "listed_preparation_s": 150,
+          "detection_km": 10,
+          "weapon": "Torpedo Mk7 Mod. 1*",
+          "payload": 2,
+          "damage": 4533,
+          "flood_pct": 40,
+          "torpedo_kn": 35,
+          "arming_m": 517,
+          "range_km": 4,
+          "squadrons": 1,
+          "torpedoes_per_drop": 8
+        },
+        {
+          "role": "tactical_rocket",
+          "configuration": "fixed",
+          "aircraft": "F8F Bearcat",
+          "hp": 1710,
+          "cruise_kn": 176,
+          "max_kn": 216,
+          "squadrons": 1,
+          "squadron_size": 7,
+          "flight_size": 7,
+          "regeneration_s": 76,
+          "weapon": "5-Inch FFAR",
+          "weapon_type": "HE ROCKET",
+          "payload": 8,
+          "damage": 1900,
+          "armor_penetration_mm": 28,
+          "fire_pct": 7,
+          "firing_delay_s": 3.4,
+          "listed_preparation_s": 3
+        }
+      ],
+      "nation": "Pan-America",
+      "ship_id": "3550459216",
+      "catalog_url": "https://www.twtships.com/ship/3550459216",
+      "catalog_default_torpedo": {
+        "aircraft": "BTD Destroyer",
+        "hp": 2720,
+        "cruise_kn": 119,
+        "damage": 4533,
+        "range_km": 4,
+        "torpedo_kn": 35
+      },
+      "conflicts": []
+    }
+  ],
+  "catalog_only": [
+    {
+      "name": "[Audacious]",
+      "nation": "United Kingdom",
+      "ship_id": "3340744656",
+      "catalog_url": "https://www.twtships.com/ship/3340744656",
+      "catalog_status": "published",
+      "hp": 63400,
+      "max_kn": 32,
+      "default_torpedo": {
+        "aircraft": "Blackburn Firebrand",
+        "hp": 2250,
+        "cruise_kn": 136,
+        "damage": 5933,
+        "range_km": 2.4,
+        "torpedo_kn": 35
+      }
+    },
+    {
+      "name": "[Hakuryū]",
+      "nation": "Japan",
+      "ship_id": "3333404368",
+      "catalog_url": "https://www.twtships.com/ship/3333404368",
+      "catalog_status": "published",
+      "hp": 63100,
+      "max_kn": 34.5,
+      "default_torpedo": {
+        "aircraft": "C6N Saiun",
+        "hp": 1750,
+        "cruise_kn": 141,
+        "damage": 9333,
+        "range_km": 6,
+        "torpedo_kn": 50
+      }
+    },
+    {
+      "name": "[Midway]",
+      "nation": "U.S.A.",
+      "ship_id": "3335501808",
+      "catalog_url": "https://www.twtships.com/ship/3335501808",
+      "catalog_status": "published",
+      "hp": 67600,
+      "max_kn": 33,
+      "default_torpedo": {
+        "aircraft": "AD-1 Skyraider",
+        "hp": 1960,
+        "cruise_kn": 128,
+        "damage": 5067,
+        "range_km": 4,
+        "torpedo_kn": 35
+      }
+    },
+    {
+      "name": "Admiral Orlov",
+      "nation": "U.S.S.R.",
+      "ship_id": "3256858064",
+      "catalog_url": "https://www.twtships.com/ship/3256858064",
+      "catalog_status": "preliminary",
+      "hp": 67100,
+      "max_kn": 31,
+      "default_torpedo": {
+        "aircraft": "Polikarpov VIT-2 (VK-107)",
+        "hp": 1470,
+        "cruise_kn": 124,
+        "damage": 5200,
+        "range_km": 6,
+        "torpedo_kn": 41
+      }
+    },
+    {
+      "name": "Otto Lilienthal",
+      "nation": "Germany",
+      "ship_id": "3256858416",
+      "catalog_url": "https://www.twtships.com/ship/3256858416",
+      "catalog_status": "preliminary",
+      "hp": 65300,
+      "max_kn": 32,
+      "default_torpedo": {
+        "aircraft": "Ta 152C-1/R14",
+        "hp": 1967,
+        "cruise_kn": 174,
+        "damage": 4533,
+        "range_km": 3,
+        "torpedo_kn": 55
+      }
+    },
+    {
+      "name": "Piñatapolis",
+      "nation": "U.S.A.",
+      "ship_id": "3330258928",
+      "catalog_url": "https://www.twtships.com/ship/3330258928",
+      "catalog_status": "published",
+      "hp": 59500,
+      "max_kn": 33,
+      "default_torpedo": {
+        "aircraft": "BTD Destroyer",
+        "hp": 2120,
+        "cruise_kn": 131,
+        "damage": 6433,
+        "range_km": 3.5,
+        "torpedo_kn": 43
+      }
+    },
+    {
+      "name": "Süsshofen",
+      "nation": "Germany",
+      "ship_id": "3340744496",
+      "catalog_url": "https://www.twtships.com/ship/3340744496",
+      "catalog_status": "published",
+      "hp": 65300,
+      "max_kn": 32,
+      "default_torpedo": {
+        "aircraft": "Ta 152C-1/R14",
+        "hp": 1710,
+        "cruise_kn": 174,
+        "damage": 4533,
+        "range_km": 3,
+        "torpedo_kn": 55
+      }
+    },
+    {
+      "name": "Werner Voss",
+      "nation": "Germany",
+      "ship_id": "3760174896",
+      "catalog_url": "https://www.twtships.com/ship/3760174896",
+      "catalog_status": "published",
+      "hp": 65300,
+      "max_kn": 32,
+      "default_torpedo": {
+        "aircraft": "Ta 152C-1/R14",
+        "hp": 1710,
+        "cruise_kn": 174,
+        "damage": 4533,
+        "range_km": 3,
+        "torpedo_kn": 55
+      }
+    }
+  ]
+}

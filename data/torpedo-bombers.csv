@@ -1,0 +1,20 @@
+ship_id,carrier,nation,configuration,aircraft,hp,cruise_kn,max_kn,squadron_size,flight_size,on_deck,regeneration_s,listed_preparation_s,detection_km,weapon,payload,torpedoes_per_drop,damage,flood_pct,torpedo_kn,arming_m,range_km,conflicts,source
+4273977328,Essex,U.S.A.,stock,AD-1 Skyraider,2040,126,161,8,2,16,90,10,10,Torpedo Mk.13-2 Mod 1,2,4,5067,42,43,577,3.5,,https://wiki.worldofwarships.com/Ship:Essex
+4273977328,Essex,U.S.A.,researchable,BTD Destroyer,2120,131,166,8,2,16,101,10,10,Torpedo Mk.13-2 Mod 2,2,4,6433,53,43,577,3.5,,https://wiki.worldofwarships.com/Ship:Essex
+4179605488,Midway,U.S.A.,stock,AD-1 Skyraider,1960,128,163,8,2,12,88,10,10,Torpedo Mk.7 mod. 1,2,4,5067,42,35,470,4,,https://wiki.worldofwarships.com/Ship:Midway
+4179605488,Midway,U.S.A.,researchable,BTD Destroyer,2040,131,166,9,3,14,90,10,10,Torpedo Mk.7 mod. 1,2,6,5067,42,35,517,4,,https://wiki.worldofwarships.com/Ship:Midway
+3760175088,Franklin D. Roosevelt,U.S.A.,fixed,TB2D Skypirate,3505,119,,14,2,21,,141,10,Torpedo Mk.7D,4,8,4223,30,35,572,4,damage,https://wiki.worldofwarships.com/Ship:Franklin_D._Roosevelt
+4179605296,Manfred von Richthofen,Germany,stock,Fw 190G8,1640,154,194,9,3,14,81,10,10,BT 1000,1,3,4533,39,55,591,3,,https://wiki.worldofwarships.com/Ship:Manfred_von_Richthofen
+4179605296,Manfred von Richthofen,Germany,researchable,Ta 152C-1/R14,1710,174,214,9,3,14,90,10,10,BT 1000,1,3,4533,39,55,591,3,,https://wiki.worldofwarships.com/Ship:Manfred_von_Richthofen
+3655317296,Max Immelmann,Germany,fixed,FW 190G8,1640,154,,12,4,24,,68,10,F5f,1,4,4767,27,35,470,6,,https://wiki.worldofwarships.com/Ship:Max_Immelmann
+4179605200,Hakuryū,Japan,stock,C6N Saiun,1750,141,181,10,2,20,72,10,10,Type 91 mod. 7,1,2,9333,40,50,671,6,,https://wiki.worldofwarships.com/Ship:Hakury%C5%AB
+4179605200,Hakuryū,Japan,researchable,J5N Tenrai Type 91 mod. 7,1820,145,185,12,2,24,71,10,10,Type 91 mod. 7,1,2,9333,40,50,671,6,,https://wiki.worldofwarships.com/Ship:Hakury%C5%AB
+3550459600,Shinano,Japan,fixed,B7A Ryūsei,1670,137,,9,3,12,,55,10,Type 91 mod. 5,1,3,6533,40,50,537,5,,https://wiki.worldofwarships.com/Ship:Shinano
+3330258640,AL Shinano,Japan,fixed,B7A Ryūsei,1670,137,,9,3,12,,55,10,Type 91 mod. 5,1,3,6533,40,50,537,5,,https://wiki.worldofwarships.com/Ship:AL_Shinano
+4179604944,Admiral Nakhimov,U.S.S.R.,stock,Chyetverikov PT-1 (M-82),1410,122,160,7,7,18,80,10,10,45-36AN-A,1,7,4533,39,41,826,6,,https://wiki.worldofwarships.com/Ship:Admiral_Nakhimov
+4179604944,Admiral Nakhimov,U.S.S.R.,researchable,Polikarpov VIT-2 (VK-107),1470,124,162,7,7,18,88,10,10,45-36AN-B,1,7,5200,45,41,826,6,,https://wiki.worldofwarships.com/Ship:Admiral_Nakhimov
+4074747856,Audacious,United Kingdom,stock,Firebrand,2250,136,171,9,3,14,81,10,10,Mark XVII,1,3,5933,51,35,470,2.4,,https://wiki.worldofwarships.com/Ship:Audacious
+4074747856,Audacious,United Kingdom,researchable,Wyvern,2340,142,177,9,3,14,90,10,10,Mark XVII,1,3,5933,51,35,493,2.4,,https://wiki.worldofwarships.com/Ship:Audacious
+3760175056,Malta,United Kingdom,fixed,Blackburn Firebrand,2250,184,191,12,4,18,,64,10,Mark XIX,1,4,6533,56,35,470,2.4,cruise_kn,https://wiki.worldofwarships.com/Ship:Malta
+3550459856,Ocean,United Kingdom,fixed,Westland Wyvern,2340,142,177,9,3,18,,79,10,Mark XIV,1,3,5567,47,41,468,2.4,,https://wiki.worldofwarships.com/Ship:Ocean
+3550459216,Independencia,Pan-America,fixed,BTD Destroyer,2720,119,154,12,4,8,,150,10,Torpedo Mk7 Mod. 1*,2,8,4533,40,35,517,4,,https://wiki.worldofwarships.com/Ship:Independencia

@@ -38,10 +38,12 @@ var SQUADS={
    preTime:2.5,aimTime:7,shrinkTime:4,cooldown:9,altCruise:150,altAttack:78,spdFactor:4.0,
    weapon:'PC 1000 HE',damage:13700,penRatio:0.33,burn:78,spreadMax:100,spreadMin:40}
 };
+/* 船体尺寸为游戏内米数：WoWS 船模按 2:1 放大绘制（官方 0.7.4 说明），故 len/beam = 历史尺寸×2。
+   此前误用历史尺寸，靶舰只有游戏里一半大：船显得跑得快、贴脸雷散布宽于船宽而全闪。 */
 var TARGETS={
- shimakaze:{name:'岛风',cls:'X 级驱逐舰',len:129.8,beam:11.2,hp:17900,speed:39,tds:0,rudder:3.0,turnR:690,turrets:3,funnels:2,deck:0x6e6250},
- salem:{name:'塞勒姆',cls:'X 级巡洋舰',len:218.4,beam:23.0,hp:49700,speed:33,tds:0.07,rudder:8.64,turnR:770,turrets:3,funnels:2,deck:0x77694f},
- yamato:{name:'大和',cls:'X 级战列舰',len:263.0,beam:38.9,hp:97200,speed:27,tds:0.55,rudder:22.16,turnR:900,turrets:3,funnels:1,deck:0x8a7355}
+ shimakaze:{name:'岛风',cls:'X 级驱逐舰',len:259.6,beam:22.4,hp:17900,speed:39,tds:0,rudder:3.0,turnR:690,turrets:3,funnels:2,deck:0x6e6250},
+ salem:{name:'塞勒姆',cls:'X 级巡洋舰',len:436.8,beam:46.0,hp:49700,speed:33,tds:0.07,rudder:8.64,turnR:770,turrets:3,funnels:2,deck:0x77694f},
+ yamato:{name:'大和',cls:'X 级战列舰',len:526.0,beam:77.8,hp:97200,speed:27,tds:0.55,rudder:22.16,turnR:900,turrets:3,funnels:1,deck:0x8a7355}
 };
 /* ================= 基础 ================= */
 var $=function(id){return document.getElementById(id)};

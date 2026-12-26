@@ -1,0 +1,145 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ice:#97f2e2;--gold:#ffce83;--glass:#071b2bbd;--line:#c3e6fb4a;--tone:#d9f5ff;color:#f3f9ff;font:15px "PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;overflow:hidden;background:#0c263e;user-select:none}
+canvas,svg{display:block}
+#game,#hud,#overlay{position:fixed;inset:0}
+#game{touch-action:none;cursor:crosshair}
+#game canvas{width:100%;height:100%}
+#overlay{overflow-y:auto;display:flex;align-items:safe center;padding:36px 6vw;background:linear-gradient(90deg,#031325ed 0%,#041729d9 19%,#031726ac 35%,#04203833 57%,transparent 80%),linear-gradient(0deg,#051e3480,transparent 42%)}
+#card{width:min(390px,100%);padding-bottom:12px}
+.brand,.callsign,.quick,.tools,#corners,.checks,#startRow,.pair{display:flex;align-items:center}
+.brand{gap:15px;color:var(--ice);font:700 14px system-ui;letter-spacing:4.5px}
+.brand svg,.callsign svg{width:58px;height:30px;color:var(--ice)}
+h1{font-size:clamp(36px,4vw,54px);line-height:1.2;letter-spacing:2px;margin:22px 0 8px;text-shadow:0 3px 22px #00162f66}
+#cardSub{margin:0 0 30px;color:#deebf9;font-size:16px;letter-spacing:.5px}
+button,select{font:inherit;color:inherit;cursor:pointer;background:var(--glass);border:1px solid var(--line);border-radius:5px;padding:10px 14px;transition:background .15s,border-color .15s}
+button:hover,select:hover{border-color:var(--ice);background:#224b5c}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+label{display:block;color:#b3cbdc;font-size:13px;letter-spacing:1.2px;margin-bottom:7px}
+select{width:100%;background:#14364bb3;height:44px;font-weight:600}
+#loadout{color:var(--ice);font-size:13px;margin:8px 0 19px}
+.pair{gap:12px;margin-bottom:20px}
+.pair div{flex:1}
+.checks{justify-content:space-between;gap:4px}
+.checks label{display:flex;align-items:center;color:#e4eef6;gap:6px;cursor:pointer;letter-spacing:0}
+input{accent-color:var(--ice);cursor:pointer;margin:0;width:16px;height:16px}
+details{margin:12px 0 22px;border-top:1px solid #b4d5e53d;padding:12px 0 0;font-size:13px;color:#c2dceb}
+summary{cursor:pointer}
+summary:hover{color:white}
+details p{line-height:1.7}
+details label{margin:16px 0 8px}
+input[type=range]{width:100%}
+#startRow{gap:10px}
+#startRow button{flex:1;font-weight:700;padding:14px 6px;font-size:16px}
+#startBtn{flex:1.45!important;color:#2d200c;background:linear-gradient(105deg,#ffde9d,#ffb857);border-color:#ffda94;letter-spacing:2px;box-shadow:0 4px 30px #ffa73829}
+#startBtn:hover{filter:brightness(1.13)}
+#demoStartBtn span{color:var(--ice);margin-right:4px}
+.quick{color:#c2dceb;font-size:13px;margin-top:18px;white-space:nowrap}
+.quick svg{width:16px;height:21px;margin-right:9px}
+.quick span{width:6px;height:6px;transform:rotate(45deg);border:solid var(--ice);border-width:1px 1px 0 0}
+#hud,.dmg{pointer-events:none;text-shadow:0 1px 3px #061827,0 0 10px #06182788}
+#hud{background:linear-gradient(180deg,#05192575,transparent 18%,transparent 72%,#02131f99)}
+#hud>div,.dmg{position:absolute}
+.briefing #hud,.briefing .dmg,body:not(.briefing) #overlay{display:none}
+#corners{top:20px;left:24px;right:24px;justify-content:space-between}
+.callsign{gap:12px}
+.callsign b,.callsign small{display:block;line-height:1.6}
+.callsign small{color:#e4f6ff;font-size:13px}
+.tools{pointer-events:auto;gap:6px}
+.tools button{font-size:13px;padding:8px 12px;background:#061d2db3}
+.tools button.on{color:var(--ice);border-color:currentColor}
+#compass,#reticle,#msg,#guidance{left:50%;transform:translateX(-50%);text-align:center}
+#compass{top:16px;width:min(34vw,420px);font:bold 15px system-ui}
+#tape{width:100%}
+#bearing{display:inline-block;margin-top:-2px;padding:1px 8px;background:#061c2d88;border-radius:2px}
+#reticle{width:90px;transform:translate(-50%,-50%);color:var(--tone);filter:drop-shadow(0 1px 2px #07172099)}
+#shipTag,#lead,#edge{position:absolute;transform:translate(-50%,-100%);text-align:center;font-size:13px;font-weight:600;white-space:nowrap}
+#shipTagName{font-size:15px;font-weight:800;color:#ffb299;letter-spacing:1px}
+#tagBar{width:116px;height:6px;border:1px solid #271006bb;margin:3px auto;background:#17090680}
+#shipTagFill{height:100%;background:#ff8055}
+#shipTag i{display:block;width:0;margin:5px auto;border:5px solid transparent;border-top-color:#ff936c}
+#lead{color:#acfef6;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 2px #001f36)}
+#lead i{display:block;width:14px;height:14px;transform:rotate(45deg);border:2px solid currentColor;background:#013f5066;margin:auto}
+#lead span{position:absolute;left:50%;top:19px;transform:translateX(-50%);font-size:12px}
+#edge{color:var(--gold);background:var(--glass);padding:6px 10px;border-radius:3px}
+#msg{top:14%;font-size:17px;font-weight:700;transition:opacity .16s;width:90%;color:#fff3db}
+#guidance{bottom:24px;width:min(40vw,420px);font-weight:600}
+#phaseRow{display:flex;align-items:center;justify-content:center;gap:15px;color:var(--tone);font-size:20px}
+#timerText{font:600 18px system-ui}
+#timerText:empty{display:none}
+#aimBarWrap{margin:9px auto;width:82%}
+#timerBar,#aimBar{height:3px;background:#041527a6;margin:4px 0}
+#aimBar{height:6px}
+#timerFill,#aimFill{height:100%;background:var(--tone);margin:auto}
+#timerFill{background:white;margin:0}
+#cue{line-height:1.65;min-height:25px;margin:4px 0 12px;font-size:15px}
+#keyStrip{color:#deeff8;font-size:12px;font-weight:400}
+kbd{font:600 12px system-ui;background:#10283da6;border:1px solid #c4deee80;padding:2px 5px;margin:0 1px;border-radius:3px}
+#instruments,#minimapWrap{bottom:24px;text-align:center}
+#instruments{left:24px}
+#dial{position:relative}
+#dial svg,#minimap{width:clamp(120px,13vw,174px);height:auto;aspect-ratio:1}
+#dial svg{fill:none;stroke:#b7edff80;stroke-width:1;filter:drop-shadow(0 1px 3px #00122666)}
+#arc{stroke-width:6}
+#boostFill{stroke:var(--ice)}
+#dial>div{position:absolute;inset:22% 0 0}
+#speedVal{display:block;font:700 clamp(30px,3vw,42px) system-ui;line-height:1.15}
+#dial span{font:600 12px system-ui;letter-spacing:2px;color:var(--ice)}
+#altVal{display:block;margin-top:6px}
+#boostLabel{margin-top:-12px;color:var(--ice);font-size:13px}
+#minimapWrap{right:24px}
+#scoreLine{font-size:13px;margin-top:6px}
+#settle{padding:10px 12px;margin:0 auto 12px;line-height:1.65;background:linear-gradient(90deg,transparent,#041829d9 10% 90%,transparent);font-size:14px}
+#settle b{color:var(--gold);font-size:18px}
+.dmg{font-weight:800;color:#ffda8b;font-size:22px;transform:translate(-50%,-50%)}
+.dmg.dud{color:white;font-size:15px}
+#err:not(:empty){position:fixed;bottom:0;left:0;right:0;background:#782817;padding:10px;z-index:10}
+#touch{display:none}
+@media(max-width:950px){
+ #compass{display:none}
+ #overlay{background:linear-gradient(90deg,#02162cf0,#051e34b5 45%,#041d3422)}
+ #keyStrip{display:none}
+ #guidance{width:52vw}
+ #corners{left:12px;right:12px;top:10px}
+ .callsign svg{display:none}
+}
+@media(pointer:coarse){
+ #touch{display:flex;justify-content:space-between;align-items:center;bottom:max(10px,env(safe-area-inset-bottom));left:10px;right:10px}
+ #touch div{display:flex;gap:5px}
+ #touch button{height:46px;min-width:44px;pointer-events:auto;touch-action:none;padding:0 10px}
+ #attackBtn{background:#a05b16de;border-color:var(--gold);font-size:14px}
+ #instruments,#minimapWrap,#guidance{bottom:78px}
+ #keyStrip{display:none}
+}
+@media(max-width:640px){
+ #overlay{padding:26px 6vw;background:linear-gradient(90deg,#01152ae6,#03192ba6)}
+ .brand{font-size:12px}
+ h1{margin:10px 0 4px}
+ #cardSub{font-size:14px;margin-bottom:18px}
+ .quick,.checks label{font-size:12px}
+ .tools button{font-size:12px;padding:7px}
+ .callsign b,.callsign small{font-size:11px}
+ #weaponName{max-width:120px}
+ #corners{align-items:flex-start}
+ #dial svg,#minimap{width:74px}
+ #minimapWrap{right:6px}
+ #instruments{left:6px}
+ #speedVal{font-size:20px}
+ #altVal,#lead span{display:none}
+ #scoreLine,#boostLabel{font-size:10px;max-width:76px;margin-top:0}
+ #phaseRow,#timerText{font-size:14px;gap:6px}
+ #cue,#settle,#msg{font-size:12px;margin:4px 0}
+ #guidance{width:calc(100% - 174px)}
+ #settle{padding:4px}
+ #shipTagName{font-size:13px}
+ #shipTagDist{font-size:11px}
+ #tagBar{width:86px}
+}
+@media(max-height:540px){
+ #compass,#minimapWrap,#instruments,#keyStrip{display:none}
+ #guidance{width:64vw;bottom:6px}
+ #phaseRow,#cue,#timerText,#settle,#msg{font-size:13px;margin:2px 0;min-height:0}
+ #aimBarWrap{margin:2px auto}
+ #msg{top:18%}
+ #touch button{height:38px;min-width:32px;font-size:12px;padding:0 6px}
+}

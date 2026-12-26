@@ -1,0 +1,198 @@
+'use strict';
+/* ================= 训练参数，数据来源与近似值见 README ================= */
+var KNOT=2.25; /* 训练用时间压缩比例 */
+var stock={name:'TBF 复仇者',count:2,hp:1800,cruise:120,minSpd:94,maxSpd:155,spdFactor:1.38,
+ preTime:4,aimTime:10,cooldown:5,altCruise:105,altAttack:30,
+ weapon:'Mk.13-2',torpSpeed:35,torpRange:3500,arming:376,damage:6467,flood:52};
+var SQUADS={
+ torp:stock,
+ practice:{...stock,name:'TBF · 自定义',count:3,weapon:'BT 1000',torpSpeed:55,torpRange:3000,arming:591,damage:4533,flood:39},
+ bomb:{name:'Ta 152C-1/R14',label:'轰炸机',count:6,hp:1530,cruise:174,minSpd:144,maxSpd:214,
+   preTime:2.5,aimTime:7,shrinkTime:4,cooldown:9,altCruise:150,altAttack:78,spdFactor:0.95,
+   weapon:'PC 1000 HE',damage:13700,penRatio:0.33,burn:78,spreadMax:100,spreadMin:40}
+};
+var TARGETS={
+ shimakaze:{name:'岛风',cls:'X 级驱逐舰',len:129.8,beam:11.2,hp:17900,speed:39,tds:0,rudder:3.0,turnR:690,turrets:3,funnels:2,deck:0x6e6250},
+ salem:{name:'塞勒姆',cls:'X 级巡洋舰',len:218.4,beam:23.0,hp:49700,speed:33,tds:0.07,rudder:8.64,turnR:770,turrets:3,funnels:2,deck:0x77694f},
+ yamato:{name:'大和',cls:'X 级战列舰',len:263.0,beam:38.9,hp:97200,speed:27,tds:0.55,rudder:22.16,turnR:900,turrets:3,funnels:1,deck:0x8a7355}
+};
+/* ================= 基础 ================= */
+var $=function(id){return document.getElementById(id)};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var lerp=function(a,b,t){return a+(b-a)*t};
+var angDiff=function(a,b){var d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
+var fmt=function(n){return Math.round(n).toLocaleString('en-US')};
+var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var softwareGL=false;
+try{
+ var probeCanvas=document.createElement('canvas');
+ var probeGl=probeCanvas.getContext('webgl2')||probeCanvas.getContext('webgl');
+ var dbgExt=probeGl&&probeGl.getExtension('WEBGL_debug_renderer_info');
+ var rendererName=dbgExt?String(probeGl.getParameter(dbgExt.UNMASKED_RENDERER_WEBGL)):'';
+ softwareGL=/swiftshader|software|llvmpipe|basic render/i.test(rendererName);
+}catch(e){softwareGL=false;}
+var pixelRatioNow=softwareGL?1:Math.min(window.devicePixelRatio||1,1.75);
+var renderer=new THREE.WebGLRenderer({antialias:!softwareGL,powerPreference:'high-performance'});
+renderer.setPixelRatio(pixelRatioNow);
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
+$('game').appendChild(renderer.domElement);
+
+var scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0xabc6dc,1150,9300);
+var camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,0.5,20000);
+camera.position.set(-440,160,-2200);
+
+var sun=new THREE.DirectionalLight(0xffe5bc,3.6);
+sun.position.set(1400,1900,-900);sun.castShadow=!softwareGL;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-420;sun.shadow.camera.right=420;sun.shadow.camera.top=420;sun.shadow.camera.bottom=-420;
+sun.shadow.camera.near=200;sun.shadow.camera.far=5200;sun.shadow.bias=-0.0006;
+scene.add(sun);scene.add(sun.target);
+scene.add(new THREE.HemisphereLight(0xe5f1ff,0x6191ae,1.75));
+var fill=new THREE.DirectionalLight(0x9fc8dd,0.55);fill.position.set(-1200,700,1200);scene.add(fill);
+
+function noiseCanvas(size,fn){var c=document.createElement('canvas');c.width=c.height=size;var g=c.getContext('2d');fn(g,size);var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+
+// The sky and its reflection use the same panorama and azimuth.
+const panorama = new THREE.TextureLoader().load(skyURL);
+panorama.wrapS = THREE.RepeatWrapping;
+const atmosphere = `
+uniform sampler2D panorama;
+const vec3 sunlight=vec3(-.316,.425,.848);
+vec3 skyColor(vec3 ray) {
+  float h = max(0.,ray.y);
+  vec2 uv=vec2(atan(ray.x,ray.z)*.159155+.648,asin(min(1.,h))*.63662);
+  vec3 clouds=texture2D(panorama,uv).rgb;
+  vec3 sky=mix(vec3(.73,.825,.89),clouds,smoothstep(-.025,.095,h));
+  float glare=pow(max(dot(ray,sunlight),0.),28.);
+  return sky*vec3(.97,1.,1.02)+vec3(.29,.22,.135)*glare;
+}`;
+const sky = new THREE.Mesh(new THREE.SphereGeometry(15000,48,32),new THREE.ShaderMaterial({
+ side:THREE.BackSide,depthWrite:false,uniforms:{panorama:{value:panorama}},
+ vertexShader:`varying vec3 ray;
+ void main(){ray=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:atmosphere+`
+ varying vec3 ray;
+ void main(){gl_FragColor=vec4(skyColor(normalize(ray)),1.);}`
+}));
+scene.add(sky);
+
+// Tileable height field. Tangents are precomputed once, with mipmaps for the horizon.
+function oceanNoise(){
+ const n=512, field=new Float32Array(n*n), pixels=new Uint8Array(n*n*4);
+ for(let k=4;k<=128;k*=2){
+  const lattice=Float32Array.from({length:k*k},()=>Math.random()-.5);
+  const sample=(x,y)=>lattice[(x%k)+(y%k)*k];
+  const smooth=t=>t*t*(3-2*t);
+  for(let i=0;i<n*n;i++){
+   const u=(i%n)*k/n,v=Math.floor(i/n)*k/n,x=Math.floor(u),y=Math.floor(v);
+   field[i]+=lerp(lerp(sample(x,y),sample(x+1,y),smooth(u-x)),
+    lerp(sample(x,y+1),sample(x+1,y+1),smooth(u-x)),smooth(v-y))*Math.pow(4/k,.88);
+  }
+ }
+ for(let i=0;i<n*n;i++){
+  const x=i%n;
+  pixels[i*4]=clamp(128+(field[i-x+(x+1)%n]-field[i-x+(x+n-1)%n])*2600,0,255);
+  pixels[i*4+1]=clamp(128+(field[(i+n)%(n*n)]-field[(i+n*n-n)%(n*n)])*2600,0,255);
+  pixels[i*4+2]=clamp(128+field[i]*150,0,255);
+  pixels[i*4+3]=255;
+ }
+ const tex=new THREE.DataTexture(pixels,n,n);
+ tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+ tex.generateMipmaps=true;
+ tex.minFilter=THREE.LinearMipmapLinearFilter;
+ tex.magFilter=THREE.LinearFilter;
+ tex.needsUpdate=true;
+ return tex;
+}
+const water={
+ panorama:{value:panorama}, waves:{value:oceanNoise()}, time:{value:0},
+ boat:{value:new THREE.Vector4()}, dimensions:{value:new THREE.Vector2()}
+};
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(27000,27000),new THREE.ShaderMaterial({
+ uniforms:water,
+ vertexShader:`varying vec3 wp;
+ void main(){
+   vec4 p=modelMatrix*vec4(position,1.);
+   wp=p.xyz;
+   gl_Position=projectionMatrix*viewMatrix*p;
+ }`,
+ fragmentShader:atmosphere+`
+ uniform sampler2D waves;
+ uniform float time;
+ uniform vec4 boat;
+ uniform vec2 dimensions;
+ varying vec3 wp;
+ void main(){
+  vec3 v=cameraPosition-wp;
+  float dist=length(v);
+  v/=dist;
+  mat2 rot=mat2(.80,-.60,.60,.80);
+  vec2 p=wp.xz;
+  vec3 a=texture2D(waves,p*vec2(.003,.005)+time*vec2(.001,.009)).rgb-.5;
+  vec3 b=texture2D(waves,rot*p*vec2(.008,.015)+time*vec2(-.012,.003)).rgb-.5;
+  vec3 c=texture2D(waves,p*vec2(.032,.057)+time*vec2(-.006,.026)).rgb-.5;
+  vec3 d=texture2D(waves,rot*p*.097-time*.038).rgb-.5;
+  vec2 warp=(a.xy+rot*b.xy*.76+c.xy*.54+d.xy*.33)*vec2(.19,.29);
+  vec3 n=normalize(vec3(warp.x,1.,warp.y));
+  vec3 refl=reflect(-v,n);
+  vec3 env=skyColor(normalize(vec3(refl.x,abs(refl.y),refl.z)));
+  float fre=pow(clamp(1.-dot(n,v),0.,1.),4.);
+  float swell=a.b*.68+b.b*.4+c.b*.15;
+  vec3 deep=mix(vec3(.025,.135,.21),vec3(.075,.36,.425),clamp(.36+swell+warp.y,0.,1.));
+  vec3 col=mix(deep,env*vec3(.7,.875,.97),.12+fre*.56);
+  vec3 halfV=normalize(v+sunlight);
+  float shine=max(dot(n,halfV),0.);
+  float rough=clamp(240./dist,.08,1.);
+  float spec=pow(shine,1000.*rough)*rough*1.6+pow(shine,95.)*.16;
+  col+=vec3(1.,.91,.77)*spec;
+  col+=smoothstep(.39,.65,swell+c.b*.35+d.b*.45)*.28;
+  // A soft hull shadow, V-shaped bow wave and turbulent stern wash.
+  vec2 dp=p-boat.xy;
+  float z=dot(dp,boat.zw), x=abs(dot(dp,vec2(boat.w,-boat.z)));
+  float len=dimensions.x, w=dimensions.y;
+  float stern=-z-len*.5, bow=len*.48-z;
+  float foam=clamp(.54+b.b+c.b+d.b,0.,1.);
+  float line=abs(x-w*.36-max(0.,bow)*.184+2.*b.b);
+  float spray=(1.-smoothstep(1.,5.+bow*.065,line))*smoothstep(0.,18.,bow)*(1.-smoothstep(.1,2.8,bow/len));
+  float wash=(1.-smoothstep(0.,w*.8+max(0.,stern)*.1,x))*smoothstep(-.06,.06,stern/len)*(1.-smoothstep(.1,2.6,stern/len));
+  col*=1.-.62*(1.-smoothstep(.28,.75,x/w))*(1.-smoothstep(.42,.56,abs(z)/len));
+  col=mix(col,vec3(.81,.94,.98),min(1.,(spray+wash)*(.26+.73*foam)));
+  col=mix(col,vec3(.68,.79,.86),smoothstep(1600.,11000.,dist)*.93);
+  gl_FragColor=vec4(col,1.);
+ }`
+}));
+sea.rotation.x=-Math.PI/2;
+scene.add(sea);
+
+function ridge(x,z,width,height,angle,seed){
+ const geo=new THREE.PlaneGeometry(width,width*.53,100,42);
+ geo.rotateX(-Math.PI/2);
+ const pos=geo.attributes.position, colors=[];
+ for(let i=0;i<pos.count;i++){
+  const u=pos.getX(i)/width,v=pos.getZ(i)/width;
+  const edge=1-Math.hypot(u*2.12,v*4.45);
+  let h=.65+.18*Math.sin(17*u+seed)+.15*Math.sin(28*v-33*u+seed);
+  for(let k=1;k<=8;k*=2) h+=.15/k*Math.sin((56*u+19*v)*k+seed)*Math.cos(77*v*k+seed);
+  h=height*(h*Math.pow(Math.max(0,edge),.72)-.055)+Math.random()*10;
+  pos.setY(i,h);
+  const tone=clamp(.32+h/height+.18*Math.sin(u*80)+Math.random()*.22,.1,1);
+  colors.push(.055*tone,.12*tone,.115*tone);
+ }
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ geo.computeVertexNormals();
+ const island=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));
+ island.position.set(x,-6,z);
+ island.rotation.y=angle;
+ scene.add(island);
+}
+ridge(3000,3900,4000,710,.28,3);
+ridge(-3500,4500,5000,840,-.14,8);
+ridge(350,6150,4700,365,0,7);
+ridge(-5300,-1400,5600,900,1.2,18);
+ridge(5000,-1700,5200,770,1.6,24);
+ridge(360,-5800,7600,805,0,1);

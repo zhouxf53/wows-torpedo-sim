@@ -1,0 +1,546 @@
+'use strict';
+
+// Each exercise starts on a fresh approach. Meshes are reused across retries.
+const G={
+ started:false,paused:false,demo:false,mode:'torp',phase:'cruise',keys:{},
+ planePos:new THREE.Vector3(),shipPos:new THREE.Vector3(),shipKey:'yamato',
+ time:0,heading:0,alt:105,shipHeading:-Math.PI/2,turnInput:0
+};
+const formation=new THREE.Group(),fleets={},airframes={};
+scene.add(formation);
+let planeMeshes=[],shipMesh=null,torps=[],bombs=[];
+const isTorp=()=>G.mode!=='bomb';
+const attacking=()=>G.phase==='pre'||G.phase==='aim';
+const fwd=h=>new THREE.Vector3(Math.sin(h),0,Math.cos(h));
+const lateral=h=>new THREE.Vector3(Math.cos(h),0,-Math.sin(h));
+const shipSpeedKn=()=>$('speedSel').value==='real'?TARGETS[G.shipKey].speed:Number($('speedSel').value);
+const squad=()=>SQUADS[G.mode];
+const airborne=()=>G.started&&!G.paused;
+const lane=(i,count)=>i-(count-1)*.5;
+
+function rebuildFormation(){
+ formation.clear();
+ const s=squad();
+ planeMeshes=airframes[G.mode]??=Array.from({length:s.count},()=>buildPlane(G.mode));
+ planeMeshes.forEach((p,i)=>{
+  const x=lane(i,s.count);
+  const offsets=isTorp()?[x*29,0,-Math.abs(x)*6]:[[0,0,25],[-30,-2,4],[30,-2,4],[-55,-5,-26],[55,-5,-26],[0,-5,-36]][i];
+  p.position.fromArray(offsets);
+  p.userData.offset=p.position.clone();
+  p.userData.payload.visible=true;
+  p.rotation.set(0,0,0);
+  formation.add(p);
+ });
+}
+function rebuildShip(){
+ if(shipMesh)scene.remove(shipMesh);
+ shipMesh=fleets[G.shipKey]??=buildShip(G.shipKey);
+ scene.add(shipMesh);
+ const target=TARGETS[G.shipKey];
+ G.shipMaxHp=G.shipHp=target.hp;
+ water.dimensions.value.set(target.len,target.beam);
+ shipMesh.userData.mainTurrets.forEach((m,i)=>m.rotation.y=i===2?Math.PI:0);
+}
+function resetGame(){
+ G.mode=$('modeSel').value;
+ G.shipKey=$('targetSel').value;
+ const s=squad();
+ clearInput();
+ Object.assign(G,{
+  time:0,phase:'cruise',phaseT:0,acc:0,alt:s.altCruise,speedKn:s.cruise,heading:0,
+  bank:0,turnInput:0,boost:1,exhausted:false,cooling:0,boostUsed:false,
+  shipHeading:-Math.PI/2,shipTurn:0,shake:0,floodT:0,fireT:0,dotAcc:0,sinking:0,
+  fired:0,hits:0,totalDamage:0,paused:false,following:false,report:null,
+  message:'',messageTime:0,look:0,lookPitch:0
+ });
+ // Arrange a repeatable broadside opportunity at normal approach speed.
+ const run=isTorp()?s.arming+225:0;
+ const fall=Math.sqrt(2*s.altAttack/55);
+ const release=isTorp()?8.4:8;
+ const crossing=release+fall+(isTorp()?run/(s.torpSpeed*KNOT):0);
+ G.planePos.set(0,G.alt,-((release+fall)*G.speedKn*s.spdFactor+run));
+ G.shipPos.set(crossing*shipSpeedKn()*KNOT,0,0);
+ clearProjectiles();
+ rebuildFormation();
+ rebuildShip();
+ pLife.fill(0);updateParticles(0);
+ fireballs.forEach(f=>{f.t=0;f.s.material.opacity=0});
+ dmgEls.splice(0).forEach(d=>d.el.remove());
+ aaTimer=.8;flakTimer=2;
+ $('squadVal').textContent=s.name+' ×'+s.count;
+ $('weaponName').textContent=isTorp()?s.weapon+' · '+s.torpSpeed+' 节 · '+s.arming+' m 解锁':s.weapon;
+ $('settle').style.display='none';
+ $('msg').style.opacity='0';
+ $('shipTagFill').style.width='100%';
+ updateShip(0);
+ updateFormation(0);
+ resetView();
+}
+function showMsg(message,duration=1.4){
+ G.message=message;
+ G.messageTime=duration;
+}
+function tryAttackAction(){
+ if(!airborne()||G.sinking>0)return;
+ if(G.phase==='cruise'){
+  G.phase='pre';G.phaseT=0;G.acc=0;
+  beep(620,.11,'sine',.045);
+ }else if(G.phase==='pre'){
+  showMsg('准备中 · 等准星变绿',.65);
+ }else if(G.phase==='aim'){
+  dropWeapons();
+ }
+}
+function updatePhase(dt){
+ const s=squad();
+ const turn=Math.abs(G.turnInput);
+ G.phaseT+=dt;
+ G.messageTime=Math.max(0,G.messageTime-dt);
+ if(G.phase==='pre'){
+  G.acc=clamp(G.acc+(.16-turn*.30)*dt,0,.45);
+  if(G.phaseT+1e-8>=s.preTime){
+   G.phase='aim';G.phaseT=0;G.messageTime=0;
+   beep(990,.15,'sine',.045);
+  }
+ }else if(G.phase==='aim'){
+  if(isTorp()){
+   G.acc=clamp(G.acc+(.33-Math.max(0,turn-.04)*1.22)*dt,0,1);
+  }else{
+   G.acc=clamp(1-(bombRadius()-s.spreadMin)/(s.spreadMax-s.spreadMin),0,1);
+  }
+  if(G.phaseT+1e-8>=s.aimTime){
+   G.phase='cruise';G.phaseT=0;G.acc=0;
+   showMsg('攻击窗口结束 · 已拉起重组');
+  }
+ }
+}
+
+function entryPoint(){
+ const s=squad();
+ return G.planePos.clone().addScaledVector(fwd(G.heading),G.speedKn*s.spdFactor*fallTime()).setY(0);
+}
+function fallTime(){return Math.sqrt(2*G.alt/55)}
+// The same lanes define the projected sight and the water-entry state.
+// Only the small within-lane dispersion is randomized on release.
+function torpedoSolution(){
+ const s=squad(),center=entryPoint(),side=lateral(G.heading);
+ const spread=lerp(.095,.004,G.acc),jitter=lerp(.027,.0015,G.acc);
+ const lines=[];
+ for(let i=0;i<s.count;i++){
+  const n=lane(i,s.count);
+  lines.push({origin:center.clone().addScaledVector(side,n*29),heading:G.heading+n*spread});
+ }
+ return {center,lines,jitter,spread};
+}
+// Estimate future target position at constant speed, without peeking at the AI.
+function intercept(){
+ const s=squad(),fall=fallTime(),v=fwd(G.shipHeading).multiplyScalar(shipSpeedKn()*KNOT);
+ const target=G.shipPos.clone().addScaledVector(v,fall);
+ const delta=target.clone().sub(G.planePos).setY(0);
+ const distance=G.speedKn*s.spdFactor*fall;
+ let travel=0;
+ if(isTorp()){
+  const speed=s.torpSpeed*KNOT;
+  const a=v.lengthSq()-speed*speed,b=2*(delta.dot(v)-distance*speed),c=delta.lengthSq()-distance*distance;
+  const disc=b*b-4*a*c;
+  const roots=Math.abs(a)<1e-8?[-c/b]:disc<0?[]:[(-b-Math.sqrt(disc))/(2*a),(-b+Math.sqrt(disc))/(2*a)];
+  travel=Math.min(...roots.filter(t=>t>=0&&Number.isFinite(t)));
+  if(!Number.isFinite(travel)||travel*speed>s.torpRange)return null;
+  target.addScaledVector(v,travel);
+ }
+ const rel=target.clone().sub(G.planePos);
+ const angle=angDiff(Math.atan2(rel.x,rel.z),G.heading);
+ return {target,angle,run:travel*(s.torpSpeed||0)*KNOT,fall,travel,along:rel.dot(fwd(G.heading))-distance};
+}
+
+// Closest broadside crossing on the current course. This keeps the cue
+// stable when the torpedoes bracket the center but still intersect the hull.
+function predictContact(){
+ const s=squad(),d=TARGETS[G.shipKey];
+ const forward=fwd(G.shipHeading),side=lateral(G.shipHeading);
+ const velocity=forward.clone().multiplyScalar(shipSpeedKn()*KNOT);
+ const atEntry=G.shipPos.clone().addScaledVector(velocity,fallTime());
+ const rel=entryPoint().sub(atEntry);
+ const speed=s.torpSpeed*KNOT;
+ const delta=fwd(G.heading).multiplyScalar(speed).sub(velocity);
+ const across=delta.dot(side);
+ if(Math.abs(across)<1)return null;
+ const t=-rel.dot(side)/across;
+ const run=t*speed;
+ if(t<=0||run>s.torpRange)return null;
+ const offset=Math.abs(rel.addScaledVector(delta,t).dot(forward));
+ const span=14.5*(s.count-1)+5+run*lerp(.095,.004,G.acc);
+ if(offset+span>d.len/2)return null;
+ return run-speed*d.beam*.5/Math.abs(across)>=s.arming?'hit':'dud';
+}
+function ribbon(color,opacity){
+ var geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(12),3));
+ geo.setIndex([0,1,2,1,3,2]);
+ var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:opacity,depthWrite:false,side:THREE.DoubleSide}));
+ m.renderOrder=4;m.frustumCulled=false;scene.add(m);return m;
+}
+function setRibbon(mesh,origin,dir,perp,d0,d1,w0,w1,y){
+ var p=mesh.geometry.attributes.position.array;
+ var pts=[[d0,-w0],[d0,w0],[d1,-w1],[d1,w1]];
+ for(var i=0;i<4;i++){
+  p[i*3]=origin.x+dir.x*pts[i][0]+perp.x*pts[i][1];
+  p[i*3+1]=y;p[i*3+2]=origin.z+dir.z*pts[i][0]+perp.z*pts[i][1];
+ }
+ mesh.geometry.attributes.position.needsUpdate=true;
+}
+/* 投弹圈 */
+var bombRing=new THREE.Group();
+var ringMesh=new THREE.Mesh(new THREE.RingGeometry(0.93,1,56),
+ new THREE.MeshBasicMaterial({color:0x3dff7a,transparent:true,opacity:0.95,depthWrite:false,side:THREE.DoubleSide}));
+ringMesh.rotation.x=-Math.PI/2;bombRing.add(ringMesh);
+var discMesh=new THREE.Mesh(new THREE.CircleGeometry(0.93,48),
+ new THREE.MeshBasicMaterial({color:0x3dff7a,transparent:true,opacity:0.13,depthWrite:false,side:THREE.DoubleSide}));
+discMesh.rotation.x=-Math.PI/2;bombRing.add(discMesh);
+[-1,1].forEach(function(s){
+ var bar=new THREE.Mesh(new THREE.PlaneGeometry(0.035,1.7),
+  new THREE.MeshBasicMaterial({color:0x3dff7a,transparent:true,opacity:0.8,depthWrite:false,side:THREE.DoubleSide}));
+ bar.rotation.x=-Math.PI/2;bar.rotation.z=s>0?0:Math.PI/2;bombRing.add(bar);
+});
+bombRing.renderOrder=5;scene.add(bombRing);
+
+function bombRadius(){
+ var s=SQUADS.bomb;
+ if(G.phase==='pre')return s.spreadMax;
+ var t=G.phaseT;
+ var r;
+ if(t<s.shrinkTime)r=lerp(s.spreadMax,s.spreadMin,t/s.shrinkTime);
+ else r=lerp(s.spreadMin,s.spreadMax*0.85,clamp((t-s.shrinkTime)/(s.aimTime-s.shrinkTime),0,1));
+ r+=Math.abs(G.turnInput)*46; /* 机动增大散布 */
+ return clamp(r,s.spreadMin,s.spreadMax*1.25);
+}
+
+const coneYellow=ribbon(0xffc247,.15),coneGreen=ribbon(0x55ffb6,.19);
+const armDashes=Array.from({length:9},()=>ribbon(0xffd163,1));
+const tracks=Array.from({length:3},()=>ribbon(0x7bffbb,.94));
+const borders=[ribbon(0xb2eadb,.85),ribbon(0xb2eadb,.85)];
+function updateAimVisuals(){
+ const s=squad(), active=attacking(), preview=G.phase==='cruise';
+ const show=G.started&&isTorp()&&(active||preview)&&!G.freeLook;
+ coneYellow.visible=coneGreen.visible=show;
+ armDashes.forEach(m=>m.visible=show&&active);
+ tracks.forEach((m,i)=>m.visible=show&&active&&i<s.count);
+ borders.forEach(m=>m.visible=show);
+ bombRing.visible=G.started&&!isTorp()&&active;
+ if(bombRing.visible){
+  const p=entryPoint(),r=bombRadius();
+  bombRing.position.set(p.x,1,p.z);bombRing.scale.set(r,1,r);
+  ringMesh.material.color.setHex(G.phase==='pre'?0xffcf58:0x52ffad);
+ }
+ if(!show)return;
+ const solution=torpedoSolution();
+ const dir=fwd(G.heading),side=lateral(G.heading);
+ const edge=(s.count-1)*.5;
+ const angle=solution.spread*edge+solution.jitter;
+ const half=d=>edge*29+5+Math.sin(angle)*d;
+ const arm=s.arming*Math.cos(angle),range=s.torpRange*Math.cos(angle);
+ const origin=solution.center;
+ if(preview)origin.addScaledVector(dir,s.preTime*G.speedKn*s.spdFactor);
+ coneGreen.material.color.setHex(preview?0xe1edf5:G.phase==='pre'?0xffd266:0x5cffa2);
+ coneGreen.material.opacity=preview?.09:.21;
+ coneYellow.material.color.setHex(preview?0xe1edf5:0xffb942);
+ coneYellow.material.opacity=preview?.05:.20;
+ setRibbon(coneYellow,origin,dir,side,0,arm,half(0),half(arm),1);
+ setRibbon(coneGreen,origin,dir,side,arm,range,half(arm),half(range),1);
+ borders.forEach((m,i)=>{
+  const sign=i===0?-1:1;
+  m.material.color.copy(coneGreen.material.color);
+  m.material.opacity=preview?.45:.9;
+  setRibbon(m,origin.clone().addScaledVector(side,sign*half(0)),fwd(G.heading+sign*angle),side,0,s.torpRange,1.1,3,1.2);
+ });
+ if(preview)return;
+ const width=half(arm)*2/armDashes.length;
+ armDashes.forEach((m,i)=>{
+  const p=origin.clone().addScaledVector(side,width*lane(i,armDashes.length));
+  setRibbon(m,p,dir,side,arm-7,arm+7,.34*width,.34*width,1.7);
+ });
+ solution.lines.forEach((line,i)=>{
+  tracks[i].material.color.copy(coneGreen.material.color);
+  setRibbon(tracks[i],line.origin,fwd(line.heading),lateral(line.heading),s.arming,s.torpRange,1.8,3,1.4);
+ });
+}
+function removeWeapon(item){
+ if(item.wake){
+  scene.remove(item.wake);
+  item.wake.geometry.dispose();item.wake.material.dispose();
+ }
+ scene.remove(item.mesh);
+ item.mesh.traverse(child=>{
+  if(child.isMesh)child.geometry.dispose();
+  if(child.material)child.material.dispose();
+ });
+}
+function clearProjectiles(){
+ [...torps,...bombs].forEach(removeWeapon);
+ torps=[];bombs=[];
+}
+function dropWeapons(){
+ const s=squad();
+ const volley={total:s.count,resolved:0,hits:0,damage:0,duds:0,fires:0,floods:0,longs:[],lats:[]};
+ const solution=isTorp()?torpedoSolution():null;
+ const center=entryPoint();
+ const fall=fallTime();
+ G.fired=s.count;
+ G.releaseHeading=G.heading;
+ G.releaseCenter=center;
+ G.releaseTime=fall;
+ G.following=$('follow').checked;
+ for(let i=0;i<s.count;i++){
+  const start=planeMeshes[i].userData.payload.getWorldPosition(new THREE.Vector3());
+  const common={start,pos:start.clone(),elapsed:0,fall,volley};
+  if(isTorp()){
+   const line=solution.lines[i];
+   const heading=line.heading+(Math.random()*2-1)*solution.jitter;
+   const mesh=new THREE.Group();
+   const body=cyl(.55,.55,8,std(0x7d888c,.38,.72),0,0,0,14);
+   body.rotation.x=Math.PI/2;mesh.add(body);
+   const tri=new THREE.Sprite(new THREE.SpriteMaterial({map:triTex,transparent:true,depthWrite:false}));
+   tri.scale.set(8,8,1);tri.position.y=7;tri.visible=false;tri.renderOrder=9;mesh.add(tri);
+   mesh.position.copy(start);mesh.rotation.y=heading;scene.add(mesh);
+   const wake=new THREE.Mesh(new THREE.PlaneGeometry(6,190),
+    new THREE.MeshBasicMaterial({map:wakeTex,transparent:true,opacity:.8,depthWrite:false}));
+   wake.rotation.x=-Math.PI/2;wake.visible=false;wake.renderOrder=3;scene.add(wake);
+   torps.push({...common,mesh,wake,tri,heading,origin:line.origin,state:'fall',run:0,
+    armed:false,closest:Infinity,closeLong:0,closeLat:0});
+  }else{
+   const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(.8,3.6,5,14),std(0x4a5548,.5,.5));
+   mesh.position.copy(start);scene.add(mesh);
+   const end=center.clone().addScaledVector(fwd(Math.random()*Math.PI*2),bombRadius()*Math.sqrt(Math.random())*.92);
+   bombs.push({...common,mesh,end});
+  }
+  planeMeshes[i].userData.payload.visible=false;
+ }
+ G.phase='run';G.phaseT=0;G.messageTime=0;
+ noiseBurst(.32,.055,1400);
+}
+function fallTo(item,end,dt){
+ item.elapsed+=dt;
+ const u=Math.min(item.elapsed/item.fall,1);
+ item.pos.lerpVectors(item.start,end,u);
+ item.pos.y=.45+(item.start.y-.45)*(1-u*u);
+ item.mesh.position.copy(item.pos);
+ item.mesh.rotation.x=u*.39;
+ return u===1;
+}
+function shipLocal(pos){
+ const delta=pos.clone().sub(G.shipPos);
+ return {long:delta.dot(fwd(G.shipHeading)),lat:-delta.dot(lateral(G.shipHeading))};
+}
+function damageShip(amount,pos,volley){
+ amount=Math.min(amount,G.shipHp);
+ G.shipHp-=amount;G.totalDamage+=amount;
+ if(volley){volley.damage+=amount;volley.hits++;G.hits++;}
+ spawnDmg(pos,'−'+fmt(amount),'');
+ if(G.shipHp<=0&&G.sinking===0){
+  G.sinking=.001;showMsg('击沉 '+TARGETS[G.shipKey].name+'！');
+  const at=G.shipPos.clone().setY(16);
+  burst(at,240,60,2.4,[1,.55,.2],26,1);fireball(at,180);
+  noiseBurst(1.6,.24,420);G.shake=reduced?0:1.2;
+ }
+}
+function resolveVolleyItem(volley,long,lat){
+ volley.resolved++;volley.longs.push(long);volley.lats.push(lat);
+ if(volley.resolved<volley.total)return;
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const lo=avg(volley.longs),la=avg(volley.lats);
+ let feedback='';
+ if(volley.duds)feedback=volley.duds+' 枚未解锁 · 下次更早投放';
+ else if(volley.hits===volley.total)feedback='全部命中 · 保持这个提前量';
+ else if(Math.abs(lo)>TARGETS[G.shipKey].len*.32)feedback=(lo>0?'偏向舰艏 · 减少提前量':'偏向舰艉 · 增加提前量')+' '+fmt(Math.abs(lo))+' m';
+ else feedback='最近点偏'+(la>0?'右':'左')+'舷 '+fmt(Math.abs(la))+' m · 调整进场角度';
+ G.report={...volley,feedback};
+ G.phase='result';G.phaseT=0;
+ $('settle').innerHTML='<b>命中 '+volley.hits+' / '+volley.total+'</b>　直接伤害 '+fmt(volley.damage)+'<br>'+feedback;
+ $('settle').style.display='block';
+}
+function updateTorps(dt){
+ const d=TARGETS[G.shipKey],s=squad();
+ for(let i=torps.length-1;i>=0;i--){
+  const t=torps[i];
+  if(t.state==='fall'){
+   if(!fallTo(t,t.origin,dt))continue;
+   t.state='run';t.wake.visible=true;
+   burst(t.pos,42,17,1.1,[.9,.97,1],34,1);noiseBurst(.3,.07,1800);
+  }else t.elapsed+=dt;
+  t.run=Math.min((t.elapsed-t.fall)*s.torpSpeed*KNOT,s.torpRange);
+  t.pos.copy(t.origin).addScaledVector(fwd(t.heading),t.run).setY(.45);
+
+  if(!t.armed&&t.run>=s.arming){
+   t.armed=true;if(t.tri)t.tri.visible=true;beep(1180,0.16,'sine',0.05);
+   burst(t.pos,16,9,0.7,[0.45,1,0.6],18,1);
+  }
+  t.mesh.position.copy(t.pos);t.mesh.rotation.set(0,t.heading,0);
+  if(t.tri&&t.tri.visible)t.tri.position.y=8.5+Math.sin(G.time*6+t.run*0.02)*1.1;
+  var wlen=Math.min(200,t.run*0.85+30);
+  t.wake.scale.y=wlen/190;
+  var back=fwd(t.heading).multiplyScalar(-wlen/2);
+  t.wake.position.set(t.pos.x+back.x,0.45,t.pos.z+back.z);
+  t.wake.rotation.z=t.heading;
+  if(Math.random()<0.75)spawnP(t.pos.x,1.2,t.pos.z,(Math.random()-0.5)*4,3+Math.random()*4,(Math.random()-0.5)*4,
+   0.9,0.92,0.98,1,7);
+  var loc=shipLocal(t.pos);
+  var dist=Math.hypot(loc.long,loc.lat);
+  if(dist<t.closest){t.closest=dist;t.closeLong=loc.long;t.closeLat=loc.lat;}
+  var hitHull=Math.abs(loc.long)<d.len/2&&Math.abs(loc.lat)<d.beam*.5*hullProfile(.5+loc.long/d.len)+.55;
+  if(hitHull&&G.sinking===0){
+   if(t.armed){
+    var dmg=s.damage*(1-d.tds);
+    burst(new THREE.Vector3(t.pos.x,10,t.pos.z),190,52,2.0,[1,0.6,0.22],30,1);
+    burst(new THREE.Vector3(t.pos.x,4,t.pos.z),130,34,1.8,[0.92,0.97,1],38,1.25);
+    fireball(new THREE.Vector3(t.pos.x,16,t.pos.z),105);
+    noiseBurst(0.9,0.30,520);G.shake=Math.max(G.shake,reduced?0:0.75);
+    showMsg('鱼雷命中！');
+    damageShip(dmg,new THREE.Vector3(t.pos.x,26,t.pos.z),t.volley);
+    if(Math.random()*100<s.flood&&G.sinking===0){
+     G.floodT=30;if(t.volley)t.volley.floods++;
+     showMsg('命中并造成进水！');
+    }
+   }else{
+    t.volley.duds++;spawnDmg(new THREE.Vector3(t.pos.x,24,t.pos.z),'未解锁 · 哑弹','dud');
+    showMsg('未解锁撞击——不爆炸！');
+    burst(t.pos,50,20,1.1,[0.85,0.92,0.95],34,1);beep(190,0.3,'square',0.05);
+   }
+   resolveVolleyItem(t.volley,loc.long,loc.lat);
+   removeWeapon(t);torps.splice(i,1);continue;
+  }
+  var passedShip=(G.shipPos.x-t.pos.x)*Math.sin(t.heading)+(G.shipPos.z-t.pos.z)*Math.cos(t.heading)<-260;
+  if(t.run>=s.torpRange||(t.run>250&&(passedShip||(t.closest<1100&&dist>t.closest+620)))){
+   resolveVolleyItem(t.volley,t.closeLong,t.closeLat);
+   removeWeapon(t);torps.splice(i,1);
+  }
+ }
+}
+function updateDoT(dt){
+ if(G.sinking>0)return;
+ var dps=0;
+ if(G.floodT>0){G.floodT-=dt;dps+=G.shipMaxHp*0.0025;}
+ if(G.fireT>0){G.fireT-=dt;dps+=G.shipMaxHp*0.003;}
+ if(dps<=0)return;
+ G.dotAcc+=dps*dt;
+ if(G.dotAcc>=G.shipMaxHp*0.0025){
+  var amt=G.dotAcc;G.dotAcc=0;
+  damageShip(amt,new THREE.Vector3(G.shipPos.x,34,G.shipPos.z),null);
+ }
+}
+function updateBombs(dt){
+ var d=TARGETS[G.shipKey],s=SQUADS.bomb;
+ for(var i=bombs.length-1;i>=0;i--){
+  var b=bombs[i];
+  if(fallTo(b,b.end,dt)){
+   var loc=shipLocal(b.pos);
+   var hit=Math.abs(loc.long)<d.len/2&&Math.abs(loc.lat)<d.beam/2+2&&G.sinking===0;
+   if(hit){
+    var dmg=s.damage*s.penRatio;
+    burst(new THREE.Vector3(b.pos.x,12,b.pos.z),170,48,1.9,[1,0.62,0.24],30,1);
+    fireball(new THREE.Vector3(b.pos.x,18,b.pos.z),92);
+    noiseBurst(0.8,0.28,560);G.shake=Math.max(G.shake,reduced?0:0.65);
+    var fire=Math.random()*100<s.burn;
+    if(fire&&G.sinking===0)G.fireT=20;
+    if(fire&&b.volley)b.volley.fires++;
+    showMsg(fire?'命中并点火！':'炸弹命中！');
+    damageShip(dmg,new THREE.Vector3(b.pos.x,30,b.pos.z),b.volley);
+   }else{
+    burst(new THREE.Vector3(b.pos.x,2,b.pos.z),110,30,1.6,[0.92,0.97,1],40,1.5);
+    noiseBurst(0.45,0.13,900);
+   }
+   resolveVolleyItem(b.volley,loc.long,loc.lat);
+   removeWeapon(b);bombs.splice(i,1);
+  }
+ }
+}
+function updateShip(dt){
+ var d=TARGETS[G.shipKey];
+ if(G.sinking>0){
+  G.sinking+=dt;
+  shipMesh.position.set(G.shipPos.x,-G.sinking*1.55,G.shipPos.z);
+  shipMesh.rotation.set(G.sinking*0.016,G.shipHeading,G.sinking*0.05);
+  if(Math.random()<dt*22)burst(new THREE.Vector3(G.shipPos.x+(Math.random()-0.5)*d.len*0.5,5,G.shipPos.z+(Math.random()-0.5)*d.len*0.5),
+   26,20,1.6,[0.9,0.96,0.98],30,1);
+  return;
+ }
+ var speedKn=shipSpeedKn();
+ /* 躲避 AI：鱼雷入水或攻击接近时转向梳雷迹 */
+ var desiredTurn=0;
+ var distPlane=G.planePos.distanceTo(G.shipPos);
+ const returning=Math.hypot(G.shipPos.x,G.shipPos.z)>3000&&G.phase!=='result';
+ if(returning){
+  const toCenter=Math.atan2(-G.shipPos.x,-G.shipPos.z);
+  desiredTurn=clamp(angDiff(toCenter,G.shipHeading),-1,1);
+ }else if(G.evade&&!G.demo){
+  const active=torps.find(t=>t.state==='run');
+  desiredTurn=active?clamp(angDiff(active.heading,G.shipHeading),-1,1):Math.sin(G.time*.34)*.45;
+ }
+ const maxTurnRate=speedKn*KNOT/d.turnR;
+ G.shipTurn=lerp(G.shipTurn,desiredTurn*maxTurnRate,1-Math.exp(-dt*(10/d.rudder)));
+ G.shipHeading+=G.shipTurn*dt;
+ G.shipPos.add(fwd(G.shipHeading).multiplyScalar(speedKn*KNOT*dt));
+ shipMesh.position.set(G.shipPos.x,Math.sin(G.time*0.55)*0.55,G.shipPos.z);
+ shipMesh.rotation.set(Math.sin(G.time*0.42)*0.006,G.shipHeading,clamp(-G.shipTurn*2.4,-0.05,0.05)+Math.sin(G.time*0.5)*0.007);
+ /* 主炮塔跟踪编队（转动 + 炮管俯仰） */
+ if(shipMesh.userData.mainTurrets){
+  var bearing=Math.atan2(G.planePos.x-G.shipPos.x,G.planePos.z-G.shipPos.z);
+  var localB=angDiff(bearing,G.shipHeading);
+  var pitch=clamp(Math.atan2(Math.max(G.alt-16,0),Math.max(distPlane,120)),0.02,0.34);
+  shipMesh.userData.mainTurrets.forEach(function(tur,ti){
+   var cur=tur.rotation.y;
+   tur.rotation.y=cur+angDiff(localB,cur)*Math.min(1,dt*(0.55+ti*0.12));
+   if(tur.userData.barrelPivot)tur.userData.barrelPivot.rotation.x=-pitch;
+  });
+ }
+
+ /* 烟囱烟 */
+ if(Math.random()<dt*26){
+  shipMesh.userData.funnelTops.forEach(function(top){
+   var c=Math.cos(G.shipHeading),s=Math.sin(G.shipHeading);
+   var wx=G.shipPos.x+top.x*c+top.z*s,wz=G.shipPos.z-top.x*s+top.z*c;
+   spawnP(wx,top.y,wz,-Math.sin(G.shipHeading)*speedKn*KNOT*0.32+(Math.random()-0.5)*3,
+    11+Math.random()*7,-Math.cos(G.shipHeading)*speedKn*KNOT*0.32+(Math.random()-0.5)*3,
+    2.6+Math.random()*1.6,0.32,0.34,0.36,-2.5);
+  });
+ }
+ /* 艏浪水花 */
+ if(Math.random()<dt*30&&speedKn>12){
+  var bow=G.shipPos.clone().add(fwd(G.shipHeading).multiplyScalar(d.len*0.46));
+  spawnP(bow.x+(Math.random()-0.5)*d.beam,1.4,bow.z+(Math.random()-0.5)*d.beam,
+   (Math.random()-0.5)*9,4+Math.random()*6,(Math.random()-0.5)*9,1.1,0.93,0.98,1,15);
+ }
+ /* 持续火情烟 */
+ if(G.shipHp<G.shipMaxHp*0.55&&Math.random()<dt*18){
+  spawnP(G.shipPos.x+(Math.random()-0.5)*d.len*0.4,20+Math.random()*10,G.shipPos.z+(Math.random()-0.5)*d.len*0.4,
+   (Math.random()-0.5)*4,13+Math.random()*8,(Math.random()-0.5)*4,2.2,0.16,0.15,0.15,-3);
+ }
+}
+var aaTimer=0,flakTimer=0;
+function updateAA(dt){
+ if(!G.started||G.sinking>0||G.following)return;
+ var dist=G.planePos.distanceTo(G.shipPos);
+ if(dist>2800||dist<260)return;
+ aaTimer-=dt;flakTimer-=dt;
+ var d=TARGETS[G.shipKey];
+ if(aaTimer<=0){
+  aaTimer=0.09+Math.random()*0.08;
+  /* 防空曳光弹：自舰体防空炮位射向编队预测位置（氛围，无伤害） */
+  var side=Math.random()<0.5?-1:1;
+  var c=Math.cos(G.shipHeading),s=Math.sin(G.shipHeading);
+  var lx=side*d.beam*0.42,lz=(Math.random()-0.5)*d.len*0.5;
+  var from=new THREE.Vector3(G.shipPos.x+lx*c+lz*s,22+Math.random()*14,G.shipPos.z-lx*s+lz*c);
+  var lead=G.planePos.clone().add(fwd(G.heading).multiplyScalar(dist*0.32));
+  lead.x+=(Math.random()-0.5)*70;lead.y+=(Math.random()-0.5)*36;lead.z+=(Math.random()-0.5)*70;
+  var vel=lead.sub(from);var tFly=vel.length()/620;vel.multiplyScalar(1/tFly);
+  spawnP(from.x,from.y,from.z,vel.x,vel.y,vel.z,tFly,1,0.72,0.28,0);
+  if(Math.random()<0.4)spawnP(from.x,from.y,from.z,vel.x*0.99,vel.y*0.99,vel.z*0.99,tFly,1,0.45,0.2,0);
+ }
+ if(flakTimer<=0){
+  flakTimer=0.55+Math.random()*0.7;
+  var fp=G.planePos.clone();
+  fp.x+=(Math.random()-0.5)*150;fp.y+=(Math.random()-0.5)*55;fp.z+=(Math.random()-0.5)*150;
+  burst(fp,14,13,1.15,[0.18,0.18,0.19],-1.5,0.4);
+  burst(fp,6,20,0.4,[1,0.62,0.25],0,0.5);
+  if(fp.distanceTo(G.planePos)<85&&!reduced)G.shake=Math.max(G.shake,0.04);
+ }
+}

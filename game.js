@@ -9,7 +9,7 @@ const G={
 const formation=new THREE.Group(),fleets={},airframes={};
 scene.add(formation);
 let planeMeshes=[],shipMesh=null,torps=[],bombs=[];
-const isTorp=()=>G.mode!=='bomb';
+const isTorp=()=>SQUADS[G.mode].type!=='dive';
 const attacking=()=>G.phase==='pre'||G.phase==='aim';
 const fwd=h=>new THREE.Vector3(Math.sin(h),0,Math.cos(h));
 const lateral=h=>new THREE.Vector3(Math.cos(h),0,-Math.sin(h));
@@ -24,7 +24,8 @@ function rebuildFormation(){
  planeMeshes=airframes[G.mode]??=Array.from({length:s.count},()=>buildPlane(G.mode));
  planeMeshes.forEach((p,i)=>{
   const x=lane(i,s.count);
-  const offsets=isTorp()?[x*29,0,-Math.abs(x)*6]:[[0,0,25],[-30,-2,4],[30,-2,4],[-55,-5,-26],[55,-5,-26],[0,-5,-36]][i];
+  const offsets=isTorp()?[x*29,0,-Math.abs(x)*6]:
+   [[0,0,12],[-26,-2,-6],[26,-2,-6],[-49,-5,-26],[49,-5,-26],[0,-6,-28]][i];
   p.position.fromArray(offsets);
   p.userData.offset=p.position.clone();
   p.userData.payload.visible=true;
@@ -41,6 +42,26 @@ function rebuildShip(){
  water.dimensions.value.set(target.len,target.beam);
  shipMesh.userData.mainTurrets.forEach((m,i)=>m.rotation.y=i===2?Math.PI:0);
 }
+function setupTorpedoPass(s,range){
+ // Extend the same broadside drill backwards in time. The target moves
+ // during ingress too, so the selected distance is the initial separation.
+ const run=s.arming+225;
+ const fall=Math.sqrt(2*s.altAttack/55);
+ const planeSpeed=s.cruise*s.spdFactor,shipSpeed=shipSpeedKn()*KNOT;
+ const shortRelease=8.4;
+ let z=(shortRelease+fall)*planeSpeed+run;
+ let x=(shortRelease+fall+run/(s.torpSpeed*KNOT))*shipSpeed;
+ const a=planeSpeed**2+shipSpeed**2,b=z*planeSpeed+x*shipSpeed;
+ // On fast squadrons 5 km can be closer than the short reference setup.
+ const extra=range?(Math.sqrt(b*b+a*(range*range-x*x-z*z))-b)/a:0;
+ z+=planeSpeed*extra;x+=shipSpeed*extra;
+ G.demoRelease=extra+shortRelease;
+ G.demoDive=Math.max(0,extra+1.3);
+ G.planePos.set(0,G.alt,-z);
+ G.shipPos.set(x,0,0);
+ G.initialDistance=Math.hypot(x,z);
+ G.boundary=Math.max(4200,G.initialDistance+900);
+}
 function resetGame(){
  G.mode=$('modeSel').value;
  G.shipKey=$('targetSel').value;
@@ -48,29 +69,17 @@ function resetGame(){
  clearInput();
  Object.assign(G,{
   time:0,phase:'cruise',phaseT:0,acc:0,alt:s.altCruise,speedKn:s.cruise,heading:0,
-  bank:0,turnInput:0,boost:1,exhausted:false,cooling:0,boostUsed:false,
-  shipHeading:-Math.PI/2,shipTurn:0,shake:0,floodT:0,fireT:0,dotAcc:0,sinking:0,
+  bank:0,pitch:0,focus:0,turnInput:0,boost:1,exhausted:false,cooling:0,boostUsed:false,
+  shipHeading:-Math.PI/2,shipTurn:0,shake:0,floodT:0,fires:[0,0,0,0],dotAcc:0,sinking:0,
   fired:0,hits:0,totalDamage:0,paused:false,following:false,report:null,
   message:'',messageTime:0,look:0,lookPitch:0
  });
- // Extend the same broadside drill backwards in time. The target moves
- // during ingress too, so the selected distance is the initial separation.
- const run=isTorp()?s.arming+225:0;
- const fall=Math.sqrt(2*s.altAttack/55);
- const planeSpeed=s.cruise*s.spdFactor,shipSpeed=shipSpeedKn()*KNOT;
- const shortRelease=isTorp()?8.4:8;
- let z=(shortRelease+fall)*planeSpeed+run;
- let x=(shortRelease+fall+(isTorp()?run/(s.torpSpeed*KNOT):0))*shipSpeed;
  const range=Number($('rangeSel').value);
- const a=planeSpeed**2+shipSpeed**2,b=z*planeSpeed+x*shipSpeed;
- const extra=range?Math.max(0,(Math.sqrt(b*b+a*(range*range-x*x-z*z))-b)/a):0;
- z+=planeSpeed*extra;x+=shipSpeed*extra;
- G.demoRelease=extra+shortRelease;
- G.demoDive=extra+1.3;
- G.planePos.set(0,G.alt,-z);
- G.shipPos.set(x,0,0);
- G.initialDistance=Math.hypot(x,z);
- G.boundary=Math.max(4200,G.initialDistance+900);
+ if(isTorp())setupTorpedoPass(s,range);
+ else setupBombPass(range);
+ $('hud').classList.toggle('diveMode',!isTorp());
+ $('bombReport').hidden=true;
+ $('bombSight').style.display='none';
  clearProjectiles();
  rebuildFormation();
  rebuildShip();
@@ -79,7 +88,7 @@ function resetGame(){
  dmgEls.splice(0).forEach(d=>d.el.remove());
  aaTimer=.8;flakTimer=2;
  $('squadVal').textContent=s.name+' ×'+s.count;
- $('weaponName').textContent=isTorp()?s.weapon+' · '+s.torpSpeed+' 节 · '+s.arming+' m 解锁':s.weapon;
+ $('weaponName').textContent=isTorp()?s.weapon+' · '+s.torpSpeed+' 节 · '+s.arming+' m 解锁':s.ammo+' · '+s.weapon+' ×'+s.count*s.payload;
  $('settle').style.display='none';
  $('msg').style.opacity='0';
  $('shipTagFill').style.width='100%';
@@ -94,7 +103,7 @@ function showMsg(message,duration=1.4){
 function tryAttackAction(){
  if(!airborne()||G.sinking>0)return;
  if(G.phase==='cruise'){
-  G.phase='pre';G.phaseT=0;G.acc=0;G.diveStart=G.alt;
+  G.phase='pre';G.phaseT=0;G.acc=0;G.focus=0;G.diveStart=G.alt;
   beep(620,.11,'sine',.045);
  }else if(G.phase==='pre'){
   showMsg('准备中 · 等准星变绿',.65);
@@ -107,8 +116,9 @@ function updatePhase(dt){
  const turn=Math.abs(G.turnInput);
  G.phaseT+=dt;
  G.messageTime=Math.max(0,G.messageTime-dt);
+ if(!isTorp()&&attacking())focusDive(dt);
  if(G.phase==='pre'){
-  G.acc=clamp(G.acc+(.115-turn*.38)*dt,0,.38);
+  if(isTorp())G.acc=clamp(G.acc+(.115-turn*.38)*dt,0,.38);
   if(G.phaseT+1e-8>=s.preTime){
    G.phase='aim';G.phaseT=0;G.messageTime=0;
    beep(990,.15,'sine',.045);
@@ -116,8 +126,6 @@ function updatePhase(dt){
  }else if(G.phase==='aim'){
   if(isTorp()){
    G.acc=clamp(G.acc+(.24-Math.max(0,turn-.035)*1.15)*dt,0,1);
-  }else{
-   G.acc=clamp(1-(bombRadius()-s.spreadMin)/(s.spreadMax-s.spreadMin),0,1);
   }
   if(G.phaseT+1e-8>=s.aimTime){
    G.phase='cruise';G.phaseT=0;G.acc=0;
@@ -200,32 +208,6 @@ function setRibbon(mesh,origin,dir,perp,d0,d1,w0,w1,y){
  }
  mesh.geometry.attributes.position.needsUpdate=true;
 }
-/* 投弹圈 */
-var bombRing=new THREE.Group();
-var ringMesh=new THREE.Mesh(new THREE.RingGeometry(0.93,1,56),
- new THREE.MeshBasicMaterial({color:0x3dff7a,transparent:true,opacity:0.95,depthWrite:false,side:THREE.DoubleSide}));
-ringMesh.rotation.x=-Math.PI/2;bombRing.add(ringMesh);
-var discMesh=new THREE.Mesh(new THREE.CircleGeometry(0.93,48),
- new THREE.MeshBasicMaterial({color:0x3dff7a,transparent:true,opacity:0.13,depthWrite:false,side:THREE.DoubleSide}));
-discMesh.rotation.x=-Math.PI/2;bombRing.add(discMesh);
-[-1,1].forEach(function(s){
- var bar=new THREE.Mesh(new THREE.PlaneGeometry(0.035,1.7),
-  new THREE.MeshBasicMaterial({color:0x3dff7a,transparent:true,opacity:0.8,depthWrite:false,side:THREE.DoubleSide}));
- bar.rotation.x=-Math.PI/2;bar.rotation.z=s>0?0:Math.PI/2;bombRing.add(bar);
-});
-bombRing.renderOrder=5;scene.add(bombRing);
-
-function bombRadius(){
- var s=SQUADS.bomb;
- if(G.phase==='pre')return s.spreadMax;
- var t=G.phaseT;
- var r;
- if(t<s.shrinkTime)r=lerp(s.spreadMax,s.spreadMin,t/s.shrinkTime);
- else r=lerp(s.spreadMin,s.spreadMax*0.85,clamp((t-s.shrinkTime)/(s.aimTime-s.shrinkTime),0,1));
- r+=Math.abs(G.turnInput)*46; /* 机动增大散布 */
- return clamp(r,s.spreadMin,s.spreadMax*1.25);
-}
-
 const coneYellow=ribbon(0xffc247,.15),coneGreen=ribbon(0x55ffb6,.19);
 const armDashes=Array.from({length:9},()=>ribbon(0xffd163,1));
 const tracks=Array.from({length:8},()=>ribbon(0x7bffbb,.94));
@@ -237,12 +219,6 @@ function updateAimVisuals(){
  armDashes.forEach(m=>m.visible=show&&active);
  tracks.forEach((m,i)=>m.visible=show&&active&&i<s.count);
  borders.forEach(m=>m.visible=show);
- bombRing.visible=G.started&&!isTorp()&&active;
- if(bombRing.visible){
-  const p=entryPoint(),r=bombRadius();
-  bombRing.position.set(p.x,1,p.z);bombRing.scale.set(r,1,r);
-  ringMesh.material.color.setHex(G.phase==='pre'?0xffcf58:0x52ffad);
- }
  if(!show)return;
  const solution=torpedoSolution();
  const dir=fwd(G.heading),side=lateral(G.heading);
@@ -295,9 +271,10 @@ function clearProjectiles(){
  torps=[];bombs=[];
 }
 function dropWeapons(){
+ if(!isTorp())return releaseBombs();
  const s=squad();
  const volley={total:s.count,resolved:0,hits:0,damage:0,duds:0,fires:0,floods:0,longs:[],lats:[]};
- const solution=isTorp()?torpedoSolution():null;
+ const solution=torpedoSolution();
  const center=entryPoint();
  const fall=fallTime();
  G.fired=s.count;
@@ -308,26 +285,19 @@ function dropWeapons(){
  for(let i=0;i<s.count;i++){
   const start=planeMeshes[i].userData.payload.getWorldPosition(new THREE.Vector3());
   const common={start,pos:start.clone(),elapsed:0,fall,volley};
-  if(isTorp()){
-   const line=solution.lines[i];
-   const heading=line.heading+(Math.random()*2-1)*solution.jitter;
-   const mesh=new THREE.Group();
-   const body=cyl(.55,.55,8,std(0x7d888c,.38,.72),0,0,0,14);
-   body.rotation.x=Math.PI/2;mesh.add(body);
-   const tri=new THREE.Sprite(new THREE.SpriteMaterial({map:triTex,transparent:true,depthWrite:false}));
-   tri.scale.set(8,8,1);tri.position.y=7;tri.visible=false;tri.renderOrder=9;mesh.add(tri);
-   mesh.position.copy(start);mesh.rotation.y=heading;scene.add(mesh);
-   const wake=new THREE.Mesh(new THREE.PlaneGeometry(12,190),
-    new THREE.MeshBasicMaterial({map:wakeTex,transparent:true,opacity:.8,depthWrite:false}));
-   wake.rotation.x=-Math.PI/2;wake.visible=false;wake.renderOrder=3;scene.add(wake);
-   torps.push({...common,mesh,wake,tri,heading,origin:line.origin,state:'fall',run:0,
-    armed:false,closest:Infinity,closeLong:0,closeLat:0});
-  }else{
-   const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(.8,3.6,5,14),std(0x4a5548,.5,.5));
-   mesh.position.copy(start);scene.add(mesh);
-   const end=center.clone().addScaledVector(fwd(Math.random()*Math.PI*2),bombRadius()*Math.sqrt(Math.random())*.92);
-   bombs.push({...common,mesh,end});
-  }
+  const line=solution.lines[i];
+  const heading=line.heading+(Math.random()*2-1)*solution.jitter;
+  const mesh=new THREE.Group();
+  const body=cyl(.55,.55,8,std(0x7d888c,.38,.72),0,0,0,14);
+  body.rotation.x=Math.PI/2;mesh.add(body);
+  const tri=new THREE.Sprite(new THREE.SpriteMaterial({map:triTex,transparent:true,depthWrite:false}));
+  tri.scale.set(8,8,1);tri.position.y=7;tri.visible=false;tri.renderOrder=9;mesh.add(tri);
+  mesh.position.copy(start);mesh.rotation.y=heading;scene.add(mesh);
+  const wake=new THREE.Mesh(new THREE.PlaneGeometry(12,190),
+   new THREE.MeshBasicMaterial({map:wakeTex,transparent:true,opacity:.8,depthWrite:false}));
+  wake.rotation.x=-Math.PI/2;wake.visible=false;wake.renderOrder=3;scene.add(wake);
+  torps.push({...common,mesh,wake,tri,heading,origin:line.origin,state:'fall',run:0,
+   armed:false,closest:Infinity,closeLong:0,closeLat:0});
   planeMeshes[i].userData.payload.visible=false;
  }
  G.phase='run';G.phaseT=0;G.messageTime=0;
@@ -346,11 +316,11 @@ function shipLocal(pos){
  const delta=pos.clone().sub(G.shipPos);
  return {long:delta.dot(fwd(G.shipHeading)),lat:-delta.dot(lateral(G.shipHeading))};
 }
-function damageShip(amount,pos,volley){
+function damageShip(amount,pos,volley,display=true){
  amount=Math.min(amount,G.shipHp);
  G.shipHp-=amount;G.totalDamage+=amount;
  if(volley){volley.damage+=amount;volley.hits++;G.hits++;}
- spawnDmg(pos,'−'+fmt(amount),'');
+ if(display)spawnDmg(pos,'−'+fmt(amount),'');
  if(G.shipHp<=0&&G.sinking===0){
   G.sinking=.001;showMsg('击沉 '+TARGETS[G.shipKey].name+'！');
   const at=G.shipPos.clone().setY(16);
@@ -434,38 +404,19 @@ function updateDoT(dt){
  if(G.sinking>0)return;
  var dps=0;
  if(G.floodT>0){G.floodT-=dt;dps+=G.shipMaxHp*0.0025;}
- if(G.fireT>0){G.fireT-=dt;dps+=G.shipMaxHp*0.003;}
+ for(let i=0;i<G.fires.length;i++){
+  if(G.fires[i]<=0)continue;
+  G.fires[i]=Math.max(0,G.fires[i]-dt);dps+=G.shipMaxHp*.003;
+  if(Math.random()<dt*15){
+   const p=G.shipPos.clone().addScaledVector(fwd(G.shipHeading),(i-1.5)*TARGETS[G.shipKey].len*.24);
+   spawnP(p.x,deckHeight()+5,p.z,1,15,1,1.1,1,.32,.06,-5);
+  }
+ }
  if(dps<=0)return;
  G.dotAcc+=dps*dt;
  if(G.dotAcc>=G.shipMaxHp*0.0025){
   var amt=G.dotAcc;G.dotAcc=0;
   damageShip(amt,new THREE.Vector3(G.shipPos.x,34,G.shipPos.z),null);
- }
-}
-function updateBombs(dt){
- var d=TARGETS[G.shipKey],s=SQUADS.bomb;
- for(var i=bombs.length-1;i>=0;i--){
-  var b=bombs[i];
-  if(fallTo(b,b.end,dt)){
-   var loc=shipLocal(b.pos);
-   var hit=Math.abs(loc.long)<d.len/2&&Math.abs(loc.lat)<d.beam/2+2&&G.sinking===0;
-   if(hit){
-    var dmg=s.damage*s.penRatio;
-    burst(new THREE.Vector3(b.pos.x,12,b.pos.z),170,48,1.9,[1,0.62,0.24],30,1);
-    fireball(new THREE.Vector3(b.pos.x,18,b.pos.z),92);
-    noiseBurst(0.8,0.28,560);G.shake=Math.max(G.shake,reduced?0:0.65);
-    var fire=Math.random()*100<s.burn;
-    if(fire&&G.sinking===0)G.fireT=20;
-    if(fire&&b.volley)b.volley.fires++;
-    showMsg(fire?'命中并点火！':'炸弹命中！');
-    damageShip(dmg,new THREE.Vector3(b.pos.x,30,b.pos.z),b.volley);
-   }else{
-    burst(new THREE.Vector3(b.pos.x,2,b.pos.z),110,30,1.6,[0.92,0.97,1],40,1.5);
-    noiseBurst(0.45,0.13,900);
-   }
-   resolveVolleyItem(b.volley,loc.long,loc.lat);
-   removeWeapon(b);bombs.splice(i,1);
-  }
  }
 }
 function updateShip(dt){

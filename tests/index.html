@@ -1,13 +1,17 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Torpedo Run browser tests</title>
+<title>Carrier training browser tests</title>
+<link rel="icon" href="data:,">
 <pre id="output">Loading WebGL…</pre>
 <iframe title="Game under test" width="1000" height="600" src="../index.html"></iframe>
 <script>
 const frame=document.querySelector('iframe');
 frame.addEventListener('load',()=>{
- const script=document.createElement('script');
- script.src='tests/checks.js';
- frame.contentDocument.body.append(script);
+ for(const file of ['dive-checks.js','scenarios.js','checks.js']){
+  const script=document.createElement('script');
+  script.async=false;
+  script.src='tests/'+file+'?v=dive1';
+  frame.contentDocument.body.append(script);
+ }
 });
 </script>

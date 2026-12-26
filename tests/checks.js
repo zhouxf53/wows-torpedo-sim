@@ -1,5 +1,7 @@
-// Runs synchronously inside the test iframe. No simulated clock leaks to the game.
-(function(){
+// Only the test iframe uses fixed ticks. Avoid scheduling thousands of
+// overlapping sounds and audio parameter changes during accelerated runs.
+(async function(){
+ initAudio=()=>{};
  const log=parent.document.getElementById('output');
  let count=0;
  function check(ok,label){
@@ -59,13 +61,14 @@
   for(const [i,t] of torps.entries()){
    check(t.origin.distanceTo(lanes[i].origin)<.001,'preview matches release');
   }
-  advance(5.7);
+  const armingTime=fallTime()+stock.arming/(stock.torpSpeed*KNOT);
+  advance(armingTime-.07);
   check(torps.every(t=>!t.armed&&!t.tri.visible),'unarmed');
-  advance(.2);
+  advance(.14);
   check(torps.length===2&&torps.every(t=>t.armed&&t.tri.visible&&t.run>=376),'armed');
   advance(4);check(G.hits===2&&G.phase==='result','manual hit');
   click();check(!G.fired&&G.phase==='cruise'&&G.shipHp===97200,'retry');
-  click();advance(10);click();advance(6);
+  click();advance(8.4+310/(stock.cruise*stock.spdFactor));click();advance(6);
   check(G.report?.duds===2&&G.totalDamage===0,'early contact is harmless');
   key('f');check(!G.started,'recall');
   for(const mode of ['torp','practice','bomb']){
@@ -75,7 +78,7 @@
      setDemo(true);
      advance(8.5);
      check(G.fired===squad().count,'demo fires '+mode);
-     advance(mode==='bomb'?2:9);
+     advance(mode==='bomb'?2:8);
      check(G.phase==='result',mode+' '+target+' '+speed+' resolves');
      if(isTorp())check(G.hits===squad().count,mode+' '+target+' '+speed+' demo hits');
     }
@@ -109,11 +112,14 @@
   check(Math.abs(rates[1]-16)<.2,'cruise turn calibration');
   pass();click();key('d');advance(2);
   check(Math.abs(G.yawRate*180/Math.PI+5.5)<.1,'attack turn calibration');
+  runDiveChecks({check,pass,advance,click,key});
   pass();key('escape');click();
   check(G.paused&&G.phase==='cruise','pause blocks fire');
   key('escape');check(airborne(),'resume');
   check(!$('err').textContent,'no runtime errors');
-  log.textContent='PASS · '+count+' checks';
+  const summary=new URLSearchParams(parent.location.search).has('full')?
+   ' · '+await sweepScenarios(log):'';
+  log.textContent='PASS · '+count+' checks'+summary;
  }catch(e){
   log.textContent='FAIL after '+count+' checks · '+e.stack;
   throw e;

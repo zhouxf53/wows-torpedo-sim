@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>鱼雷机训练场 · Torpedo Run</title>
-<link rel="stylesheet" href="style.css">
+<title>舰载机训练场 · Torpedo Run</title>
+<link rel="stylesheet" href="style.css?v=dive1">
 </head>
 <body class="briefing">
 <div id="game"></div>
@@ -22,6 +22,8 @@
   <div class="tools"><button id="demoBtn">自动演示</button><button id="resetBtn" title="Enter">重新进场</button><button id="helpBtn" title="Esc">暂停 / 设置</button></div>
  </div>
  <div id="compass"><canvas id="tape" width="840" height="88"></canvas><span id="bearing"></span></div>
+ <svg id="bombSight" aria-hidden="true"><path id="spreadArea"/><path id="spreadInner"/><path id="crosshair"/></svg>
+ <div id="diveTape"><b id="pitchValue"></b><span id="fallValue"></span></div>
  <div id="shipTag"><div id="shipTagName"></div><div id="tagBar"><div id="shipTagFill"></div></div><div id="shipTagDist"></div><i></i></div>
  <div id="edge"></div><div id="lead"><i></i><span>提前点</span></div>
  <div id="reticle"><svg viewBox="0 0 100 66"><g stroke="currentColor" stroke-width="2" fill="none"><path d="M2 33h22l7-5m67 5H76l-7-5M45 17l5 5 5-5"/><circle id="retCircle" cx="50" cy="33" r="15" stroke-dasharray="2 4"/></g><circle cx="50" cy="33" r="2" fill="currentColor"/></svg></div>
@@ -34,6 +36,12 @@
   <div id="boostLabel"></div>
  </div>
  <div id="minimapWrap"><canvas id="minimap" width="360" height="360"></canvas><div id="scoreLine"></div></div>
+ <div id="bombReport" hidden>
+  <div class="impactHeader"><strong id="impactCount"></strong><span id="impactDamage"></span></div>
+  <canvas id="impactMap" width="660" height="214" aria-label="落点图，舰艏向右"></canvas>
+  <div id="impactSummary"></div>
+  <div id="impactAdvice"></div>
+ </div>
  <div id="guidance">
   <div id="settle"></div>
   <div id="phaseRow"><span id="phaseText"></span><b id="timerText"></b></div>
@@ -46,28 +54,73 @@
 </div>
 <main id="overlay">
  <div id="card">
-  <div class="brand"><svg><use href="#wings"/></svg> TORPEDO RUN</div>
+  <div class="brand"><svg><use href="#wings"/></svg><span id="exerciseLabel">TORPEDO RUN</span></div>
   <h1 id="title">鱼雷机训练场</h1>
   <p id="cardSub">控制进场航线，选择俯冲和投放时机。</p>
   <div id="training">
+   <div id="family" role="group" aria-label="训练类型">
+    <button id="torpTab" aria-pressed="true"><kbd>2</kbd> 鱼雷机</button>
+    <button id="diveTab" aria-pressed="false"><kbd>3</kbd> 俯冲轰炸机</button>
+   </div>
    <label for="modeSel">攻击编队</label>
-   <select id="modeSel"><optgroup label="基础练习"><option value="torp">列克星敦 · TBF 复仇者</option><option value="practice">自定义 · 高速鱼雷 ×3</option><option value="bomb">轰炸练习 · Ta 152C</option></optgroup><optgroup label="美国"><option value="tb-essex-stock">埃塞克斯 · AD-1 天袭者（白板） · 4雷</option><option value="tb-essex-researchable">埃塞克斯 · BTD 毁灭者（完全体） · 4雷</option><option value="tb-midway-stock">中途岛 · AD-1 天袭者（白板） · 4雷</option><option value="tb-midway-researchable">中途岛 · BTD 毁灭者（完全体） · 6雷</option><option value="tb-franklin-d-roosevelt-fixed">富兰克林·罗斯福 · TB2D 天空海盗 · 8雷</option></optgroup><optgroup label="德国"><option value="tb-manfred-von-richthofen-stock">曼弗雷德·冯·里希特霍芬 · Fw 190 G8（白板） · 3雷</option><option value="tb-manfred-von-richthofen-researchable">曼弗雷德·冯·里希特霍芬 · Ta 152C-1/R14（完全体） · 3雷</option><option value="tb-max-immelmann-fixed">马克斯·伊梅尔曼 · Fw 190 G8 · 4雷</option></optgroup><optgroup label="日本"><option value="tb-hakury-stock">白龙 · C6N 彩云（白板） · 2雷</option><option value="tb-hakury-researchable">白龙 · J5N 天雷（完全体） · 2雷</option><option value="tb-shinano-fixed">信浓 · B7A 流星 · 3雷</option><option value="tb-al-shinano-fixed">AL 信浓 · B7A 流星 · 3雷</option></optgroup><optgroup label="苏联"><option value="tb-admiral-nakhimov-stock">纳希莫夫海军上将 · 切特维里科夫 PT-1（白板） · 7雷</option><option value="tb-admiral-nakhimov-researchable">纳希莫夫海军上将 · 波利卡尔波夫 VIT-2（完全体） · 7雷</option></optgroup><optgroup label="英国"><option value="tb-audacious-stock">大胆 · 火把（白板） · 3雷</option><option value="tb-audacious-researchable">大胆 · 飞龙（完全体） · 3雷</option><option value="tb-malta-fixed">马耳他 · Blackburn 火把 · 4雷</option><option value="tb-ocean-fixed">海洋 · Westland 飞龙 · 3雷</option></optgroup><optgroup label="泛美"><option value="tb-independencia-fixed">独立 · BTD 毁灭者 · 8雷</option></optgroup></select>
+   <select id="modeSel"><optgroup label="基础练习"><option value="torp">列克星敦 · TBF 复仇者</option>
+     <option value="practice">自定义 · 高速鱼雷 ×3</option></optgroup>
+    <optgroup label="美国"><option value="tb-essex-stock">埃塞克斯 · AD-1 天袭者（白板） · 4雷</option>
+     <option value="tb-essex-researchable">埃塞克斯 · BTD 毁灭者（完全体） · 4雷</option>
+     <option value="tb-midway-stock">中途岛 · AD-1 天袭者（白板） · 4雷</option>
+     <option value="tb-midway-researchable">中途岛 · BTD 毁灭者（完全体） · 6雷</option>
+     <option value="tb-franklin-d-roosevelt-fixed">富兰克林·罗斯福 · TB2D 天空海盗 · 8雷</option></optgroup>
+    <optgroup label="德国"><option value="tb-manfred-von-richthofen-stock">曼弗雷德·冯·里希特霍芬 · Fw 190 G8（白板） · 3雷</option>
+     <option value="tb-manfred-von-richthofen-researchable">曼弗雷德·冯·里希特霍芬 · Ta 152C-1/R14（完全体） · 3雷</option>
+     <option value="tb-max-immelmann-fixed">马克斯·伊梅尔曼 · Fw 190 G8 · 4雷</option></optgroup>
+    <optgroup label="日本"><option value="tb-hakury-stock">白龙 · C6N 彩云（白板） · 2雷</option>
+     <option value="tb-hakury-researchable">白龙 · J5N 天雷（完全体） · 2雷</option>
+     <option value="tb-shinano-fixed">信浓 · B7A 流星 · 3雷</option>
+     <option value="tb-al-shinano-fixed">AL 信浓 · B7A 流星 · 3雷</option></optgroup>
+    <optgroup label="苏联"><option value="tb-admiral-nakhimov-stock">纳希莫夫海军上将 · 切特维里科夫 PT-1（白板） · 7雷</option>
+     <option value="tb-admiral-nakhimov-researchable">纳希莫夫海军上将 · 波利卡尔波夫 VIT-2（完全体） · 7雷</option></optgroup>
+    <optgroup label="英国"><option value="tb-audacious-stock">大胆 · 火把（白板） · 3雷</option>
+     <option value="tb-audacious-researchable">大胆 · 飞龙（完全体） · 3雷</option>
+     <option value="tb-malta-fixed">马耳他 · Blackburn 火把 · 4雷</option>
+     <option value="tb-ocean-fixed">海洋 · Westland 飞龙 · 3雷</option></optgroup>
+    <optgroup label="泛美"><option value="tb-independencia-fixed">独立 · BTD 毁灭者 · 8雷</option></optgroup>
+    <optgroup id="diveGroup" label="俯冲轰炸机" hidden>
+     <option value="db-midway">中途岛 · BTD 毁灭者 · HE ×6</option>
+     <option value="db-lexington">列克星敦 · SB2C 地狱俯冲者 · HE ×6</option>
+     <option value="db-hakuryu">白龙 · J5N 天雷 · AP ×3</option>
+     <option value="db-richthofen">里希特霍芬 · Ta 152C · AP ×3</option>
+     <option value="bomb">希尔德布兰德 · Ta 152C · HE ×6</option>
+    </optgroup>
+   </select>
    <div id="loadout"></div>
-   <div class="pair"><div><label for="targetSel">目标舰</label><select id="targetSel"><option value="yamato">大和 · 战列舰</option><option value="salem">塞勒姆 · 巡洋舰</option><option value="shimakaze">岛风 · 驱逐舰</option></select></div>
-   <div><label for="speedSel">航速</label><select id="speedSel"><option value="real">真实极速</option><option value="35">35 节</option><option value="45">45 节</option></select></div></div>
+   <div class="pair"><div><label for="targetSel">目标舰</label><select id="targetSel"><option value="yamato">大和 · 战列舰</option>
+     <option value="salem">塞勒姆 · 巡洋舰</option>
+     <option value="shimakaze">岛风 · 驱逐舰</option></select></div>
+   <div><label for="speedSel">航速</label><select id="speedSel"><option value="real">真实极速</option>
+     <option value="35">35 节</option>
+     <option value="45">45 节</option></select></div></div>
+   <div id="approachRow" class="distance" hidden><label for="approachSel">来袭方向</label>
+    <select id="approachSel"><option value="bow">舰艏 · 迎面进场</option>
+     <option value="stern">舰艉 · 同向追击</option>
+     <option value="cross">侧舷 · 横向穿越</option></select>
+   </div>
    <div class="distance"><label for="rangeSel">进场距离</label>
-    <select id="rangeSel"><option value="9000">9 km · 完整进场</option><option value="5000">5 km · 中程进场</option><option value="0">近距 · 投放练习</option></select>
+    <select id="rangeSel"><option value="9000">9 km · 完整进场</option>
+     <option value="5000">5 km · 中程进场</option>
+     <option value="0">近距 · 投放练习</option></select>
    </div>
    <div class="checks"><label><input type="checkbox" id="assist" checked> 提前量提示</label><label><input type="checkbox" id="evade"> 目标机动</label><label><input type="checkbox" id="follow" checked> 投放跟随</label></div>
    <details id="options"><summary>操作说明与灵敏度</summary>
     <label for="sense">鼠标灵敏度 <output id="senseValue">100%</output></label><input type="range" id="sense" min="25" max="200" step="5" value="100">
     <p>开始训练后鼠标自动锁定在画面上（Esc 释放，M 切换锁定），左右移动微调航向、可以一直螺旋转向；按住 A / D 大幅转向。按住右键环视，松开回正。按住 W / S 加速或减速，减速可缩小转弯半径。松开恢复巡航。R 使用发动机冷却。</p>
-    <p>保持巡航并提前对准航线，自行左键开始俯冲，黄标准备，绿标可投。保持直飞收窄散布，再次左键投放。鱼雷越过黄线才能造成伤害。◇ 按目标当前航向估算提前点。</p>
+    <p id="torpHelp">保持巡航并提前对准航线，自行左键开始俯冲，黄标准备，绿标可投。保持直飞收窄散布，再次左键投放。鱼雷越过黄线才能造成伤害。◇ 按目标当前航向估算提前点。</p>
+    <p id="bombHelp" hidden>沿舰体纵轴进场。左键进入攻击，美日机先爬升，德国航母机从高空直接俯冲。黄框准备，绿框可投，左键释放。白色菱形标出预计命中时的舰心。HE 可点火，AP 陡角命中舰体中段更容易击穿核心区。落点图舰艏朝右。</p>
     <p>F 返航，Enter 重新进场，Esc 暂停。手机可拖动转向。演示时可随时转向接管。</p>
    </details>
   </div>
   <div id="startRow"><button id="startBtn">开始训练</button><button id="demoStartBtn"><span>▷</span> 观看演示</button></div>
-  <div class="quick"><svg><use href="#mouse"/></svg> 左键进入攻击　<span></span>　准星变绿　<span></span>　再次左键投放</div>
+  <div class="quick" id="torpQuick"><svg><use href="#mouse"/></svg> 左键进入攻击　<span></span>　准星变绿　<span></span>　再次左键投放</div>
+  <div class="quick" id="diveQuick" hidden>沿舰艏或舰艉进场　<span></span>　左键攻击　<span></span>　绿框时投弹</div>
  </div>
 </main>
 <div id="err" role="alert"></div>
@@ -75,10 +128,11 @@
 <script src="assets/three.js"></script>
 <script src="assets/sky.js"></script>
 <script src="assets/yamato.js"></script>
-<script src="world.js?v=20261226d"></script>
-<script src="models.js?v=20261226d"></script>
-<script src="effects.js?v=20261226d"></script>
-<script src="game.js?v=20261226d"></script>
-<script src="flight.js?v=20261226d"></script>
+<script src="world.js?v=dive1"></script>
+<script src="models.js?v=dive1"></script>
+<script src="effects.js?v=dive1"></script>
+<script src="dive.js?v=dive1"></script>
+<script src="game.js?v=dive1"></script>
+<script src="flight.js?v=dive1"></script>
 </body>
 </html>

@@ -34,9 +34,6 @@ var SQUADS={
  'tb-malta-fixed':{...stock,name:'Blackburn 火把',carrier:'马耳他',count:4,hp:2250,cruise:184,minSpd:144,maxSpd:191,weapon:'Mark XIX',torpSpeed:35,torpRange:2400,arming:470,damage:6533,flood:56},
  'tb-ocean-fixed':{...stock,name:'Westland 飞龙',carrier:'海洋',count:3,hp:2340,cruise:142,minSpd:111,maxSpd:177,weapon:'Mark XIV',torpSpeed:41,torpRange:2400,arming:468,damage:5567,flood:47},
  'tb-independencia-fixed':{...stock,name:'BTD 毁灭者',carrier:'独立',count:8,hp:2720,cruise:119,minSpd:93,maxSpd:154,weapon:'Torpedo Mk7 Mod. 1*',torpSpeed:35,torpRange:4000,arming:517,damage:4533,flood:40},
- bomb:{name:'Ta 152C-1/R14',label:'轰炸机',count:6,hp:1530,cruise:174,minSpd:144,maxSpd:214,
-   preTime:2.5,aimTime:7,shrinkTime:4,cooldown:9,altCruise:150,altAttack:78,spdFactor:4.0,
-   weapon:'PC 1000 HE',damage:13700,penRatio:0.33,burn:78,spreadMax:100,spreadMin:40}
 };
 /* 船体尺寸为游戏内米数：WoWS 船模按 2:1 放大绘制（官方 0.7.4 说明），故 len/beam = 历史尺寸×2。
    此前误用历史尺寸，靶舰只有游戏里一半大：船显得跑得快、贴脸雷散布宽于船宽而全闪。 */

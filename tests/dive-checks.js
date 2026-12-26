@@ -1,0 +1,98 @@
+'use strict';
+
+function runDiveChecks({check,pass,advance,click,key}){
+ const modes=Object.keys(SQUADS).filter(id=>SQUADS[id].type==='dive');
+ check(modes.length>=5,'available dive profiles');
+ const approach=$('approachSel');
+ function setup(mode='db-midway',direction='bow',range=0,ship='yamato',speed='real'){
+  approach.value=direction;
+  pass(mode,ship,speed,range);
+ }
+ function snapshot(){return {alt:G.alt,acc:G.acc,size:diveSolution().width};}
+ setup();
+ click();click();
+ check(G.phase==='pre'&&G.fired===0,'yellow blocks release');
+ advance(1.5);
+ check(G.alt>430&&G.pitch<0&&G.acc>0,'HE flight climbs and begins aiming');
+ advance(1.6);
+ check(G.phase==='aim'&&G.pitch>0,'pitch down before release');
+ const wide=snapshot();
+ advance(2);
+ const narrowed=snapshot();
+ check(wide.size>narrowed.size&&wide.alt>narrowed.alt,'ellipse shrinks while diving');
+ key('d');advance(.7);key('d',false);
+ check(G.acc<narrowed.acc&&G.heading<0,'turning widens the ellipse');
+ advance(3.1);
+ check(G.phase==='cruise'&&!G.fired,'missed attack window');
+ setup('db-richthofen');
+ click();advance(.8);
+ check(G.pitch>0&&G.alt<squad().altCruise,'German AP dives immediately');
+ setup('db-hakuryu','cross');
+ advance(1.5);click();advance(3.2);
+ check(bombGuidance(diveSolution(),true,'左键').includes('保持航向'),'no false turn before crossing');
+ const steep=diveSolution();
+ advance(5.1);
+ const shallow=diveSolution();
+ check(shallow.impactAngle<30&&steep.impactAngle>65&&shallow.fall<steep.fall,'changing AP impact angle');
+ setup('db-midway','bow',9000);
+ click();advance(3.1);
+ check(tooEarlyToBomb()&&bombGuidance(diveSolution(),true,'左键').includes('过早'),'out of range warning');
+ check(!bombGuidance(diveSolution(),false,'左键').includes('过早'),'assist disabled');
+ setup('db-richthofen');
+ advance(2.1);
+ check(!bombGuidance(diveSolution(),true,'左键').includes('现在'),'late approach not recommended');
+ const center={long:0,lat:0};
+ const ap=SQUADS['db-richthofen'],he=SQUADS['db-lexington'];
+ check(classifyBomb(ap,'yamato',center,80)==='citadel','steep AP');
+ check(classifyBomb(ap,'yamato',center,20)==='bounce','glancing AP');
+ check(classifyBomb(ap,'shimakaze',center,80)==='over','AP overpenetration');
+ check(classifyBomb(he,'yamato',center,80)==='shatter','HE deck armor');
+ check(classifyBomb(he,'yamato',{long:200,lat:0},80)==='pen','HE extremities');
+ check(classifyBomb(ap,'yamato',{long:0,lat:60},80)==='miss','miss off beam');
+ setup('bomb');click();advance(6.5);
+ const min=snapshot();advance(2);
+ check(min.size<snapshot().size,'legacy Hildebrand reopens');
+ for(const mode of modes){
+  for(const direction of ['bow','stern','cross']){
+   setup(mode,direction);
+   const s=squad();
+   advance(G.demoDive);
+   check(!G.fired&&G.phase==='cruise',mode+' waits for dive');
+   click();advance(s.releaseAt);
+   const solution=diveSolution();
+   check(Math.hypot(solution.cross,solution.along)<1,mode+' nominal lead '+direction);
+   check(solution.width<=solution.length&&G.acc>.98,mode+' converged');
+   check(G.phase==='aim'&&!G.fired,'no automatic drop');
+   click();
+   check(bombs.length===s.count*s.payload&&G.fired===bombs.length,mode+' rack count');
+   check(bombs.every(({end})=>{
+    const delta=end.clone().sub(solution.center);
+    return (delta.dot(solution.dir)/solution.length)**2+(delta.dot(solution.right)/solution.width)**2<=1.000001;
+   }),mode+' impacts inside sight');
+   const fixed=bombs[0].end.clone();
+   key('w');key('a');advance(.3);
+   check(fixed.distanceTo(bombs[0].end)<1e-8,'released bomb cannot be steered');
+   advance(solution.fall);
+   check(G.phase==='result'&&!bombs.length&&G.report.impacts.length===G.fired,mode+' report');
+   check(G.hits===G.report.impacts.filter(p=>p.kind!=='miss').length,mode+' score');
+   check(G.report.damage<=G.totalDamage&&Math.abs(G.shipMaxHp-G.shipHp-G.totalDamage)<.01,mode+' HP conservation');
+   check(s.ammo!=='AP'||G.report.fires===0,'AP cannot ignite');
+  }
+ }
+ for(const direction of ['bow','stern','cross']){
+  for(const range of [5000,9000]){
+   setup('db-midway',direction,range,'salem','45');
+   check(Math.abs(G.initialDistance-range)<.01,'requested range '+direction);
+   setDemo(true);advance(G.demoRelease+3);
+   check(G.phase==='result'&&G.fired===6,'demonstration resolves '+direction);
+  }
+ }
+ setup();advance(1.5);click();advance(5.65);click();advance(.1);
+ key('enter');
+ check(!G.fired&&!G.hits&&!bombs.length&&$('bombReport').hidden,'mid-fall retry clears score and bombs');
+ key('f');$('diveTab').click();
+ check(!approach.hidden&&!$('approachRow').hidden&&$('diveTab').getAttribute('aria-pressed')==='true','dive menu');
+ $('torpTab').click();
+ check($('approachRow').hidden&&$('diveGroup').hidden,'torpedo menu');
+ approach.value='bow';
+}

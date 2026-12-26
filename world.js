@@ -1,8 +1,15 @@
 'use strict';
 /* ================= 训练参数，数据来源与近似值见 README ================= */
 var KNOT=2.25; /* 训练用时间压缩比例 */
+// Training calibration. The guide specifies the speed/turn relationship,
+// but does not publish the TBF's angular rates or roll time constants.
+const handling={
+ cruiseRate:THREE.MathUtils.degToRad(16),attackRate:THREE.MathUtils.degToRad(5.5),
+ rollIn:.38,rollOut:.23,acceleration:1.18,braking:1.04,returnToCruise:.98,
+ mouseCruise:.0010,mouseAttack:.00042,boostSeconds:10,rechargeSeconds:18
+};
 var stock={name:'TBF 复仇者',count:2,hp:1800,cruise:120,minSpd:94,maxSpd:155,spdFactor:1.38,
- preTime:4,aimTime:10,cooldown:5,altCruise:105,altAttack:30,
+ preTime:4,aimTime:10,cooldown:5,altCruise:165,altAttack:30,
  weapon:'Mk.13-2',torpSpeed:35,torpRange:3500,arming:376,damage:6467,flood:52};
 var SQUADS={
  torp:stock,
@@ -42,7 +49,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 $('game').appendChild(renderer.domElement);
 
 var scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xabc6dc,1150,9300);
+scene.fog=new THREE.Fog(0xabc6dc,1600,13500);
 var camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,0.5,20000);
 camera.position.set(-440,160,-2200);
 
@@ -195,4 +202,4 @@ ridge(-3500,4500,5000,840,-.14,8);
 ridge(350,6150,4700,365,0,7);
 ridge(-5300,-1400,5600,900,1.2,18);
 ridge(5000,-1700,5200,770,1.6,24);
-ridge(360,-5800,7600,805,0,1);
+ridge(360,-11800,6400,805,0,1);

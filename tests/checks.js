@@ -17,34 +17,38 @@
   renderer.domElement.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'mouse',button}));
   window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse',button}));
  }
- function pass(mode='torp',target='yamato',speed='real'){
-  $('modeSel').value=mode;$('targetSel').value=target;$('speedSel').value=speed;
+ function pass(mode='torp',target='yamato',speed='real',range=0){
+  $('rangeSel').value=String(range);$('modeSel').value=mode;$('targetSel').value=target;$('speedSel').value=speed;
   startPass(false);
  }
  try{
   pass();
-  move(innerWidth*.5,480);advance(.6);
+  for(let i=1;i<=30;i++){
+   move(innerWidth*(.14+i*.012),innerWidth*.012);advance(1/60);
+  }
+  check(!G.mouseReady&&G.heading===0,'continuous menu travel ignored');
+  advance(.6);
   check(G.heading===0,'menu travel');
   move(innerWidth*.55,50);advance(1);
-  const afterMove=G.heading;advance(1);
+  advance(2);const afterMove=G.heading;advance(1);
   check(afterMove<0&&Math.abs(afterMove-G.heading)<1e-6,'relative mouse');
   key('a');advance(.4);key('a',false);advance(.6);
   check(G.heading>0,'A turns screen-left');
   const heading=G.heading;
   key('d');advance(.4);key('d',false);advance(.6);
   check(G.heading<heading,'D turns screen-right');
-  key('w');advance(2);key('w',false);
+  key('w');advance(3);key('w',false);
   check(G.speedKn>150&&G.boost<.9,'boost');
-  advance(3);check(Math.abs(G.speedKn-120)<1,'return to cruise');
-  key('s');advance(2);
+  advance(4);check(Math.abs(G.speedKn-120)<1,'return to cruise');
+  key('s');advance(3);
   check(G.speedKn<96,'brake');
-  window.dispatchEvent(new Event('blur'));advance(3);
+  window.dispatchEvent(new Event('blur'));advance(4);
   check(Math.abs(G.speedKn-120)<1,'focus loss');
   key('r');check(G.boost===1&&G.cooling>0,'cooling');
   key('enter');click();click();
   check(G.phase==='pre'&&!torps.length,'early release ignored');
   advance(4);check(G.phase==='aim','ready');
-  advance(2);check(G.acc===1,'steady aim');
+  advance(3);check(G.acc===1,'steady aim');
   key('d');advance(.5);key('d',false);
   check(G.acc<.9,'maneuver penalty');
   advance(7.5);check(G.phase==='cruise','timeout');
@@ -77,6 +81,34 @@
     }
    }
   }
+  for(const range of [5000,9000]){
+   pass('torp','yamato','real',range);
+   check(Math.abs(Math.hypot(G.shipPos.x,G.planePos.z)-range)<.01,'range '+range);
+   const release=G.demoRelease;
+   advance(release-7.1);
+   check(G.phase==='cruise'&&G.alt===stock.altCruise,'no auto dive '+range);
+   click();advance(2);
+   check(G.phase==='pre'&&G.alt<stock.altCruise&&G.alt>stock.altAttack,'manual descent');
+   advance(2);
+   check(G.phase==='aim'&&G.alt===stock.altAttack&&!torps.length,'level before release');
+   advance(3.1);
+   check(!G.fired&&predictContact()==='hit','manual release opportunity');
+   click();advance(9.5);
+   check(G.phase==='result'&&G.hits===2,'long run hits');
+  }
+  pass('torp','yamato','real',9000);click();advance(15);
+  check(G.phase==='cruise'&&!G.fired&&G.alt>squad().altAttack,'early attack pulls up');
+  advance(10);click();advance(4);
+  check(G.phase==='aim'&&!G.fired,'player can retry after an early dive');
+  const rates=[];
+  for(const control of ['s',null,'w']){
+   pass();if(control)key(control);advance(4);key('a');advance(2);
+   rates.push(G.yawRate*180/Math.PI);
+  }
+  check(rates[0]>rates[1]&&rates[1]>rates[2],'turn tighter while braking');
+  check(Math.abs(rates[1]-16)<.2,'cruise turn calibration');
+  pass();click();key('d');advance(2);
+  check(Math.abs(G.yawRate*180/Math.PI+5.5)<.1,'attack turn calibration');
   pass();key('escape');click();
   check(G.paused&&G.phase==='cruise','pause blocks fire');
   key('escape');check(airborne(),'resume');

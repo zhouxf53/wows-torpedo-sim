@@ -48,18 +48,21 @@
  <div id="card">
   <div class="brand"><svg><use href="#wings"/></svg> TORPEDO RUN</div>
   <h1 id="title">鱼雷机训练场</h1>
-  <p id="cardSub">瞄准舰艏前方，留足鱼雷解锁距离。</p>
+  <p id="cardSub">控制进场航线，选择俯冲和投放时机。</p>
   <div id="training">
    <label for="modeSel">攻击编队</label>
    <select id="modeSel"><option value="torp">列克星敦 · TBF 复仇者</option><option value="practice">自定义 · 高速鱼雷 ×3</option><option value="bomb">轰炸练习 · Ta 152C</option></select>
    <div id="loadout"></div>
    <div class="pair"><div><label for="targetSel">目标舰</label><select id="targetSel"><option value="yamato">大和 · 战列舰</option><option value="salem">塞勒姆 · 巡洋舰</option><option value="shimakaze">岛风 · 驱逐舰</option></select></div>
    <div><label for="speedSel">航速</label><select id="speedSel"><option value="real">真实极速</option><option value="35">35 节</option><option value="45">45 节</option></select></div></div>
+   <div class="distance"><label for="rangeSel">进场距离</label>
+    <select id="rangeSel"><option value="9000">9 km · 完整进场</option><option value="5000">5 km · 中程进场</option><option value="0">近距 · 投放练习</option></select>
+   </div>
    <div class="checks"><label><input type="checkbox" id="assist" checked> 提前量提示</label><label><input type="checkbox" id="evade"> 目标机动</label><label><input type="checkbox" id="follow" checked> 投放跟随</label></div>
    <details id="options"><summary>操作说明与灵敏度</summary>
     <label for="sense">鼠标灵敏度 <output id="senseValue">100%</output></label><input type="range" id="sense" min="25" max="200" step="5" value="100">
-    <p>鼠标左右移动微调航向，按住 A / D 大幅转向。按住右键环视，松开回正。按住 W / S 加速或减速，松开恢复巡航。R 使用发动机冷却。</p>
-    <p>左键开始俯冲，黄标准备，绿标可投。保持直飞收窄散布，再次左键投放。鱼雷越过黄线才能造成伤害。◇ 按目标当前航向估算提前点。</p>
+    <p>鼠标左右移动微调航向，按住 A / D 大幅转向。按住右键环视，松开回正。按住 W / S 加速或减速，减速可缩小转弯半径。松开恢复巡航。R 使用发动机冷却。</p>
+    <p>保持巡航并提前对准航线，自行左键开始俯冲，黄标准备，绿标可投。保持直飞收窄散布，再次左键投放。鱼雷越过黄线才能造成伤害。◇ 按目标当前航向估算提前点。</p>
     <p>F 返航，Enter 重新进场，Esc 暂停。手机可拖动转向。演示时可随时转向接管。</p>
    </details>
   </div>

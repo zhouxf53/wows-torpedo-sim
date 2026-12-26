@@ -53,13 +53,24 @@ function resetGame(){
   fired:0,hits:0,totalDamage:0,paused:false,following:false,report:null,
   message:'',messageTime:0,look:0,lookPitch:0
  });
- // Arrange a repeatable broadside opportunity at normal approach speed.
+ // Extend the same broadside drill backwards in time. The target moves
+ // during ingress too, so the selected distance is the initial separation.
  const run=isTorp()?s.arming+225:0;
  const fall=Math.sqrt(2*s.altAttack/55);
- const release=isTorp()?8.4:8;
- const crossing=release+fall+(isTorp()?run/(s.torpSpeed*KNOT):0);
- G.planePos.set(0,G.alt,-((release+fall)*G.speedKn*s.spdFactor+run));
- G.shipPos.set(crossing*shipSpeedKn()*KNOT,0,0);
+ const planeSpeed=s.cruise*s.spdFactor,shipSpeed=shipSpeedKn()*KNOT;
+ const shortRelease=isTorp()?8.4:8;
+ let z=(shortRelease+fall)*planeSpeed+run;
+ let x=(shortRelease+fall+(isTorp()?run/(s.torpSpeed*KNOT):0))*shipSpeed;
+ const range=Number($('rangeSel').value);
+ const a=planeSpeed**2+shipSpeed**2,b=z*planeSpeed+x*shipSpeed;
+ const extra=range?Math.max(0,(Math.sqrt(b*b+a*(range*range-x*x-z*z))-b)/a):0;
+ z+=planeSpeed*extra;x+=shipSpeed*extra;
+ G.demoRelease=extra+shortRelease;
+ G.demoDive=extra+1.3;
+ G.planePos.set(0,G.alt,-z);
+ G.shipPos.set(x,0,0);
+ G.initialDistance=Math.hypot(x,z);
+ G.boundary=Math.max(4200,G.initialDistance+900);
  clearProjectiles();
  rebuildFormation();
  rebuildShip();
@@ -83,7 +94,7 @@ function showMsg(message,duration=1.4){
 function tryAttackAction(){
  if(!airborne()||G.sinking>0)return;
  if(G.phase==='cruise'){
-  G.phase='pre';G.phaseT=0;G.acc=0;
+  G.phase='pre';G.phaseT=0;G.acc=0;G.diveStart=G.alt;
   beep(620,.11,'sine',.045);
  }else if(G.phase==='pre'){
   showMsg('准备中 · 等准星变绿',.65);
@@ -97,14 +108,14 @@ function updatePhase(dt){
  G.phaseT+=dt;
  G.messageTime=Math.max(0,G.messageTime-dt);
  if(G.phase==='pre'){
-  G.acc=clamp(G.acc+(.16-turn*.30)*dt,0,.45);
+  G.acc=clamp(G.acc+(.115-turn*.38)*dt,0,.38);
   if(G.phaseT+1e-8>=s.preTime){
    G.phase='aim';G.phaseT=0;G.messageTime=0;
    beep(990,.15,'sine',.045);
   }
  }else if(G.phase==='aim'){
   if(isTorp()){
-   G.acc=clamp(G.acc+(.33-Math.max(0,turn-.04)*1.22)*dt,0,1);
+   G.acc=clamp(G.acc+(.24-Math.max(0,turn-.035)*1.15)*dt,0,1);
   }else{
    G.acc=clamp(1-(bombRadius()-s.spreadMin)/(s.spreadMax-s.spreadMin),0,1);
   }
@@ -155,12 +166,12 @@ function intercept(){
 
 // Closest broadside crossing on the current course. This keeps the cue
 // stable when the torpedoes bracket the center but still intersect the hull.
-function predictContact(){
+function predictContact(delay=0){
  const s=squad(),d=TARGETS[G.shipKey];
  const forward=fwd(G.shipHeading),side=lateral(G.shipHeading);
  const velocity=forward.clone().multiplyScalar(shipSpeedKn()*KNOT);
- const atEntry=G.shipPos.clone().addScaledVector(velocity,fallTime());
- const rel=entryPoint().sub(atEntry);
+ const atEntry=G.shipPos.clone().addScaledVector(velocity,fallTime()+delay);
+ const rel=entryPoint().addScaledVector(fwd(G.heading),G.speedKn*s.spdFactor*delay).sub(atEntry);
  const speed=s.torpSpeed*KNOT;
  const delta=fwd(G.heading).multiplyScalar(speed).sub(velocity);
  const across=delta.dot(side);
@@ -169,7 +180,7 @@ function predictContact(){
  const run=t*speed;
  if(t<=0||run>s.torpRange)return null;
  const offset=Math.abs(rel.addScaledVector(delta,t).dot(forward));
- const span=14.5*(s.count-1)+5+run*lerp(.095,.004,G.acc);
+ const span=14.5*(s.count-1)+5+run*lerp(.095,.004,Math.min(1,G.acc+.24*delay));
  if(offset+span>d.len/2)return null;
  return run-speed*d.beam*.5/Math.abs(across)>=s.arming?'hit':'dud';
 }
@@ -240,7 +251,11 @@ function updateAimVisuals(){
  const half=d=>edge*29+5+Math.sin(angle)*d;
  const arm=s.arming*Math.cos(angle),range=s.torpRange*Math.cos(angle);
  const origin=solution.center;
- if(preview)origin.addScaledVector(dir,s.preTime*G.speedKn*s.spdFactor);
+ if(preview){
+  // Cruise sight predicts the earliest release after a descent.
+  const release=s.preTime+Math.sqrt(2*s.altAttack/55);
+  origin.copy(G.planePos).setY(0).addScaledVector(dir,release*G.speedKn*s.spdFactor);
+ }
  coneGreen.material.color.setHex(preview?0xe1edf5:G.phase==='pre'?0xffd266:0x5cffa2);
  coneGreen.material.opacity=preview?.09:.21;
  coneYellow.material.color.setHex(preview?0xe1edf5:0xffb942);
@@ -467,7 +482,7 @@ function updateShip(dt){
  /* 躲避 AI：鱼雷入水或攻击接近时转向梳雷迹 */
  var desiredTurn=0;
  var distPlane=G.planePos.distanceTo(G.shipPos);
- const returning=Math.hypot(G.shipPos.x,G.shipPos.z)>3000&&G.phase!=='result';
+ const returning=Math.hypot(G.shipPos.x,G.shipPos.z)>G.boundary*.82&&G.phase!=='result';
  if(returning){
   const toCenter=Math.atan2(-G.shipPos.x,-G.shipPos.z);
   desiredTurn=clamp(angDiff(toCenter,G.shipHeading),-1,1);

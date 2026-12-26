@@ -5,7 +5,7 @@
 const canvas=renderer.domElement;
 let drag=null;
 function clearInput(){
- G.keys={};G.keyTurn=0;G.mouseReady=false;G.mouseTurn=0;G.turnInput=0;G.freeLook=false;
+ G.keys={};G.roll=0;G.yawRate=0;G.mouseReady=false;G.mouseReadyAt=Infinity;G.mouseTurn=0;G.turnInput=0;G.freeLook=false;
  G.look=0;G.lookPitch=0;
  drag=null;
 }
@@ -24,14 +24,14 @@ function updateLoadout(){
  if(G.paused)$('startBtn').textContent=setupChanged()?'重新进场':'继续训练';
 }
 function setupChanged(){
- return ['modeSel','targetSel','speedSel'].some(id=>$(id).value!==G.settings[id])||G.evade!==$('evade').checked;
+ return ['modeSel','targetSel','speedSel','rangeSel'].some(id=>$(id).value!==G.settings[id])||G.evade!==$('evade').checked;
 }
 function startPass(demo=false){
  initAudio();
  $('options').open=false;
  document.body.classList.remove('briefing');
  G.started=true;
- G.settings=Object.fromEntries(['modeSel','targetSel','speedSel'].map(id=>[id,$(id).value]));
+ G.settings=Object.fromEntries(['modeSel','targetSel','speedSel','rangeSel'].map(id=>[id,$(id).value]));
  G.evade=$('evade').checked;
  resetGame();
  setDemo(demo);
@@ -66,7 +66,7 @@ $('demoBtn').onclick=()=>G.demo?takeControl():startPass(true);
 $('helpBtn').onclick=()=>openMenu();
 $('resetBtn').onclick=()=>startPass();
 $('sense').oninput=()=>$('senseValue').value=$('sense').value+'%';
-for(const id of ['targetSel','speedSel','modeSel','evade'])$(id).onchange=updateLoadout;
+for(const id of ['targetSel','speedSel','modeSel','rangeSel','evade'])$(id).onchange=updateLoadout;
 function fire(){
  if(!airborne())return;
  takeControl();
@@ -98,16 +98,17 @@ canvas.addEventListener('pointermove',e=>{
   G.look=clamp(G.look-dx*.006*gain,-Math.PI,Math.PI);
   G.lookPitch=clamp(G.lookPitch+e.movementY*.003,-.14,.5);
  }else if(dx&&G.phase!=='result'){
-  // Ignore travel from a menu button to the sight. The first centered
-  // event arms relative steering without applying the entry displacement.
+  // Ignore the whole motion from a menu button, including a gradual
+  // approach. Arm once the pointer rests near center or the offset sight.
   if(G.demo)return;
   if(e.pointerType==='mouse'&&!document.pointerLockElement&&!G.mouseReady){
-   if(Math.abs(e.clientX-innerWidth*.5)<innerWidth*.085)G.mouseReady=true;
+   const x=e.clientX/innerWidth-.5;
+   G.mouseReadyAt=Math.min(Math.abs(x),Math.abs(x-framing))<.09?G.time+.18:Infinity;
    return;
   }
   takeControl();
-  const rate=attacking()?.00064:.00155;
-  const limit=attacking()?.13:.39;
+  const rate=attacking()?handling.mouseAttack:handling.mouseCruise;
+  const limit=maxYawRate()*.22;
   G.mouseTurn=clamp(G.mouseTurn-dx*gain*rate,-limit,limit);
  }
 });
@@ -173,31 +174,42 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{G.keys[e.key.toLowerCase()]=false});
 
+// The turn limit is a lateral acceleration budget. At high speed the
+// same bank gives less heading change and a wider circle.
+function maxYawRate(){
+ return (attacking()?handling.attackRate:handling.cruiseRate)*squad().cruise/G.speedKn;
+}
 function updatePlane(dt){
  const s=squad(),k=G.keys;
  const intent=Number(!!(k.a||k.arrowleft))-Number(!!(k.d||k.arrowright));
- const maxRate=attacking()?.24:.63;
- const steering=intent*(attacking()?.75:1);
- const response=intent?8:20;
- G.keyTurn=lerp(G.keyTurn||0,steering,1-Math.exp(-response*dt));
- const mouseStep=clamp(G.mouseTurn*(1-Math.exp(-16*dt)),-maxRate*dt,maxRate*dt);
+ const maxRate=maxYawRate();
+ const mouseStep=clamp(G.mouseTurn*(1-Math.exp(-12*dt)),-maxRate*dt,maxRate*dt);
  G.mouseTurn-=mouseStep;
- G.turnInput=clamp(G.keyTurn+mouseStep/(maxRate*dt),-1,1);
- G.heading+=G.turnInput*maxRate*dt;
- G.bank=lerp(G.bank,-G.turnInput*(attacking()?.36:.64),1-Math.exp(-dt*6));
+ if(Math.abs(G.mouseTurn)<1e-6)G.mouseTurn=0;
+ const command=clamp(intent+mouseStep/(maxRate*dt),-1,1);
+ const tau=command?handling.rollIn:handling.rollOut;
+ G.roll=lerp(G.roll,command,1-Math.exp(-dt/tau));
+ G.turnInput=G.roll;
+ G.yawRate=maxRate*G.roll;
+ G.heading+=G.yawRate*dt;
+ G.bank=lerp(G.bank,-G.roll*(attacking()?.29:.63),1-Math.exp(-dt*10));
  G.cooling=Math.max(0,G.cooling-dt);
  const throttle=Number(!!(k.w||k.arrowup))-Number(!!(k.s||k.arrowdown));
  if(G.exhausted&&!throttle&&G.boost>.08)G.exhausted=false;
  const use=G.exhausted?0:throttle;
- if(G.cooling<=0)G.boost=clamp(G.boost+dt*(use?-1/10:1/18),0,1);
+ if(G.cooling<=0)G.boost=clamp(G.boost+dt*(use?-1/handling.boostSeconds:1/handling.rechargeSeconds),0,1);
  if(G.boost===0)G.exhausted=true;
  const speed=use>0?s.maxSpd:use<0?s.minSpd:s.cruise;
- G.speedKn=lerp(G.speedKn,speed,1-Math.exp(-dt*1.65));
- const goal=attacking()?s.altAttack:s.altCruise;
- G.alt=lerp(G.alt,goal,1-Math.exp(-dt*(attacking()?.95:.62)));
+ const tauSpeed=use>0?handling.acceleration:use<0?handling.braking:handling.returnToCruise;
+ G.speedKn=lerp(G.speedKn,speed,1-Math.exp(-dt/tauSpeed));
+ if(G.phase==='pre'){
+  const u=clamp((G.phaseT+dt)/s.preTime,0,1);
+  G.alt=lerp(G.diveStart,s.altAttack,u*u*(3-2*u));
+ }else if(G.phase==='aim')G.alt=s.altAttack;
+ else G.alt=lerp(G.alt,s.altCruise,1-Math.exp(-dt*.62));
  G.planePos.addScaledVector(fwd(G.heading),G.speedKn*s.spdFactor*dt);
  G.planePos.y=G.alt;
- if(Math.hypot(G.planePos.x,G.planePos.z)>3900&&G.phase==='cruise'){
+ if(Math.hypot(G.planePos.x,G.planePos.z)>G.boundary&&G.phase==='cruise'){
   const center=Math.atan2(-G.planePos.x,-G.planePos.z);
   G.heading+=clamp(angDiff(center,G.heading),-1,1)*.85*dt;
   showMsg('训练区边界 · 自动转向',.4);
@@ -219,15 +231,15 @@ function updateFormation(dt){
 }
 function demoLogic(){
  if(!G.demo)return;
- if(G.phase==='cruise'&&G.time>=1.3)tryAttackAction();
- if(G.phase==='aim'&&G.time>=(isTorp()?8.4:8))tryAttackAction();
+ if(G.phase==='cruise'&&G.time>=G.demoDive)tryAttackAction();
+ if(G.phase==='aim'&&G.time>=G.demoRelease)tryAttackAction();
  if(G.phase==='result'&&G.phaseT>=5)startPass(true);
 }
 
 
 let framing=0,blend=0,followPoint=new THREE.Vector3(),menuTime=0;
 function resetView(){
- framing=0;blend=0;G.keyTurn=0;
+ framing=0;blend=0;
  camera.fov=53;
  camera.updateProjectionMatrix();
 }
@@ -356,7 +368,7 @@ function drawCompass(){
  $('bearing').textContent=String(Math.round(angle)%360).padStart(3,'0')+'°';
 }
 function drawMinimap(){
- const ctx=$('minimap').getContext('2d'),r=180,scale=r/3800;
+ const ctx=$('minimap').getContext('2d'),r=180,scale=r/Math.max(3800,G.initialDistance*1.07);
  const px=p=>[r+p.x*scale,r+p.z*scale];
  ctx.clearRect(0,0,360,360);
  ctx.save();
@@ -409,8 +421,14 @@ function updateHud(){
   if(touch)cue='拖动微调 · 按住方向键转弯';
   if(assisted&&isTorp()){
    const ahead=G.shipPos.clone().sub(G.planePos).dot(fwd(G.heading));
-   if(ahead<(s.preTime+1)*G.speedKn*s.spdFactor+s.arming)cue='距离过近 · 建议重新进场';
-   else if(G.time<4)cue='现在进入俯冲 · 保持直飞收窄散布';
+   const v=G.speedKn*s.spdFactor;
+   const prepDistance=(s.preTime+Math.sqrt(2*s.altAttack/55))*v;
+   const untilDive=(ahead-prepDistance-s.arming-225)/v-3.1;
+   if(ahead<prepDistance+s.arming)cue='距离过近 · 建议重新进场';
+   else if(untilDive>0){
+    title='巡航 · 调整进场航向';
+    cue='约 '+Math.ceil(untilDive)+' s 后建议俯冲 · '+click+'可随时开始';
+   }else cue='现在进入俯冲 · 保持直飞收窄散布';
   }
  }else if(attacking()){
   const duration=pre?s.preTime:s.aimTime;
@@ -423,7 +441,10 @@ function updateHud(){
   cue=Math.abs(G.turnInput)>.35?'转向中 · 散布增大':G.acc<.99?'保持直飞 · 瞄准 '+Math.round(G.acc*100)+'%':'散布最小';
   if(!pre&&assisted){
    const contact=isTorp()?predictContact():null;
-   if(contact==='hit'&&G.acc>.65)cue='现在投放 · 已留足解锁距离';
+   if(isTorp()&&G.shipPos.clone().sub(entryPoint()).dot(fwd(G.heading))>s.torpRange)cue='目标在射程外 · 继续接近';
+   else if(isTorp()&&G.acc<.66&&Math.abs(G.turnInput)<.15&&predictContact(1.5)==='hit'){
+    cue='保持航向 · 等待提前点进入投放区';
+   }else if(contact==='hit'&&G.acc>.65)cue='现在投放 · 已留足解锁距离';
    else if(contact==='dud'){
     tone='#ff9566';cue='距离过近 · 鱼雷无法解锁';
    }else if(!solution)cue='目标偏离 · 调整航向或重新进场';
@@ -453,6 +474,7 @@ function updateHud(){
 }
 function step(dt){
  G.time+=dt;
+ if(G.time>=G.mouseReadyAt)G.mouseReady=true;
  demoLogic();
  updatePlane(dt);updateShip(dt);updatePhase(dt);
  updateTorps(dt);updateBombs(dt);updateDoT(dt);

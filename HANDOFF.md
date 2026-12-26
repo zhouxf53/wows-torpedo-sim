@@ -4,14 +4,14 @@ The current goal is a short, repeatable browser exercise for PC torpedo bomber c
 
 ## Reproduce a successful run
 
-Open [the trainer](https://zhouxf53.github.io/wows-torpedo-sim/) or index.html. Use the stock TBF, Yamato at 27 knots, straight course, guidance and follow view enabled. Start the approach and click once in the first two seconds. Hold course and cruise speed. Release at about 8.4 seconds from the start. The two torpedoes should arm at 376 m of water travel and hit. Enter retries, Esc pauses, F returns to setup. Releasing around 10 seconds on this pass should produce two duds. Try manual practice with guidance disabled after watching the demonstration.
+Open [the trainer](https://zhouxf53.github.io/wows-torpedo-sim/) or index.html. Use the stock TBF, Yamato at 27 knots, straight course, guidance and follow view enabled. Start the default 9 km approach and hold course and cruise speed. Click at about 38.8 s to descend and again at 45.9 s to release. The 5 km run uses 16.1 and 23.2 s. For the short drill, click at 1.3 and 8.4 s. Only the demo initiates the dive or release automatically. The two torpedoes should arm at 376 m of water travel and hit. Enter retries, Esc pauses, F returns to setup. Releasing around 10 seconds on the short pass should produce two duds. Try manual practice with guidance disabled after watching the demonstration.
 
 ## Code map
 
 | File | Responsibility |
 | --- | --- |
 | index.html, style.css | Briefing, settings, HUD, responsive touch controls |
-| world.js | Aircraft and target parameters, WebGL setup, sky, terrain and water |
+| world.js | The handling constants, aircraft and target parameters, WebGL setup, sky, terrain and water |
 | models.js | Procedural aircraft, ships, paint and geometry |
 | effects.js | Particles, audio, damage text |
 | game.js | Pass state, timing, projected lanes, motion, weapons, collisions and score |
@@ -32,5 +32,5 @@ The browser loads classic scripts in dependency order. Keep that order when edit
 - **TODO · Yamato art**. See the [README](README.md#todo). Improve the silhouette, pagoda bridge, turret housings, textured steel, smoke and wake. Check broadside, overhead and close follow views. Keep hit geometry and displayed waterline aligned.
 - The default represents a single two-plane attack flight. Returning to setup replaces carrier deck operations. There is no full squadron economy, active AA damage, or multiplayer. The three-plane BT 1000 configuration deliberately preserves legacy practice settings.
 - The PC controls and Lexington data are sourced in README. Handling curves, boost duration, timings and damage remain approximations. Calibrate against player-provided replay timings before claiming patch parity.
-- The demo is a straight-course reference with a fixed release time. Evasion is for manual practice. The lead cue assumes constant velocity. The aircraft use positive Z forward, so screen-right turns decrease heading.
+- Demo timing is calculated from the initial separation and target speed. The 9 km range is an exercise design choice. The speed-dependent turn rate, response and descent curves need replay calibration. Evasion is for manual practice. The lead cue assumes constant velocity. The aircraft use positive Z forward, so screen-right turns decrease heading.
 - Verification used headless Chromium with software WebGL and touch emulation. Check performance and control feel on physical hardware, especially mobile Safari.

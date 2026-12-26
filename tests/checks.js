@@ -112,7 +112,7 @@
   check(Math.abs(rates[1]-16)<.2,'cruise turn calibration');
   pass();click();key('d');advance(2);
   check(Math.abs(G.yawRate*180/Math.PI+5.5)<.1,'attack turn calibration');
-  runDiveChecks({check,pass,advance,click,key});
+  runDiveChecks({check,pass,advance,click,key,move});
   pass();key('escape');click();
   check(G.paused&&G.phase==='cruise','pause blocks fire');
   key('escape');check(airborne(),'resume');

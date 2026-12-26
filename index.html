@@ -114,7 +114,7 @@
     <label for="sense">鼠标灵敏度 <output id="senseValue">100%</output></label><input type="range" id="sense" min="25" max="200" step="5" value="100">
     <p>开始训练后鼠标自动锁定在画面上（Esc 释放，M 切换锁定），左右移动微调航向、可以一直螺旋转向；按住 A / D 大幅转向。按住右键环视，松开回正。按住 W / S 加速或减速，减速可缩小转弯半径。松开恢复巡航。R 使用发动机冷却。</p>
     <p id="torpHelp">保持巡航并提前对准航线，自行左键开始俯冲，黄标准备，绿标可投。保持直飞收窄散布，再次左键投放。鱼雷越过黄线才能造成伤害。◇ 按目标当前航向估算提前点。</p>
-    <p id="bombHelp" hidden>沿舰体纵轴进场。左键进入攻击，美日机先爬升，德国航母机从高空直接俯冲。黄框准备，绿框可投，左键释放。白色菱形标出预计命中时的舰心。HE 可点火，AP 陡角命中舰体中段更容易击穿核心区。落点图舰艏朝右。</p>
+    <p id="bombHelp" hidden>沿舰体纵轴进场。左键进入攻击，美日机先爬升，德国航母机从高空直接俯冲。支持螺旋投弹：爬升期可按 S 减速配合 A / D 大幅转向，绿框后松开 A / D、用鼠标持续微调可一边弧线跟踪一边继续缩圈。白菱形标出预计命中时的舰心。开启“目标机动”后，靶舰一发现编队即主动转向变速规避。</p>
     <p>F 返航，Enter 重新进场，Esc 暂停。手机可拖动转向。演示时可随时转向接管。</p>
    </details>
   </div>
@@ -133,8 +133,8 @@
 <script src="world.js?v=dive1"></script>
 <script src="models.js?v=ships2"></script>
 <script src="effects.js?v=dive1"></script>
-<script src="dive.js?v=cam2"></script>
-<script src="game.js?v=dive1"></script>
-<script src="flight.js?v=cam2"></script>
+<script src="dive.js?v=spiral1"></script>
+<script src="game.js?v=spiral1"></script>
+<script src="flight.js?v=spiral1"></script>
 </body>
 </html>

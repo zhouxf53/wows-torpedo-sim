@@ -14,6 +14,7 @@ const attacking=()=>G.phase==='pre'||G.phase==='aim';
 const fwd=h=>new THREE.Vector3(Math.sin(h),0,Math.cos(h));
 const lateral=h=>new THREE.Vector3(Math.cos(h),0,-Math.sin(h));
 const shipSpeedKn=()=>$('speedSel').value==='real'?TARGETS[G.shipKey].speed:Number($('speedSel').value);
+const liveShipSpeedKn=()=>G.evade&&!G.demo&&G.shipSpeedKn!=null?G.shipSpeedKn:shipSpeedKn();
 const squad=()=>SQUADS[G.mode];
 const airborne=()=>G.started&&!G.paused;
 const lane=(i,count)=>i-(count-1)*.5;
@@ -67,10 +68,17 @@ function resetGame(){
  G.shipKey=$('targetSel').value;
  const s=squad();
  clearInput();
+ const nominalKn=shipSpeedKn();
  Object.assign(G,{
   time:0,phase:'cruise',phaseT:0,acc:0,alt:s.altCruise,speedKn:s.cruise,heading:0,
   bank:0,pitch:0,focus:0,turnInput:0,boost:1,exhausted:false,cooling:0,boostUsed:false,
-  shipHeading:-Math.PI/2,shipTurn:0,shake:0,floodT:0,fires:[0,0,0,0],dotAcc:0,sinking:0,
+  shipHeading:-Math.PI/2,shipTurn:0,shipSpeedKn:nominalKn,
+  evadeAI:{
+   detected:false,detectAt:Infinity,side:Math.random()<.5?1:-1,
+   tactic:Math.random()<.55?0:1,jukeDone:false,throttle:1,
+   lastPhase:'cruise',diveReactAt:Infinity
+  },
+  shake:0,floodT:0,fires:[0,0,0,0],dotAcc:0,sinking:0,
   fired:0,hits:0,totalDamage:0,paused:false,following:false,report:null,
   message:'',messageTime:0,look:0,lookPitch:0
  });
@@ -153,7 +161,7 @@ function torpedoSolution(){
 }
 // Estimate future target position at constant speed, without peeking at the AI.
 function intercept(){
- const s=squad(),fall=fallTime(),v=fwd(G.shipHeading).multiplyScalar(shipSpeedKn()*KNOT);
+ const s=squad(),fall=fallTime(),v=fwd(G.shipHeading).multiplyScalar(liveShipSpeedKn()*KNOT);
  const target=G.shipPos.clone().addScaledVector(v,fall);
  const delta=target.clone().sub(G.planePos).setY(0);
  const distance=G.speedKn*s.spdFactor*fall;
@@ -177,7 +185,7 @@ function intercept(){
 function predictContact(delay=0){
  const s=squad(),d=TARGETS[G.shipKey];
  const forward=fwd(G.shipHeading),side=lateral(G.shipHeading);
- const velocity=forward.clone().multiplyScalar(shipSpeedKn()*KNOT);
+ const velocity=forward.clone().multiplyScalar(liveShipSpeedKn()*KNOT);
  const atEntry=G.shipPos.clone().addScaledVector(velocity,fallTime()+delay);
  const rel=entryPoint().addScaledVector(fwd(G.heading),G.speedKn*s.spdFactor*delay).sub(atEntry);
  const speed=s.torpSpeed*KNOT;
@@ -419,6 +427,61 @@ function updateDoT(dt){
   damageShip(amt,new THREE.Vector3(G.shipPos.x,34,G.shipPos.z),null);
  }
 }
+function evadeControl(d,distPlane){
+ const ai=G.evadeAI;
+ const detectRange=G.shipKey==='shimakaze'?7400:G.shipKey==='salem'?8200:9200;
+ if(!ai.detected){
+  if(distPlane<=detectRange&&!Number.isFinite(ai.detectAt)){
+   ai.detectAt=G.time+(G.shipKey==='shimakaze'?.35:G.shipKey==='salem'?.45:.55);
+  }
+  if(G.time<ai.detectAt){ai.throttle=1;return 0;}
+  ai.detected=true;
+  if(!isTorp()){
+   // Against dive bombers, pick the quicker turn to get broadside unless dead-on.
+   const dPlus=Math.abs(angDiff(G.heading+Math.PI/2,G.shipHeading));
+   const dMinus=Math.abs(angDiff(G.heading-Math.PI/2,G.shipHeading));
+   if(Math.abs(dPlus-dMinus)>.22)ai.side=dPlus<dMinus?1:-1;
+  }
+  showMsg('目标已发现编队 · 主动规避',1.5);
+ }
+ // Notice when the squadron commits to an attack run after a brief human delay.
+ if(attacking()&&ai.lastPhase==='cruise')ai.diveReactAt=G.time+.45;
+ if(!attacking()&&ai.lastPhase!=='cruise'){ai.diveReactAt=Infinity;ai.jukeDone=false;}
+ ai.lastPhase=G.phase;
+ const reactingToDive=attacking()&&G.time>=ai.diveReactAt;
+ const closerHeading=(a,b)=>Math.abs(angDiff(a,G.shipHeading))<=Math.abs(angDiff(b,G.shipHeading))?a:b;
+ if(isTorp()){
+  const active=torps.find(t=>t.state==='run');
+  if(active){
+   // Comb parallel to incoming torpedoes (bow-in or stern-out, whichever is closer).
+   const goal=closerHeading(active.heading,active.heading+Math.PI);
+   ai.throttle=G.shipKey==='shimakaze'?.55:G.shipKey==='salem'?.65:.78;
+   return clamp(angDiff(goal,G.shipHeading)*2.6,-1,1);
+  }
+  // Turn bow-in or kite stern-out as soon as torpedo bombers are spotted.
+  const toPlane=Math.atan2(G.planePos.x-G.shipPos.x,G.planePos.z-G.shipPos.z);
+  const bowErr=Math.abs(angDiff(toPlane,G.shipHeading));
+  const sternErr=Math.abs(angDiff(toPlane+Math.PI,G.shipHeading));
+  const preferBow=Math.abs(bowErr-sternErr)<.28?ai.tactic===0:bowErr<sternErr;
+  const goal=preferBow?toPlane:toPlane+Math.PI;
+  ai.throttle=reactingToDive?(G.shipKey==='shimakaze'?.48:G.shipKey==='salem'?.60:.74):1;
+  return clamp(angDiff(goal,G.shipHeading)*2.4,-1,1);
+ }
+ // Against dive bombers: swing perpendicular (broadside) immediately on detection,
+ // then throw a human speed cut or counter-rudder juke once the planes commit to dive.
+ const goal=G.heading+ai.side*Math.PI/2;
+ if(reactingToDive){
+  if(!ai.jukeDone&&G.shipKey!=='yamato'&&Math.abs(angDiff(goal,G.shipHeading))<.34){
+   ai.side=-ai.side;
+   ai.jukeDone=true;
+  }
+  const brake=G.shipKey==='shimakaze'?.45:G.shipKey==='salem'?.56:.72;
+  ai.throttle=ai.tactic===0?brake:1;
+ }else{
+  ai.throttle=1;
+ }
+ return clamp(angDiff(G.heading+ai.side*Math.PI/2,G.shipHeading)*2.4,-1,1);
+}
 function updateShip(dt){
  var d=TARGETS[G.shipKey];
  if(G.sinking>0){
@@ -429,20 +492,31 @@ function updateShip(dt){
    26,20,1.6,[0.9,0.96,0.98],30,1);
   return;
  }
- var speedKn=shipSpeedKn();
- /* 躲避 AI：鱼雷入水或攻击接近时转向梳雷迹 */
+ const nominalKn=shipSpeedKn();
+ /* 躲避 AI：发现编队后按机种主动转向与变速规避 */
  var desiredTurn=0;
  var distPlane=G.planePos.distanceTo(G.shipPos);
  const returning=Math.hypot(G.shipPos.x,G.shipPos.z)>G.boundary*.82&&G.phase!=='result';
  if(returning){
   const toCenter=Math.atan2(-G.shipPos.x,-G.shipPos.z);
   desiredTurn=clamp(angDiff(toCenter,G.shipHeading),-1,1);
+  if(G.evadeAI)G.evadeAI.throttle=1;
  }else if(G.evade&&!G.demo){
-  const active=torps.find(t=>t.state==='run');
-  desiredTurn=active?clamp(angDiff(active.heading,G.shipHeading),-1,1):Math.sin(G.time*.34)*.45;
+  desiredTurn=evadeControl(d,distPlane);
  }
- const maxTurnRate=speedKn*KNOT/d.turnR;
+ const maxTurnRate=(G.evade&&!G.demo?1.15:1)*nominalKn*KNOT/d.turnR;
  G.shipTurn=lerp(G.shipTurn,desiredTurn*maxTurnRate,1-Math.exp(-dt*(10/d.rudder)));
+ if(G.evade&&!G.demo){
+  const turnFrac=maxTurnRate>1e-5?Math.min(1,Math.abs(G.shipTurn)/maxTurnRate):0;
+  const bleed=1-turnFrac*(G.shipKey==='shimakaze'?.14:G.shipKey==='salem'?.18:.22);
+  const targetKn=nominalKn*(G.evadeAI?G.evadeAI.throttle:1)*bleed;
+  const accelTau=G.shipKey==='shimakaze'?2.8:G.shipKey==='salem'?5.2:9.0;
+  const tau=targetKn<G.shipSpeedKn?accelTau*.72:accelTau;
+  G.shipSpeedKn=lerp(G.shipSpeedKn,targetKn,1-Math.exp(-dt/tau));
+ }else{
+  G.shipSpeedKn=nominalKn;
+ }
+ var speedKn=G.shipSpeedKn;
  G.shipHeading+=G.shipTurn*dt;
  G.shipPos.add(fwd(G.shipHeading).multiplyScalar(speedKn*KNOT*dt));
  shipMesh.position.set(G.shipPos.x,Math.sin(G.time*0.55)*0.55,G.shipPos.z);

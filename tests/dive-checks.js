@@ -1,6 +1,6 @@
 'use strict';
 
-function runDiveChecks({check,pass,advance,click,key}){
+function runDiveChecks({check,pass,advance,click,key,move}){
  const modes=Object.keys(SQUADS).filter(id=>SQUADS[id].type==='dive');
  check(modes.length>=5,'available dive profiles');
  const approach=$('approachSel');
@@ -90,6 +90,28 @@ function runDiveChecks({check,pass,advance,click,key}){
  setup();advance(1.5);click();advance(5.65);click();advance(.1);
  key('enter');
  check(!G.fired&&!G.hits&&!bombs.length&&$('bombReport').hidden,'mid-fall retry clears score and bombs');
+ // Spiral bombing (螺旋投弹): mouse-only curving keeps shrinking the ellipse,
+ // while braked climb + dive allows a large spiral heading change.
+ setup('db-midway','bow',0,'shimakaze','real');
+ click();G.mouseReady=true;
+ for(let i=0;i<240;i++){move(innerWidth*.5,12);step(1/60);}
+ check(G.heading*180/Math.PI<-22&&G.acc>.68,'mouse spiral curves while converging');
+ setup('db-midway','bow',0,'shimakaze','real');
+ key('s');key('a');click();advance(5.5);key('a',false);key('s',false);
+ check(G.heading*180/Math.PI>65,'braked spiral dive turn authority');
+ // Human-like evasion: reacts soon after detection, turns broadside vs bombers
+ // and turns bow/stern to comb vs torpedo bombers, with speed bleed/braking.
+ $('evade').checked=true;
+ setup('db-midway','bow',5000,'shimakaze','real');
+ advance(7);
+ check(G.evadeAI.detected,'evade detects incoming dive bombers');
+ check(Math.abs(Math.sin(G.shipHeading-G.heading))>.72,'evade turns broadside against dive bombers');
+ check(G.shipSpeedKn<shipSpeedKn()*.95,'evading ship bleeds speed in turns');
+ pass('torp','salem','real',5000);
+ advance(7);
+ check(G.evadeAI.detected,'evade detects incoming torpedo bombers');
+ check(Math.abs(Math.cos(G.shipHeading-Math.atan2(G.planePos.x-G.shipPos.x,G.planePos.z-G.shipPos.z)))>.55,'evade turns to comb torpedo bombers');
+ $('evade').checked=false;
  key('f');$('diveTab').click();
  check(!approach.hidden&&!$('approachRow').hidden&&$('diveTab').getAttribute('aria-pressed')==='true','dive menu');
  $('torpTab').click();

@@ -5,7 +5,7 @@
 const canvas=renderer.domElement;
 let drag=null;
 function clearInput(){
- G.keys={};G.roll=0;G.yawRate=0;G.mouseReady=false;G.mouseReadyAt=Infinity;G.mouseTurn=0;G.turnInput=0;G.freeLook=false;
+ G.keys={};G.roll=0;G.keyRoll=0;G.mouseRoll=0;G.yawRate=0;G.mouseReady=false;G.mouseReadyAt=Infinity;G.mouseTurn=0;G.turnInput=0;G.freeLook=false;
  G.look=0;G.lookPitch=0;
  drag=null;
 }
@@ -149,8 +149,9 @@ canvas.addEventListener('pointermove',e=>{
    return;
   }
   takeControl();
-  const rate=attacking()?handling.mouseAttack:handling.mouseCruise;
-  const limit=maxYawRate()*.22;
+  const diveAttack=!isTorp()&&attacking();
+  const rate=diveAttack?handling.mouseAttack*1.55:attacking()?handling.mouseAttack:handling.mouseCruise;
+  const limit=maxYawRate()*(diveAttack?.28:.22);
   G.mouseTurn=clamp(G.mouseTurn-dx*gain*rate,-limit,limit);
  }
 });
@@ -219,23 +220,33 @@ window.addEventListener('keyup',e=>{G.keys[e.key.toLowerCase()]=false});
 // The turn limit is a lateral acceleration budget. At high speed the
 // same bank gives less heading change and a wider circle.
 function maxYawRate(){
- const attack=isTorp()?handling.attackRate:squad().turnRate*Math.PI/180;
- return (attacking()?attack:handling.cruiseRate)*squad().cruise/G.speedKn;
+ const s=squad();
+ if(!isTorp()&&attacking()){
+  const base=(G.phase==='pre'?(s.climbTurnRate||s.turnRate):s.turnRate)*Math.PI/180;
+  const brakeBonus=G.speedKn<s.cruise-2?1+(s.cruise-G.speedKn)/(s.cruise-s.minSpd)*.22:1;
+  return base*(s.cruise/G.speedKn)*brakeBonus;
+ }
+ const attack=isTorp()?handling.attackRate:s.turnRate*Math.PI/180;
+ return (attacking()?attack:handling.cruiseRate)*s.cruise/G.speedKn;
 }
 function updatePlane(dt){
  const s=squad(),k=G.keys;
  const intent=Number(!!(k.a||k.arrowleft))-Number(!!(k.d||k.arrowright));
  const maxRate=maxYawRate();
- const mouseStep=clamp(G.mouseTurn*(1-Math.exp(-12*dt)),-maxRate*dt,maxRate*dt);
+ const mouseCap=!isTorp()&&attacking()?.68:1;
+ const mouseStep=clamp(G.mouseTurn*(1-Math.exp(-12*dt)),-maxRate*mouseCap*dt,maxRate*mouseCap*dt);
  G.mouseTurn-=mouseStep;
  if(Math.abs(G.mouseTurn)<1e-6)G.mouseTurn=0;
- const command=clamp(intent+mouseStep/(maxRate*dt),-1,1);
+ const mouseCmd=clamp(mouseStep/(maxRate*dt),-mouseCap,mouseCap);
+ G.keyRoll=lerp(G.keyRoll||0,intent,1-Math.exp(-dt/(intent?handling.rollIn:handling.rollOut)));
+ G.mouseRoll=lerp(G.mouseRoll||0,mouseCmd,1-Math.exp(-dt/(Math.abs(mouseCmd)>.01?handling.rollIn*.85:handling.rollOut*.75)));
+ const command=clamp(intent+mouseCmd,-1,1);
  const tau=command?handling.rollIn:handling.rollOut;
  G.roll=lerp(G.roll,command,1-Math.exp(-dt/tau));
  G.turnInput=G.roll;
  G.yawRate=maxRate*G.roll;
  G.heading+=G.yawRate*dt;
- G.bank=lerp(G.bank,-G.roll*(attacking()?.29:.63),1-Math.exp(-dt*10));
+ G.bank=lerp(G.bank,-G.roll*(attacking()?.34:.63),1-Math.exp(-dt*10));
  G.cooling=Math.max(0,G.cooling-dt);
  const throttle=Number(!!(k.w||k.arrowup))-Number(!!(k.s||k.arrowdown));
  if(G.exhausted&&!throttle&&G.boost>.08)G.exhausted=false;
@@ -400,7 +411,7 @@ function markers(solution){
   const x=clamp(target.x,70,innerWidth-70);
   const minY=innerWidth>950?156:104;
   place($('shipTag'),x,clamp(target.y-6,minY,innerHeight-120));
-  $('shipTagName').textContent=d.name+'　'+shipSpeedKn()+' kn';
+  $('shipTagName').textContent=d.name+'　'+Math.round(liveShipSpeedKn())+' kn';
   $('shipTagFill').style.width=G.shipHp/G.shipMaxHp*100+'%';
   $('shipTagDist').textContent=(G.phase==='result'?'':(distance/1000).toFixed(2)+' km　')+fmt(G.shipHp)+' HP';
  }else{

@@ -5,7 +5,7 @@
 const diveBase={
  type:'dive',nation:'us',ammo:'HE',count:3,payload:2,spdFactor:4,
  altCruise:185,peak:500,floor:76,preTime:3,aimTime:5.5,steadyTime:5.2,
- releaseAt:5.65,turnRate:4.5,minRadius:[32,102],maxRadius:[90,190],
+ releaseAt:5.65,turnRate:9,climbTurnRate:13.5,minRadius:[32,102],maxRadius:[90,190],
  direct:false,gravity:110,drift:.84
 };
 Object.assign(SQUADS,{
@@ -18,7 +18,7 @@ Object.assign(SQUADS,{
   penetration:300,threshold:30,releaseAt:5.1,steadyTime:4.7,minRadius:[26,85],maxRadius:[76,174]},
  'db-richthofen':{...diveBase,carrier:'里希特霍芬',name:'Ta 152C-1/R14',nation:'de',ammo:'AP',hp:1530,
   cruise:174,minSpd:136,maxSpd:214,weapon:'PC 1000',payload:1,damage:8800,penetration:331,threshold:30,
-  direct:true,altCruise:540,peak:540,preTime:1.7,aimTime:4.5,turnRate:2.5,drift:.48,
+  direct:true,altCruise:540,peak:540,preTime:1.7,aimTime:4.5,turnRate:5,climbTurnRate:7,drift:.48,
   releaseAt:3.75,steadyTime:3.45,minRadius:[26,86],maxRadius:[78,158]},
  bomb:{...diveBase,carrier:'希尔德布兰德',name:'Ta 152C-1/R14',nation:'de',hp:1530,
   cruise:174,minSpd:144,maxSpd:214,weapon:'PC 1000',count:6,payload:1,damage:13700,
@@ -97,7 +97,7 @@ function setupBombPass(range){
 function diveCountdown(){
  const s=squad(),speed=G.speedKn*s.spdFactor;
  const planned=plannedDive(s,speed),dir=fwd(G.heading);
- const v=fwd(G.shipHeading).multiplyScalar(shipSpeedKn()*KNOT);
+ const v=fwd(G.shipHeading).multiplyScalar(liveShipSpeedKn()*KNOT);
  const delta=G.shipPos.clone().sub(G.planePos).setY(0)
   .addScaledVector(v,planned.seconds).addScaledVector(dir,-planned.distance);
  const closing=dir.clone().multiplyScalar(speed).sub(v);
@@ -113,8 +113,13 @@ function flyDive(dt,speed){
 }
 function focusDive(dt){
  const s=squad(),t=diveTime();
- const penalty=(s.ammo==='AP'?.72:.45)*Math.abs(G.turnInput);
- G.focus=clamp(G.focus+dt*(1/s.steadyTime-penalty),0,1);
+ // Spiral bombing (螺旋投弹): A/D hard turns bloom the sight strongly, while
+ // smooth pointer-locked mouse curving lets the ellipse keep converging.
+ const keyTurn=Math.abs(G.keyRoll||0);
+ const mouseTurn=Math.abs(G.mouseRoll||0);
+ const keyPenalty=(s.ammo==='AP'?.82:.54)*keyTurn;
+ const mousePenalty=(s.ammo==='AP'?.09:.05)*Math.max(0,mouseTurn-.42);
+ G.focus=clamp(G.focus+dt*(1/s.steadyTime-keyPenalty-mousePenalty),0,1);
  const reopen=s.reopen?clamp((t-s.steadyTime)/(s.aimTime+s.preTime-s.steadyTime),0,1)*.75:0;
  G.acc=clamp(G.focus-reopen,0,1);
 }
@@ -129,12 +134,12 @@ function diveSolution(){
  const shot=bombBallistics(s,path,speed);
  const distance=(path.travel-divePath(s,t,initial).travel)*speed+shot.advance;
  const center=G.planePos.clone().addScaledVector(dir,distance).setY(deckHeight());
- const target=G.shipPos.clone().addScaledVector(fwd(G.shipHeading),shipSpeedKn()*KNOT*(release-t+shot.fall)).setY(deckHeight());
+ const target=G.shipPos.clone().addScaledVector(fwd(G.shipHeading),liveShipSpeedKn()*KNOT*(release-t+shot.fall)).setY(deckHeight());
  const delta=target.clone().sub(center);
  const right=lateral(G.heading);
  const [width,length]=s.minRadius.map((r,i)=>lerp(s.maxRadius[i],r,G.acc));
  return {...shot,center,target,dir,right,width,length,distance,
-  cross:delta.dot(right),along:delta.dot(dir),lead:shipSpeedKn()*KNOT*shot.fall};
+  cross:delta.dot(right),along:delta.dot(dir),lead:liveShipSpeedKn()*KNOT*shot.fall};
 }
 
 function sampleBomb(shot,s,random=Math.random){
@@ -328,7 +333,7 @@ function nextBombWindow(){
  const s=squad(),t=diveTime(),v=G.speedKn*s.spdFactor;
  const base=divePath(s,t,G.diveStart).travel;
  const dir=fwd(G.heading),right=lateral(G.heading);
- const shipV=fwd(G.shipHeading).multiplyScalar(shipSpeedKn()*KNOT);
+ const shipV=fwd(G.shipHeading).multiplyScalar(liveShipSpeedKn()*KNOT);
  let best=Infinity,wait=0;
  for(let dt=.05;dt<s.aimTime-G.phaseT;dt+=.05){
   const path=divePath(s,t+dt,G.diveStart);
@@ -346,7 +351,7 @@ function tooEarlyToBomb(){
  const shot=bombBallistics(s,last,speed);
  const remaining=(last.travel-divePath(s,t,G.diveStart).travel)*speed+shot.advance;
  const gap=G.shipPos.clone().sub(G.planePos)
-  .addScaledVector(fwd(G.shipHeading),shipSpeedKn()*KNOT*(end-t+shot.fall)).dot(fwd(G.heading));
+  .addScaledVector(fwd(G.shipHeading),liveShipSpeedKn()*KNOT*(end-t+shot.fall)).dot(fwd(G.heading));
  return gap>remaining+TARGETS[G.shipKey].len*.5+120;
 }
 function bombGuidance(shot,assisted,click){
@@ -363,7 +368,12 @@ function bombGuidance(shot,assisted,click){
  if(assisted&&tooEarlyToBomb())return '进入攻击过早 · 等待拉起或重新进场';
  if(G.phase==='pre')return (s.direct?'高空切入':'爬升后压低机头')+' · 瞄准 '+fmt(G.acc*100)+'%';
  if(G.phase!=='aim')return '';
- if(!assisted)return (Math.abs(G.turnInput)>.35?'机动增大散布':'瞄准 '+fmt(G.acc*100)+'%')+' · '+s.ammo+' '+s.weapon;
+ if(!assisted){
+  const keyHard=Math.abs(G.keyRoll||0)>.35;
+  const spiral=Math.abs(G.mouseRoll||0)>.18&&Math.abs(G.keyRoll||0)<.2;
+  const state=keyHard?'A/D 转向增大散布':spiral?'鼠标螺旋跟踪 · 瞄准 '+fmt(G.acc*100)+'%':'瞄准 '+fmt(G.acc*100)+'%';
+  return state+' · '+s.ammo+' '+s.weapon;
+ }
  const across=Math.abs(shot.cross);
  const hull=TARGETS[G.shipKey];
  const turn=shot.cross>0?'向左':'向右';

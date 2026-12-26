@@ -60,7 +60,7 @@ sun.shadow.camera.left=-420;sun.shadow.camera.right=420;sun.shadow.camera.top=42
 sun.shadow.camera.near=200;sun.shadow.camera.far=5200;sun.shadow.bias=-0.0006;
 scene.add(sun);scene.add(sun.target);
 scene.add(new THREE.HemisphereLight(0xe5f1ff,0x6191ae,1.75));
-var fill=new THREE.DirectionalLight(0x9fc8dd,0.55);fill.position.set(-1200,700,1200);scene.add(fill);
+var fill=new THREE.DirectionalLight(0xc2d9f3,1.18);fill.position.set(950,780,-1500);scene.add(fill);
 
 function noiseCanvas(size,fn){var c=document.createElement('canvas');c.width=c.height=size;var g=c.getContext('2d');fn(g,size);var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 
@@ -109,6 +109,7 @@ function oceanNoise(){
   pixels[i*4+3]=255;
  }
  const tex=new THREE.DataTexture(pixels,n,n);
+ tex.repeat.set(19,11);
  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
  tex.generateMipmaps=true;
  tex.minFilter=THREE.LinearMipmapLinearFilter;
@@ -150,7 +151,7 @@ const sea=new THREE.Mesh(new THREE.PlaneGeometry(27000,27000),new THREE.ShaderMa
   vec3 env=skyColor(normalize(vec3(refl.x,abs(refl.y),refl.z)));
   float fre=pow(clamp(1.-dot(n,v),0.,1.),4.);
   float swell=a.b*.68+b.b*.4+c.b*.15;
-  vec3 deep=mix(vec3(.025,.135,.21),vec3(.075,.36,.425),clamp(.36+swell+warp.y,0.,1.));
+  vec3 deep=mix(vec3(.016,.094,.162),vec3(.052,.315,.383),clamp(.36+swell+warp.y,0.,1.));
   vec3 col=mix(deep,env*vec3(.7,.875,.97),.12+fre*.56);
   vec3 halfV=normalize(v+sunlight);
   float shine=max(dot(n,halfV),0.);
@@ -167,7 +168,11 @@ const sea=new THREE.Mesh(new THREE.PlaneGeometry(27000,27000),new THREE.ShaderMa
   float line=abs(x-w*.36-max(0.,bow)*.184+2.*b.b);
   float spray=(1.-smoothstep(1.,5.+bow*.065,line))*smoothstep(0.,18.,bow)*(1.-smoothstep(.1,2.8,bow/len));
   float wash=(1.-smoothstep(0.,w*.8+max(0.,stern)*.1,x))*smoothstep(-.06,.06,stern/len)*(1.-smoothstep(.1,2.6,stern/len));
-  col*=1.-.62*(1.-smoothstep(.28,.75,x/w))*(1.-smoothstep(.42,.56,abs(z)/len));
+  float hull=1.-smoothstep(.4,.51,abs(z)/len);
+  float shadow=(1.-smoothstep(.3,.89,x/w))*hull;
+  float reflected=(1.-smoothstep(.4,1.75,x/w+warp.x+warp.y))*hull;
+  col=mix(col,vec3(.12,.17,.215),reflected*.62);
+  col*=1.-.65*shadow;
   col=mix(col,vec3(.81,.94,.98),min(1.,(spray+wash)*(.26+.73*foam)));
   col=mix(col,vec3(.68,.79,.86),smoothstep(1600.,11000.,dist)*.93);
   gl_FragColor=vec4(col,1.);
@@ -177,22 +182,25 @@ sea.rotation.x=-Math.PI/2;
 scene.add(sea);
 
 function ridge(x,z,width,height,angle,seed){
- const geo=new THREE.PlaneGeometry(width,width*.53,100,42);
+ const geo=new THREE.PlaneGeometry(width,width*.53,180,78);
  geo.rotateX(-Math.PI/2);
  const pos=geo.attributes.position, colors=[];
  for(let i=0;i<pos.count;i++){
   const u=pos.getX(i)/width,v=pos.getZ(i)/width;
   const edge=1-Math.hypot(u*2.12,v*4.45);
-  let h=.65+.18*Math.sin(17*u+seed)+.15*Math.sin(28*v-33*u+seed);
-  for(let k=1;k<=8;k*=2) h+=.15/k*Math.sin((56*u+19*v)*k+seed)*Math.cos(77*v*k+seed);
-  h=height*(h*Math.pow(Math.max(0,edge),.72)-.055)+Math.random()*10;
+  let h=.65+.27*Math.sin(17*u+seed)+.15*Math.sin(28*v-33*u+seed);
+  for(let k=1;k<=16;k*=2) h+=.13/Math.pow(k,.6)*Math.sin((48*u+29*v)*k+seed+Math.sin(v*14))*Math.cos(46*v*k+seed+Math.sin(u*51));
+  h=height*(h*Math.pow(Math.max(0,edge),1.16)-.075)+Math.random()*16;
   pos.setY(i,h);
   const tone=clamp(.32+h/height+.18*Math.sin(u*80)+Math.random()*.22,.1,1);
-  colors.push(.055*tone,.12*tone,.115*tone);
+  const cliff=Math.max(0,h/height-.4);
+  colors.push(.046+.025*tone+cliff*.13,.085+.076*tone+cliff*.084,.11+.067*tone+cliff*.068);
  }
  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
  geo.computeVertexNormals();
- const island=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));
+ const island=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({
+  vertexColors:true,roughness:1,bumpMap:water.waves.value,bumpScale:1.45
+ }));
  island.position.set(x,-6,z);
  island.rotation.y=angle;
  scene.add(island);

@@ -317,7 +317,7 @@ function dropWeapons(){
    const tri=new THREE.Sprite(new THREE.SpriteMaterial({map:triTex,transparent:true,depthWrite:false}));
    tri.scale.set(8,8,1);tri.position.y=7;tri.visible=false;tri.renderOrder=9;mesh.add(tri);
    mesh.position.copy(start);mesh.rotation.y=heading;scene.add(mesh);
-   const wake=new THREE.Mesh(new THREE.PlaneGeometry(6,190),
+   const wake=new THREE.Mesh(new THREE.PlaneGeometry(12,190),
     new THREE.MeshBasicMaterial({map:wakeTex,transparent:true,opacity:.8,depthWrite:false}));
    wake.rotation.x=-Math.PI/2;wake.visible=false;wake.renderOrder=3;scene.add(wake);
    torps.push({...common,mesh,wake,tri,heading,origin:line.origin,state:'fall',run:0,
@@ -395,7 +395,7 @@ function updateTorps(dt){
   t.wake.scale.y=wlen/190;
   var back=fwd(t.heading).multiplyScalar(-wlen/2);
   t.wake.position.set(t.pos.x+back.x,0.45,t.pos.z+back.z);
-  t.wake.rotation.z=t.heading;
+  t.wake.rotation.z=t.heading+Math.PI;
   if(Math.random()<0.75)spawnP(t.pos.x,1.2,t.pos.z,(Math.random()-0.5)*4,3+Math.random()*4,(Math.random()-0.5)*4,
    0.9,0.92,0.98,1,7);
   var loc=shipLocal(t.pos);
@@ -508,16 +508,6 @@ function updateShip(dt){
   });
  }
 
- /* 烟囱烟 */
- if(Math.random()<dt*26){
-  shipMesh.userData.funnelTops.forEach(function(top){
-   var c=Math.cos(G.shipHeading),s=Math.sin(G.shipHeading);
-   var wx=G.shipPos.x+top.x*c+top.z*s,wz=G.shipPos.z-top.x*s+top.z*c;
-   spawnP(wx,top.y,wz,-Math.sin(G.shipHeading)*speedKn*KNOT*0.32+(Math.random()-0.5)*3,
-    11+Math.random()*7,-Math.cos(G.shipHeading)*speedKn*KNOT*0.32+(Math.random()-0.5)*3,
-    2.6+Math.random()*1.6,0.32,0.34,0.36,-2.5);
-  });
- }
  /* 艏浪水花 */
  if(Math.random()<dt*30&&speedKn>12){
   var bow=G.shipPos.clone().add(fwd(G.shipHeading).multiplyScalar(d.len*0.46));

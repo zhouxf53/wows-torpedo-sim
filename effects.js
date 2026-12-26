@@ -10,7 +10,7 @@ var softTex=noiseCanvas(64,function(g,s){
  g.fillStyle=gr;g.fillRect(0,0,s,s);
 });
 softTex.wrapS=softTex.wrapT=THREE.ClampToEdgeWrapping;
-var points=new THREE.Points(pGeo,new THREE.PointsMaterial({size:9,map:softTex,vertexColors:true,transparent:true,opacity:0.92,depthWrite:false,sizeAttenuation:true}));
+var points=new THREE.Points(pGeo,new THREE.PointsMaterial({size:4.6,map:softTex,vertexColors:true,transparent:true,opacity:0.92,depthWrite:false,sizeAttenuation:true}));
 points.frustumCulled=false;points.renderOrder=7;scene.add(points);
 var pCursor=0;
 function spawnP(x,y,z,vx,vy,vz,life,r,g,b,grav){

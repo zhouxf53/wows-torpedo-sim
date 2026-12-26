@@ -253,9 +253,9 @@ function cameraPose(dt){
    plane.position.set(-i*23,Math.sin(t*.67+i)*1.1+i*3,i*27);
    plane.rotation.set(.025,-.07,-.21+Math.sin(t*.48+i)*.055);
   });
-  shipMesh.position.set(-145,0,725);
+  shipMesh.position.set(-362,0,676);
   camera.fov=portrait?62:46;
-  camera.position.set(28+Math.sin(t*.34)*1.8,125+Math.sin(t*.38)*1.4,-31);
+  camera.position.set(25+Math.sin(t*.34)*1.8,127+Math.sin(t*.38)*1.4,-28);
   camera.lookAt(portrait?2:13,117,1);
  }else{
   if(!G.freeLook){G.look*=Math.exp(-dt*11);G.lookPitch*=Math.exp(-dt*11);}
@@ -310,6 +310,7 @@ function cameraPose(dt){
  sea.position.set(camera.position.x,0,camera.position.z);
  water.boat.value.set(shipMesh.position.x,shipMesh.position.z,Math.sin(G.shipHeading),Math.cos(G.shipHeading));
  water.time.value=G.started?G.time:menuTime;
+ shipMesh.userData.exhaust.forEach(update=>update(water.time.value));
  sun.target.position.copy(shipMesh.position);
  sun.position.copy(shipMesh.position).add(new THREE.Vector3(-800,1470,1850));
 }

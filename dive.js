@@ -272,30 +272,47 @@ function drawBombSight(shot){
   '落弹 '+shot.fall.toFixed(1)+' s · 入射 '+Math.round(shot.impactAngle)+'°';
 }
 
-// The camera follows the flight path and the bomb sight. It does not steer
-// toward the target or correct the player's aim.
+// The camera follows the diving squadron from close behind and above at a steep
+// 3/4 overhead angle, diving down with the planes rather than staying parked high.
 function diveCamera(pos,aim,dir,dt,portrait){
  const s=squad(),active=attacking();
- const overhead=active&&!G.freeLook?smooth01(clamp(diveTime()/.85,0,1)):0;
- G.diveView=lerp(G.diveView,overhead,1-Math.exp(-dt*12));
+ const overhead=active&&!G.freeLook?smooth01(clamp(diveTime()/.95,0,1)):0;
+ G.diveView=lerp(G.diveView,overhead,1-Math.exp(-dt*10));
  if(G.following&&G.diveEye){
-  // Begin the follow shot exactly where the player released the bombs.
+  // Begin the follow shot from the exact release viewpoint.
   pos.copy(G.diveEye);aim.copy(G.diveAim);
   return;
  }
+ // High-altitude cruise (e.g. German AP at 540 m) pitches steeper so the
+ // preview bomb ellipse stays clearly above the bottom HUD.
+ if(!G.freeLook&&!G.fired){
+  const preview=diveSolution();
+  const cruiseLos=Math.atan2(Math.max(20,G.alt-deckHeight()),Math.max(260,preview.distance));
+  const cruisePitch=clamp(cruiseLos*.82,.21,.54);
+  if(cruisePitch>.22){
+   const dist=(portrait?230:155);
+   const elev=clamp(cruisePitch*.82,.28,.45);
+   pos.copy(G.planePos).addScaledVector(dir,-dist*Math.cos(elev));
+   pos.y+=dist*Math.sin(elev);
+   aim.copy(pos).addScaledVector(dir,420*Math.cos(cruisePitch));
+   aim.y-=420*Math.sin(cruisePitch);
+  }
+ }
  if(active&&G.diveView>.001){
   const shot=diveSolution();
-  const height=G.alt-deckHeight();
-  const pullback=smooth01(clamp(diveTime()/s.preTime,0,1));
-  const distance=lerp(portrait?220:155,(portrait?1020:820)-height,pullback);
-  const separation=Math.hypot(height,shot.distance);
-  // Track the angle from the aircraft to the sight, swinging up behind
-  // the flight rather than interpolating the camera through the formation.
-  const planeOffset=lerp(.21,.145,pullback);
-  const pitch=Math.min(1.54,Math.atan2(height,shot.distance)+.055+
-   Math.asin(clamp(distance*Math.sin(planeOffset+.055)/separation,0,.6)));
-  const eye=G.planePos.clone().addScaledVector(dir,-distance*Math.cos(pitch+planeOffset));
-  eye.y+=distance*Math.sin(pitch+planeOffset);
+  const height=Math.max(20,G.alt-deckHeight());
+  const scale=portrait?1.38:1;
+  const dist=(154+height*.20)*scale;
+  const sightLos=Math.atan2(height,Math.max(20,shot.distance));
+  // Stay behind and above the diving planes at 29°-41° elevation so the planes
+  // remain large in the upper foreground while the ellipse stays unobstructed.
+  const elev=clamp(sightLos-.48,.50,.72);
+  const eye=G.planePos.clone().addScaledVector(dir,-dist*Math.cos(elev));
+  eye.y+=dist*Math.sin(elev);
+  const dz=shot.distance+dist*Math.cos(elev);
+  const dy=height+dist*Math.sin(elev);
+  const angSight=Math.atan2(dy,Math.max(10,dz));
+  const pitch=angSight>elev?clamp(angSight-.11,.30,1.06):clamp(angSight+.05,.26,1.06);
   const look=eye.clone().addScaledVector(dir,420*Math.cos(pitch));
   look.y-=420*Math.sin(pitch);
   pos.lerp(eye,G.diveView);aim.lerp(look,G.diveView);

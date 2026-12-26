@@ -329,7 +329,7 @@ function cameraPose(dt){
   fov+=(G.speedKn-squad().cruise)*.036;
   if(!isTorp()){
    diveCamera(pos,aim,dir,dt,portrait);
-   fov=lerp(fov,portrait?68:53,G.diveView);
+   fov=lerp(fov,portrait?66:58,G.diveView);
   }
   if(blend>.001&&G.releaseCenter){
    const forward=fwd(G.releaseHeading);
@@ -345,12 +345,13 @@ function cameraPose(dt){
    const action=followPoint.clone().addScaledVector(forward,isTorp()?95:0);
    action.lerp(G.shipPos,G.phase==='result'?.9:.32);
    if(!isTorp()){
-    // Hold above the strike in the same orientation as the release.
+    // Hold a steep 3/4 overhead strike view aligned with the dive approach.
     // Recenter gradually on the ship on impact, even on a wide miss.
     const progress=G.phase==='result'?1:clamp(G.phaseT/G.releaseTime,0,1);
-    action.copy(G.releaseCenter).lerp(G.shipPos,.15+.85*progress);
-    eye.copy(action).addScaledVector(forward,-(125+160*progress));
-    eye.y=lerp(800,Math.max(440,TARGETS[G.shipKey].len*1.08),progress);
+    const back=(235+115*progress)*(portrait?1.35:1);
+    action.copy(G.releaseCenter).lerp(G.shipPos,.2+.8*progress);
+    eye.copy(action).addScaledVector(forward,-back);
+    eye.y=lerp(Math.max(340,TARGETS[G.shipKey].len*.72),Math.max(275,TARGETS[G.shipKey].len*.64),progress);
    }
    pos.lerp(eye,blend);aim.lerp(action,blend);
    fov=lerp(fov,portrait?65:52,blend);
@@ -393,11 +394,12 @@ function markers(solution){
  const d=TARGETS[G.shipKey],distance=(G.following&&torps.length?torps[0].pos:G.planePos).distanceTo(G.shipPos);
  const target=project(G.shipPos.clone().setY(d.beam*1.9));
  const inside=target.front&&target.x>48&&target.x<innerWidth-48&&target.y>0&&target.y<innerHeight;
- const overDeck=!isTorp()&&(G.diveView>.5||G.following);
- visible('shipTag',inside&&!overDeck);visible('edge',!inside&&!overDeck);
+ const hideTag=!isTorp()&&G.following&&G.phase==='result';
+ visible('shipTag',inside&&!hideTag);visible('edge',!inside&&!hideTag);
  if(inside){
   const x=clamp(target.x,70,innerWidth-70);
-  place($('shipTag'),x,clamp(target.y-6,122,innerHeight-120));
+  const minY=innerWidth>950?156:104;
+  place($('shipTag'),x,clamp(target.y-6,minY,innerHeight-120));
   $('shipTagName').textContent=d.name+'　'+shipSpeedKn()+' kn';
   $('shipTagFill').style.width=G.shipHp/G.shipMaxHp*100+'%';
   $('shipTagDist').textContent=(G.phase==='result'?'':(distance/1000).toFixed(2)+' km　')+fmt(G.shipHp)+' HP';

@@ -88,7 +88,7 @@ const exhaustTexture=noiseCanvas(128,(ctx,n)=>{
   ctx.fillStyle=gradient;ctx.fillRect(0,0,n,n);
  }
 });
-function addExhaust(parent,funnel){
+function addExhaust(parent,funnel,scale=1,peak=.48){
  const puffs=[];
  for(let i=0;i<26;i++){
   const puff=new THREE.Sprite(new THREE.SpriteMaterial({
@@ -99,13 +99,13 @@ function addExhaust(parent,funnel){
  return time=>{
   puffs.forEach((puff,i)=>{
    const t=(i/puffs.length+time*.19)%1;
-   const size=13+60*t;
+   const size=(13+60*t)*scale;
    puff.position.copy(funnel);
-   puff.position.z-=t*128;
-   puff.position.y+=Math.sqrt(t)*34+Math.sin(i+time)*t*4;
-   puff.position.x+=Math.sin(i*3.2+time)*t*7;
+   puff.position.z-=t*128*scale;
+   puff.position.y+=(Math.sqrt(t)*34+Math.sin(i+time)*t*4)*scale;
+   puff.position.x+=Math.sin(i*3.2+time)*t*7*scale;
    puff.scale.set(size*1.32,size,1);
-   puff.material.opacity=.48*(1-t)**1.6;
+   puff.material.opacity=peak*(1-t)**1.6;
   });
  };
 }
@@ -371,24 +371,41 @@ function buildProceduralShip(key){
  batchShipParts(g,g.userData.mainTurrets);
  return g;
 }
-const YAMATO_WATERLINE=-0.184;
-const YAMATO_HEIGHT_RATIO=0.92;
-const YAMATO_FUNNEL=new THREE.Vector3(0,0.122,-0.065);
+const SHIP_GLBS={
+ yamato:{
+  data:()=>typeof yamatoGLB==='string'?yamatoGLB:'',
+  url:'assets/yamato.glb',
+  waterline:-0.184,heightRatio:0.92,smokeScale:1.3,smokeAlpha:0.48,
+  funnels:[[0,0.122,-0.065]]
+ },
+ salem:{
+  data:()=>typeof salemGLB==='string'?salemGLB:'',
+  url:'assets/salem.glb',
+  waterline:-0.208,heightRatio:0.84,smokeScale:1.0,smokeAlpha:0.36,
+  funnels:[[0,0.083,0.005],[0,0.074,-0.175]]
+ },
+ shimakaze:{
+  data:()=>typeof shimakazeGLB==='string'?shimakazeGLB:'',
+  url:'assets/shimakaze.glb',
+  waterline:-0.166,heightRatio:0.82,smokeScale:0.75,smokeAlpha:0.36,
+  funnels:[[0,0.070,0.105],[0,0.059,-0.100]]
+ }
+};
 function decodeBase64(str){
  const raw=atob(str),bytes=new Uint8Array(raw.length);
  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
  return bytes.buffer;
 }
-function mountYamatoGLB(root,fallback,gltf){
- const model=gltf.scene,d=TARGETS.yamato;
+function mountShipGLB(key,spec,root,fallback,gltf){
+ const model=gltf.scene,d=TARGETS[key];
  model.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(model);
  const size=bounds.getSize(new THREE.Vector3());
  const center=bounds.getCenter(new THREE.Vector3());
  if(!(size.x>0&&size.y>0&&size.z>0))return;
- const sx=d.beam/size.x,sz=d.len/size.z,sy=sz*YAMATO_HEIGHT_RATIO;
+ const sx=d.beam/size.x,sz=d.len/size.z,sy=sz*spec.heightRatio;
  model.scale.set(sx,sy,sz);
- model.position.set(-center.x*sx,-YAMATO_WATERLINE*sy,-center.z*sz);
+ model.position.set(-center.x*sx,-spec.waterline*sy,-center.z*sz);
  model.traverse(node=>{
   if(!node.isMesh)return;
   node.castShadow=true;node.receiveShadow=true;
@@ -405,15 +422,13 @@ function mountYamatoGLB(root,fallback,gltf){
    m.needsUpdate=true;
   });
  });
- const funnel=new THREE.Vector3(
-  (YAMATO_FUNNEL.x-center.x)*sx,
-  (YAMATO_FUNNEL.y-YAMATO_WATERLINE)*sy,
-  (YAMATO_FUNNEL.z-center.z)*sz
- );
+ const exhaust=spec.funnels.map(([fx,fy,fz])=>addExhaust(root,new THREE.Vector3(
+  (fx-center.x)*sx,(fy-spec.waterline)*sy,(fz-center.z)*sz
+ ),spec.smokeScale,spec.smokeAlpha));
  fallback.removeFromParent();
  root.add(model);
  root.userData.mainTurrets=[];
- root.userData.exhaust=[addExhaust(root,funnel)];
+ root.userData.exhaust=exhaust;
  root.userData.modelSource='glb';
  if(typeof renderer!=='undefined'&&typeof camera!=='undefined'&&typeof scene!=='undefined'){
   root.userData.exhaust.forEach(u=>u(water.time.value));
@@ -422,7 +437,8 @@ function mountYamatoGLB(root,fallback,gltf){
 }
 function buildShip(key){
  const fallback=buildProceduralShip(key);
- if(key!=='yamato'||typeof THREE.GLTFLoader!=='function')return fallback;
+ const spec=SHIP_GLBS[key];
+ if(!spec||typeof THREE.GLTFLoader!=='function')return fallback;
  const root=new THREE.Group();
  root.add(fallback);
  root.userData.mainTurrets=fallback.userData.mainTurrets;
@@ -433,10 +449,11 @@ function buildShip(key){
  const onError=()=>{root.userData.modelSource='procedural';};
  try{
   const loader=new THREE.GLTFLoader();
-  if(typeof yamatoGLB==='string'&&yamatoGLB.length){
-   loader.parse(decodeBase64(yamatoGLB),'',gltf=>mountYamatoGLB(root,fallback,gltf),onError);
+  const data=spec.data();
+  if(data){
+   loader.parse(decodeBase64(data),'',gltf=>mountShipGLB(key,spec,root,fallback,gltf),onError);
   }else if(location.protocol!=='file:'){
-   loader.load('assets/yamato.glb',gltf=>mountYamatoGLB(root,fallback,gltf),undefined,onError);
+   loader.load(spec.url,gltf=>mountShipGLB(key,spec,root,fallback,gltf),undefined,onError);
   }
  }catch(e){onError();}
  return root;

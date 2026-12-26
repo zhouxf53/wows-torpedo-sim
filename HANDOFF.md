@@ -21,7 +21,7 @@ For a dive, choose the dive tab, Midway, bow-on Yamato, and short range. First c
 | flight.js | Controls, boost, demo, camera, HUD and fixed 60 Hz update loop |
 | tests/ | Browser regression checks run against the actual game in a local iframe |
 
-The browser loads classic scripts in dependency order. Keep that order when editing. The Three.js bundle, CC0 sky and embedded Yamato GLB mesh are local in assets/. GitHub Pages serves the static project from main.
+The browser loads classic scripts in dependency order. Keep that order when editing. The Three.js bundle, CC0 sky and embedded ship GLB meshes (`yamato.js`, `salem.js`, `shimakaze.js`) are local in assets/. GitHub Pages serves the static project from main.
 
 ## Test before publishing
 
@@ -32,7 +32,7 @@ The browser loads classic scripts in dependency order. Keep that order when edit
 
 ## Known limits and follow-up
 
-- **Yamato 3D model**. `assets/yamato.js` embeds a static historical-proportion glTF 2.0 (GLB) Yamato mesh using the same 2× scale as the hit geometry (526 × 77.8 simulation meters). `models.js` keeps the procedural Yamato as an immediate/offline fallback. Salem and Shimakaze still use procedural hulls, and Yamato's static GLB turrets do not independently rotate. Check broadside, overhead and close follow views after any ship visual change.
+- **Target ship 3D models**. `assets/yamato.js`, `assets/salem.js` and `assets/shimakaze.js` embed static historical-proportion glTF 2.0 (GLB) meshes using the same 2× scale as the hit geometry (`526 × 77.8`, `436.8 × 46.0` and `259.6 × 22.4` simulation meters) with waterline and funnel smoke aligned. `models.js` keeps procedural hulls as an immediate/offline fallback. Static GLB turrets do not independently rotate. Check broadside, overhead and close follow views after any ship visual change.
 - The default represents a single two-plane torpedo flight. Dive configurations count planes and bombs separately. The Tier X torpedo selector currently draws one plane for each torpedo, even for multi-torpedo payloads. Returning to setup replaces carrier deck operations. There is no full squadron economy, active AA damage, or multiplayer. The three-plane BT 1000 configuration deliberately preserves legacy practice settings.
 - The PC controls and Lexington data are sourced in README. Handling curves, boost duration, timings and damage remain approximations. Calibrate against player-provided replay timings before claiming patch parity.
 - Demo timing is calculated from the initial separation and target speed. The 9 km range is an exercise design choice. The current simulation uses 4.0 distance units per aircraft knot per second and 2.5722 for ships and torpedoes. The speed-dependent turn rate, response and descent curves need replay calibration. Evasion is for manual practice. The lead cue assumes constant velocity. The aircraft use positive Z forward, so screen-right turns decrease heading.

@@ -228,7 +228,7 @@ function bombRadius(){
 
 const coneYellow=ribbon(0xffc247,.15),coneGreen=ribbon(0x55ffb6,.19);
 const armDashes=Array.from({length:9},()=>ribbon(0xffd163,1));
-const tracks=Array.from({length:3},()=>ribbon(0x7bffbb,.94));
+const tracks=Array.from({length:8},()=>ribbon(0x7bffbb,.94));
 const borders=[ribbon(0xb2eadb,.85),ribbon(0xb2eadb,.85)];
 function updateAimVisuals(){
  const s=squad(), active=attacking(), preview=G.phase==='cruise';

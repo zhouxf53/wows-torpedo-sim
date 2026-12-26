@@ -8,7 +8,7 @@ const handling={
  rollIn:.38,rollOut:.23,acceleration:1.18,braking:1.04,returnToCruise:.98,
  mouseCruise:.0010,mouseAttack:.00042,boostSeconds:10,rechargeSeconds:18
 };
-var stock={name:'TBF 复仇者',count:2,hp:1800,cruise:120,minSpd:94,maxSpd:155,spdFactor:1.38,
+var stock={name:'TBF 复仇者',count:2,hp:1800,cruise:120,minSpd:94,maxSpd:155,spdFactor:4.0 /* 游戏内飞机速度比例：1节≈4.0 m/s，replay 实测巡航约700m/s */,
  preTime:4,aimTime:10,cooldown:5,altCruise:165,altAttack:30,
  weapon:'Mk.13-2',torpSpeed:35,torpRange:3500,arming:376,damage:6467,flood:52};
 var SQUADS={
@@ -35,7 +35,7 @@ var SQUADS={
  'tb-ocean-fixed':{...stock,name:'Westland 飞龙',carrier:'海洋',count:3,hp:2340,cruise:142,minSpd:111,maxSpd:177,weapon:'Mark XIV',torpSpeed:41,torpRange:2400,arming:468,damage:5567,flood:47},
  'tb-independencia-fixed':{...stock,name:'BTD 毁灭者',carrier:'独立',count:8,hp:2720,cruise:119,minSpd:93,maxSpd:154,weapon:'Torpedo Mk7 Mod. 1*',torpSpeed:35,torpRange:4000,arming:517,damage:4533,flood:40},
  bomb:{name:'Ta 152C-1/R14',label:'轰炸机',count:6,hp:1530,cruise:174,minSpd:144,maxSpd:214,
-   preTime:2.5,aimTime:7,shrinkTime:4,cooldown:9,altCruise:150,altAttack:78,spdFactor:0.95,
+   preTime:2.5,aimTime:7,shrinkTime:4,cooldown:9,altCruise:150,altAttack:78,spdFactor:4.0,
    weapon:'PC 1000 HE',damage:13700,penRatio:0.33,burn:78,spreadMax:100,spreadMin:40}
 };
 var TARGETS={

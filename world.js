@@ -1,6 +1,6 @@
 'use strict';
 /* ================= 训练参数，数据来源与近似值见 README ================= */
-var KNOT=2.25; /* 训练用时间压缩比例 */
+var KNOT=2.5722; /* 游戏内 1 节 = 5×真实节速 ≈ 2.5722 m/s（船/鱼雷） */
 // Training calibration. The guide specifies the speed/turn relationship,
 // but does not publish the TBF's angular rates or roll time constants.
 const handling={

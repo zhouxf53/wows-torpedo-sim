@@ -26,8 +26,13 @@ function updateLoadout(){
 function setupChanged(){
  return ['modeSel','targetSel','speedSel','rangeSel'].some(id=>$(id).value!==G.settings[id])||G.evade!==$('evade').checked;
 }
+function lockMouse(){
+ if(matchMedia('(pointer:coarse)').matches||document.pointerLockElement)return;
+ try{canvas.requestPointerLock()?.catch(()=>{})}catch(e){}
+}
 function startPass(demo=false){
  initAudio();
+ if(!demo)lockMouse();
  $('options').open=false;
  document.body.classList.remove('briefing');
  G.started=true;
@@ -78,6 +83,7 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerdown',e=>{
  if(!airborne())return;
  if(e.pointerType==='mouse'){
+  lockMouse();
   if(e.button===0&&!G.freeLook){G.mouseReady=true;fire();}
   if(e.button===2){G.freeLook=true;G.mouseTurn=0;}
  }else{

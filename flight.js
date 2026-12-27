@@ -57,7 +57,7 @@ function updateLoadout(){
  $('loadout').textContent=rocket?
   s.weapon+' · '+s.ammo+'　'+s.count+' 架 × '+s.payload+' 弹　延迟 '+s.firingDelay.toFixed(1)+' s　单发 '+fmt(s.damage):
   dive?s.weapon+' · '+s.ammo+'　'+s.count+' 架 × '+s.payload+' 弹　单发 '+fmt(s.damage):
-  s.weapon+' ×'+s.count+'　'+s.torpSpeed+' 节　'+s.arming+' m 解锁　'+(s.torpRange/1000)+' km';
+  s.weapon+' ×'+s.count+'　'+s.torpSpeed+' 节　'+s.arming+' m 解锁　'+(s.torpRange/1000)+' km'+(s.torpAim?' · '+s.torpAim.label:'');
  if(!G.started&&planeMeshes.length){
   if(G.mode!==mode){G.mode=mode;rebuildFormation();}
   if(G.shipKey!==$('targetSel').value){

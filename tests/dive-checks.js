@@ -218,5 +218,23 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  click();advance(mvrS.preTime+.2);click();advance(1.2);
  check(liveShipSpeedKn()<TARGETS.salem.speed-4,'evading ship brakes hard during machine-gun strafe');
  $('evade').checked=false;
+ // Per-carrier torpedo spiral bloom & converging cones (UK < US < IJN bloom under turns).
+ pass('tb-audacious-researchable','yamato','real',0);
+ click();advance(6.5);
+ check(torpedoSolution().spread<0,'Audacious fully shrunk torpedo cone converges inward');
+ const ukBefore=G.acc;key('d');advance(.8);key('d',false);const ukDrop=ukBefore-G.acc;
+ pass('tb-hakury-researchable','yamato','real',0);
+ click();advance(6.5);
+ const jpBefore=G.acc;key('d');advance(.8);key('d',false);const jpDrop=jpBefore-G.acc;
+ check(jpDrop>ukDrop*2.5,'Hakuryu torpedo cone blooms much harder than Audacious when turning');
+ // Smooth mouse spiral on Midway still converges while Hakuryu stalls/blooms.
+ pass('tb-midway-researchable','yamato','real',0);
+ click();advance(4.2);const usStart=G.acc;
+ for(let i=0;i<90;i++){move(innerWidth*.5,18);advance(1/60);}
+ check(G.acc>usStart+.12,'Midway torpedo cone keeps converging under gentle mouse spiral');
+ pass('tb-hakury-researchable','yamato','real',0);
+ click();advance(4.2);const jpStart=G.acc;
+ for(let i=0;i<90;i++){move(innerWidth*.5,36);advance(1/60);}
+ check(G.acc<jpStart+.08,'Hakuryu torpedo cone resists convergence under mouse spiral');
  approach.value='bow';
 }

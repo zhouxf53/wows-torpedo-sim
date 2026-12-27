@@ -150,14 +150,23 @@ function updatePhase(dt){
   return;
  }
  if(G.phase==='pre'){
-  if(isTorp())G.acc=clamp(G.acc+(.115-turn*.38)*dt,0,.38);
+  if(isTorp()){
+   const aim=s.torpAim||torpAimProfiles.us;
+   const keyTurn=Math.abs(G.keyRoll||0),mouseTurn=Math.abs(G.mouseRoll||0);
+   const mouseScale=aim.mouseBloom/Math.max(.1,aim.keyBloom);
+   const preBloom=(keyTurn+Math.max(0,mouseTurn-.05)*mouseScale)*aim.preBloom;
+   G.acc=clamp(G.acc+(aim.preRate-preBloom)*dt,0,.38);
+  }
   if(G.phaseT+1e-8>=s.preTime){
    G.phase='aim';G.phaseT=0;G.messageTime=0;
    beep(990,.15,'sine',.045);
   }
  }else if(G.phase==='aim'){
   if(isTorp()){
-   G.acc=clamp(G.acc+(.24-Math.max(0,turn-.035)*1.15)*dt,0,1);
+   const aim=s.torpAim||torpAimProfiles.us;
+   const keyTurn=Math.abs(G.keyRoll||0),mouseTurn=Math.abs(G.mouseRoll||0);
+   const bloom=Math.max(0,keyTurn-.035)*aim.keyBloom+Math.max(0,mouseTurn-.04)*aim.mouseBloom;
+   G.acc=clamp(G.acc+(aim.aimRate-bloom)*dt,0,1);
   }
   if(G.phaseT+1e-8>=s.aimTime){
    G.phase='cruise';G.phaseT=0;G.acc=0;
@@ -174,8 +183,8 @@ function fallTime(){return Math.sqrt(2*G.alt/55)}
 // The same lanes define the projected sight and the water-entry state.
 // Only the small within-lane dispersion is randomized on release.
 function torpedoSolution(){
- const s=squad(),center=entryPoint(),side=lateral(G.heading);
- const spread=lerp(.095,.004,G.acc),jitter=lerp(.027,.0015,G.acc);
+ const s=squad(),aim=s.torpAim||torpAimProfiles.us,center=entryPoint(),side=lateral(G.heading);
+ const spread=lerp(aim.maxSpread,aim.minSpread,G.acc),jitter=lerp(.027,.0015,G.acc);
  const lines=[];
  for(let i=0;i<s.count;i++){
   const n=lane(i,s.count);
@@ -220,7 +229,8 @@ function predictContact(delay=0){
  const run=t*speed;
  if(t<=0||run>s.torpRange)return null;
  const offset=Math.abs(rel.addScaledVector(delta,t).dot(forward));
- const span=14.5*(s.count-1)+5+run*lerp(.095,.004,Math.min(1,G.acc+.24*delay));
+ const aim=s.torpAim||torpAimProfiles.us;
+ const span=14.5*(s.count-1)+5+run*Math.max(0,lerp(aim.maxSpread,aim.minSpread,Math.min(1,G.acc+aim.aimRate*delay)));
  if(offset+span>d.len/2)return null;
  return run-speed*d.beam*.5/Math.abs(across)>=s.arming?'hit':'dud';
 }
@@ -256,7 +266,7 @@ function updateAimVisuals(){
  const dir=fwd(G.heading),side=lateral(G.heading);
  const edge=(s.count-1)*.5;
  const angle=solution.spread*edge+solution.jitter;
- const half=d=>edge*29+5+Math.sin(angle)*d;
+ const half=d=>Math.max(4,edge*29+5+Math.sin(angle)*d);
  const arm=s.arming*Math.cos(angle),range=s.torpRange*Math.cos(angle);
  const origin=solution.center;
  if(preview){

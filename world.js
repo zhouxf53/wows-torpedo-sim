@@ -34,6 +34,17 @@ var SQUADS={
  'tb-malta-fixed':{...stock,name:'Blackburn 火把',carrier:'马耳他',count:4,flightSize:4,squadSize:12,hp:2250,cruise:136,minSpd:110,maxSpd:171,weapon:'Mark XIX',torpSpeed:35,torpRange:2400,arming:470,damage:6533,flood:56},
  'tb-ocean-fixed':{...stock,name:'Westland 飞龙',carrier:'海洋',count:3,flightSize:3,squadSize:9,hp:2340,cruise:142,minSpd:116,maxSpd:177,weapon:'Mark XIV',torpSpeed:41,torpRange:2400,arming:468,damage:5567,flood:47},
  'tb-independencia-fixed':{...stock,name:'BTD 毁灭者',carrier:'独立',count:8,flightSize:4,squadSize:12,hp:2720,cruise:119,minSpd:95,maxSpd:154,weapon:'Torpedo Mk7 Mod. 1*',torpSpeed:35,torpRange:4000,arming:517,damage:4533,flood:39},
+ /* 莱服（Lesta）航母鱼雷机：count/flightSize/hp/cruise/weapon/torpSpeed/torpRange/arming/damage
+    核对自浩舰 iwarship.net/wowsdb，Lesta 服 0.26.12.0（法国线为莱服公测服 0.27.1.1），基础值无模块/舰长，
+    torps/drop = flight size（每架 1 雷）。minSpd/maxSpd 为推导值（现有条目惯例 cruise−26~30 / +35~40），
+    flood 为推导值（≈damage/117，与现有条目进水率量级一致）；squadSize 未查到故省略（后备机按 0 计）。
+    来源链接见 docs/calibration-audit.md 莱服一节。 */
+ 'tb-lesta-ulyanovsk':{...stock,name:'Tu-91 图波列夫',carrier:'乌里扬诺夫斯克',count:5,flightSize:5,hp:3800,cruise:140,minSpd:114,maxSpd:175,weapon:'45-36 MAN',torpSpeed:41,torpRange:6000,arming:661,damage:6006,flood:51},
+ 'tb-lesta-lazio':{...stock,name:'Fiat G.55S',carrier:'拉齐奥',count:6,flightSize:6,hp:1230,cruise:161,minSpd:133,maxSpd:199,weapon:'450mm F200',torpSpeed:30,torpRange:3500,arming:403,damage:5328,flood:46},
+ 'tb-lesta-xiandeng':{...stock,name:'Ta 152C-1/R14',carrier:'先登',count:3,flightSize:3,hp:1710,cruise:181,minSpd:151,maxSpd:221,weapon:'LT F5b',torpSpeed:42,torpRange:3000,arming:564,damage:4026,flood:34},
+ 'tb-lesta-joffre':{...stock,name:'Breguet Br.810',carrier:'霞飞',count:2,flightSize:2,hp:1650,cruise:129,minSpd:103,maxSpd:164,weapon:'400mm M26DA',torpSpeed:44,torpRange:2000,arming:354,damage:3993,flood:34},
+ 'tb-lesta-leidian-fr':{...stock,name:'Bloch MB.175T',carrier:'雷电（法）',count:3,flightSize:3,hp:1950,cruise:139,minSpd:113,maxSpd:174,weapon:'400mm M26DAC',torpSpeed:44,torpRange:2000,arming:354,damage:4125,flood:35},
+ 'tb-lesta-shandian-fr':{...stock,name:'S.O.8000 Narval',carrier:'闪电（法）',count:3,flightSize:3,hp:2120,cruise:160,minSpd:132,maxSpd:198,weapon:'400mm M26DAC',torpSpeed:44,torpRange:2000,arming:354,damage:4125,flood:35},
 };
 /* 船体尺寸为游戏内米数：WoWS 船模按 2:1 放大绘制（官方 0.7.4 说明），故 len/beam = 历史尺寸×2。
    此前误用历史尺寸，靶舰只有游戏里一半大：船显得跑得快、贴脸雷散布宽于船宽而全闪。 */

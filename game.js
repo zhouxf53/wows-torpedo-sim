@@ -298,6 +298,7 @@ function removeWeapon(item){
 function clearProjectiles(){
  [...torps,...bombs,...rockets].forEach(removeWeapon);
  torps=[];bombs=[];rockets=[];
+ if(typeof clearMgTracers==='function')clearMgTracers();
 }
 function dropWeapons(){
  if(isRocket())return startRocketStrafe();

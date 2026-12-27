@@ -5,35 +5,35 @@
 // follows national dispersion rules (US/DE/RU wide broadside; JP/UK long axial).
 const rocketBase={
  type:'rocket',nation:'us',ammo:'HE',count:3,payload:10,spdFactor:4,
- altCruise:145,altAttack:62,hop:0,preTime:1.5,aimTime:5.5,steadyTime:3.2,
- releaseAt:3.8,turnRate:11,strafeSpeedFactor:.36,standOff:460,flightTime:.40,
- firingDelay:3.5,minRadius:[108,34],maxRadius:[215,76],horizontal:true
+ altCruise:185,altAttack:148,altStrafeEnd:86,hop:0,preTime:1.5,aimTime:5.5,steadyTime:3.2,
+ releaseAt:3.8,turnRate:11,strafeSpeedFactor:.24,standOff:330,flightTime:.38,
+ firingDelay:3.5,minRadius:[108,36],maxRadius:[215,80],horizontal:true
 };
 Object.assign(SQUADS,{
  'rk-midway-hvar':{...rocketBase,carrier:'中途岛',name:'F8F 熊猫',nation:'us',ammo:'HE',
   hp:1590,cruise:176,minSpd:136,maxSpd:216,count:3,payload:10,weapon:'HVAR 127 mm',
   damage:2000,penetration:33,burn:7,firingDelay:3.5,preTime:1.5,steadyTime:3.1,releaseAt:3.6,
-  strafeSpeedFactor:.34,minRadius:[108,34],maxRadius:[215,76],horizontal:true},
+  strafeSpeedFactor:.22,minRadius:[108,36],maxRadius:[215,80],horizontal:true},
  'rk-midway-tim':{...rocketBase,carrier:'中途岛',name:'F8F 熊猫 · 小蒂姆',nation:'us',ammo:'HE',
   hp:1660,cruise:176,minSpd:136,maxSpd:216,count:3,payload:3,weapon:'Tiny Tim',
   damage:5400,penetration:68,burn:33,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
-  hop:64,altAttack:68,strafeSpeedFactor:.27,minRadius:[98,38],maxRadius:[195,80],horizontal:true},
+  hop:64,altAttack:138,strafeSpeedFactor:.17,minRadius:[98,40],maxRadius:[195,82],horizontal:true},
  'rk-richthofen':{...rocketBase,carrier:'里希特霍芬',name:'Me 155G',nation:'de',ammo:'AP',
   hp:1440,cruise:172,minSpd:132,maxSpd:212,count:3,payload:4,weapon:'Panzerbrechend 2',
   damage:3100,penetration:277,threshold:25,firingDelay:1.5,preTime:1.2,steadyTime:2.5,releaseAt:3.0,
-  strafeSpeedFactor:.42,minRadius:[94,30],maxRadius:[192,68],horizontal:true},
+  strafeSpeedFactor:.32,minRadius:[94,32],maxRadius:[192,70],horizontal:true},
  'rk-hakuryu':{...rocketBase,carrier:'白龙',name:'A8M 陆风',nation:'jp',ammo:'HE',
   hp:1510,cruise:165,minSpd:125,maxSpd:205,count:3,payload:6,weapon:'Type 5 No. 6 Mk. 9',
   damage:3150,penetration:30,burn:14,firingDelay:4.0,preTime:1.6,steadyTime:3.2,releaseAt:3.8,
-  strafeSpeedFactor:.32,minRadius:[38,106],maxRadius:[86,206],horizontal:false},
+  strafeSpeedFactor:.21,minRadius:[40,108],maxRadius:[88,208],horizontal:false},
  'rk-audacious':{...rocketBase,carrier:'大胆',name:'飞龙',nation:'uk',ammo:'HE',
   hp:2280,cruise:140,minSpd:108,maxSpd:180,count:3,payload:12,weapon:'RP-3 60 lb',
   damage:2350,penetration:28,burn:9,firingDelay:3.0,preTime:1.5,steadyTime:3.0,releaseAt:3.6,
-  strafeSpeedFactor:.38,minRadius:[44,118],maxRadius:[96,224],horizontal:false},
+  strafeSpeedFactor:.26,minRadius:[44,118],maxRadius:[96,224],horizontal:false},
  'rk-nakhimov':{...rocketBase,carrier:'纳希莫夫',name:'拉-9',nation:'su',ammo:'HE',
   hp:1090,cruise:168,minSpd:128,maxSpd:208,count:8,payload:4,weapon:'S-21',
   damage:4050,penetration:40,burn:22,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
-  strafeSpeedFactor:.27,minRadius:[120,40],maxRadius:[230,84],horizontal:true}
+  strafeSpeedFactor:.17,minRadius:[120,42],maxRadius:[230,86],horizontal:true}
 });
 
 const beltArmor={
@@ -88,13 +88,55 @@ function setupRocketPass(range){
  G.boundary=Math.max(5200,G.initialDistance*1.25+2000,Math.abs(G.planePos.z)+1800);
  G.rocketLock=null;
  G.mgTimer=0;
+ clearMgTracers();
 }
+// Pooled 3D golden machine-gun tracer streaks for Update 0.10.5 strafe telegraph.
+const MG_MAX=48;
+const mgPos=new Float32Array(MG_MAX*6);
+const mgGeo=new THREE.BufferGeometry();
+mgGeo.setAttribute('position',new THREE.BufferAttribute(mgPos,3));
+const mgLines=new THREE.LineSegments(mgGeo,new THREE.LineBasicMaterial({
+ color:0xffc64a,transparent:true,opacity:.78,blending:THREE.AdditiveBlending,depthWrite:false
+}));
+mgLines.frustumCulled=false;mgLines.renderOrder=8;scene.add(mgLines);
+const mgBolts=Array.from({length:MG_MAX},()=>({active:false,from:new THREE.Vector3(),to:new THREE.Vector3(),u:0,du:0}));
+function clearMgTracers(){
+ mgBolts.forEach(b=>b.active=false);
+ mgPos.fill(0);mgGeo.attributes.position.needsUpdate=true;
+}
+function spawnMgTracer(from,to){
+ for(let i=0;i<MG_MAX;i++){
+  const b=mgBolts[i];
+  if(!b.active){
+   b.active=true;b.from.copy(from);b.to.copy(to);b.u=0;
+   b.du=1/clamp(from.distanceTo(to)/1900,.14,.38);
+   return;
+  }
+ }
+}
+function tickMgTracers(dt){
+ let any=false;
+ for(let i=0;i<MG_MAX;i++){
+  const b=mgBolts[i],o=i*6;
+  if(!b.active){mgPos[o]=mgPos[o+1]=mgPos[o+2]=mgPos[o+3]=mgPos[o+4]=mgPos[o+5]=0;continue;}
+  b.u+=b.du*dt;
+  if(b.u>=1.18){b.active=false;mgPos[o]=mgPos[o+1]=mgPos[o+2]=mgPos[o+3]=mgPos[o+4]=mgPos[o+5]=0;continue;}
+  any=true;
+  const head=Math.min(1,b.u),tail=Math.max(0,b.u-.085);
+  mgPos[o]=lerp(b.from.x,b.to.x,tail);mgPos[o+1]=lerp(b.from.y,b.to.y,tail);mgPos[o+2]=lerp(b.from.z,b.to.z,tail);
+  mgPos[o+3]=lerp(b.from.x,b.to.x,head);mgPos[o+4]=lerp(b.from.y,b.to.y,head);mgPos[o+5]=lerp(b.from.z,b.to.z,head);
+ }
+ mgLines.visible=any;
+ if(any)mgGeo.attributes.position.needsUpdate=true;
+}
+
 function flyRocket(dt,speed){
  const s=squad();
  if(G.phase==='strafe'){
-  // Locked straight glide during Update 0.10.5 machine-gun delay.
-  G.alt=lerp(G.alt,s.altAttack,1-Math.exp(-dt*6));
-  G.pitch=lerp(G.pitch,.09,1-Math.exp(-dt*8));
+  // Locked nose-down strafe glide descending toward the locked impact zone.
+  const u=clamp((G.phaseT+dt)/s.firingDelay,0,1);
+  G.alt=lerp(s.altAttack,s.altStrafeEnd||72,smooth01(u));
+  G.pitch=lerp(G.pitch,.19,1-Math.exp(-dt*7));
   return speed*s.strafeSpeedFactor*dt;
  }
  const t=diveTime();
@@ -103,7 +145,8 @@ function flyRocket(dt,speed){
  G.alt=next.altitude;
  const dy=next.altitude-prev.altitude;
  const dx=Math.max(1,speed*(next.travel-prev.travel));
- G.pitch=clamp(Math.atan2(-dy,dx),-.26,.28);
+ const targetPitch=G.phase==='aim'?.14:clamp(Math.atan2(-dy,dx),-.26,.28);
+ G.pitch=lerp(G.pitch,targetPitch,1-Math.exp(-dt*7));
  return speed*(next.travel-prev.travel);
 }
 function focusRocket(dt){
@@ -170,7 +213,7 @@ function updateRocketStrafe(dt){
  if(!lock)return;
  G.mgTimer-=dt;
  if(G.mgTimer<=0){
-  G.mgTimer=.065;
+  G.mgTimer=.055;
   const alive=planeMeshes.filter((_,i)=>!G.planeHp||G.planeHp[i]>0);
   for(const plane of alive){
    for(const side of [-1,1]){
@@ -180,11 +223,8 @@ function updateRocketStrafe(dt){
      .addScaledVector(lock.right,Math.sin(a)*r*lock.width*.92)
      .addScaledVector(lock.dir,Math.cos(a)*r*lock.length*.92)
      .setY(1.2);
-    const vel=hit.clone().sub(from);
-    const tFly=clamp(vel.length()/1600,.12,.38);
-    vel.multiplyScalar(1/tFly);
-    spawnP(from.x,from.y,from.z,vel.x,vel.y,vel.z,tFly,1,.88,.34,0);
-    if(Math.random()<.45)spawnP(hit.x,1.5,hit.z,(Math.random()-.5)*10,22+Math.random()*16,(Math.random()-.5)*10,.32,.9,.96,1,52);
+    spawnMgTracer(from,hit);
+    if(Math.random()<.5)spawnP(hit.x,1.5,hit.z,(Math.random()-.5)*10,24+Math.random()*18,(Math.random()-.5)*10,.30,.92,.97,1,56);
    }
   }
   if(typeof playMgBurst==='function')playMgBurst();
@@ -305,6 +345,7 @@ function impactRocket(r){
  }
 }
 function updateRockets(dt){
+ tickMgTracers(dt);
  for(let i=rockets.length-1;i>=0;i--){
   const r=rockets[i];
   r.elapsed+=dt;
@@ -340,13 +381,25 @@ function showRocketReport(v){
 function rocketCamera(pos,aim,dir,dt,portrait){
  const active=attacking()||G.phase==='strafe';
  const zoom=active&&!G.freeLook?1:0;
- G.diveView=lerp(G.diveView,zoom,1-Math.exp(-dt*8));
+ G.diveView=lerp(G.diveView,zoom,1-Math.exp(-dt*7.5));
+ if(!G.freeLook&&!G.fired){
+  const cBack=portrait?175:128;
+  const cEye=G.planePos.clone().addScaledVector(dir,-cBack);
+  cEye.y+=portrait?68:50;
+  const cLook=G.planePos.clone().addScaledVector(dir,520);
+  cLook.y=Math.max(deckHeight(),G.alt-105);
+  pos.copy(cEye);aim.copy(cLook);
+ }
  if(G.diveView>.001&&!G.freeLook){
-  const back=(portrait?132:88);
+  const shot=rocketSolution();
+  const back=portrait?168:132;
+  // Keep camera high above sea (~200 m) while only ~48 m above the planes so
+  // the 3 fighters stay framed cleanly above the bottom HUD bar AND the ellipse
+  // opens up in full 3D depth with ocean visible behind the ship.
   const eye=G.planePos.clone().addScaledVector(dir,-back);
-  eye.y+=portrait?48:34;
-  const look=G.planePos.clone().addScaledVector(dir,520);
-  look.y=Math.max(deckHeight(),G.alt-62);
+  eye.y+=portrait?66:48;
+  const look=shot.center.clone();
+  look.y=lerp(deckHeight(),G.alt*.25,.15);
   pos.lerp(eye,G.diveView);
   aim.lerp(look,G.diveView);
  }

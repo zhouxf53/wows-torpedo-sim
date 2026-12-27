@@ -417,7 +417,7 @@ function cameraPose(dt){
    fov=lerp(fov,portrait?66:58,G.diveView);
   }else if(isRocket()){
    rocketCamera(pos,aim,dir,dt,portrait);
-   fov=lerp(fov,portrait?58:46,G.diveView);
+   fov=lerp(fov,portrait?58:48,G.diveView);
   }
   if(blend>.001&&G.releaseCenter){
    const forward=fwd(G.releaseHeading);

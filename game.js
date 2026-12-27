@@ -8,8 +8,10 @@ const G={
 };
 const formation=new THREE.Group(),fleets={},airframes={};
 scene.add(formation);
-let planeMeshes=[],shipMesh=null,torps=[],bombs=[];
-const isTorp=()=>SQUADS[G.mode].type!=='dive';
+let planeMeshes=[],shipMesh=null,torps=[],bombs=[],rockets=[];
+const isDive=()=>SQUADS[G.mode].type==='dive';
+const isRocket=()=>SQUADS[G.mode].type==='rocket';
+const isTorp=()=>!isDive()&&!isRocket();
 const attacking=()=>G.phase==='pre'||G.phase==='aim';
 const fwd=h=>new THREE.Vector3(Math.sin(h),0,Math.cos(h));
 const lateral=h=>new THREE.Vector3(Math.cos(h),0,-Math.sin(h));
@@ -26,6 +28,7 @@ function rebuildFormation(){
  planeMeshes.forEach((p,i)=>{
   const x=lane(i,s.count);
   const offsets=isTorp()?[x*29,0,-Math.abs(x)*6]:
+   isRocket()?(s.count<=3?[[0,0,10],[-24,-1,-4],[24,-1,-4]][i]:[x*24,-Math.abs(x)*1.2,-Math.abs(x)*6]):
    [[0,0,12],[-26,-2,-6],[26,-2,-6],[-49,-5,-26],[49,-5,-26],[0,-6,-28]][i];
   p.position.fromArray(offsets);
   p.userData.offset=p.position.clone();
@@ -89,6 +92,7 @@ function resetGame(){
  G.planesLost=0;
  const range=Number($('rangeSel').value);
  if(isTorp())setupTorpedoPass(s,range);
+ else if(isRocket())setupRocketPass(range);
  else setupBombPass(range);
  $('hud').classList.toggle('diveMode',!isTorp());
  $('hud').classList.remove('flakHit');
@@ -104,7 +108,9 @@ function resetGame(){
  dmgEls.splice(0).forEach(d=>d.el.remove());
  aaTimer=.8;flakTimer=.45;
  $('squadVal').textContent=s.name+' ×'+s.count;
- $('weaponName').textContent=isTorp()?s.weapon+' · '+s.torpSpeed+' 节 · '+s.arming+' m 解锁':s.ammo+' · '+s.weapon+' ×'+s.count*s.payload;
+ $('weaponName').textContent=isTorp()?s.weapon+' · '+s.torpSpeed+' 节 · '+s.arming+' m 解锁':
+  isRocket()?s.ammo+' · '+s.weapon+' ×'+s.count*s.payload+' · '+s.firingDelay+' s 扫射':
+  s.ammo+' · '+s.weapon+' ×'+s.count*s.payload;
  $('settle').style.display='none';
  $('msg').style.opacity='0';
  $('shipTagFill').style.width='100%';
@@ -123,6 +129,8 @@ function tryAttackAction(){
   beep(620,.11,'sine',.045);
  }else if(G.phase==='pre'){
   showMsg('准备中 · 等准星变绿',.65);
+ }else if(G.phase==='strafe'){
+  showMsg('机枪扫射中 · 落点已锁定',.6);
  }else if(G.phase==='aim'){
   dropWeapons();
  }
@@ -132,7 +140,12 @@ function updatePhase(dt){
  const turn=Math.abs(G.turnInput);
  G.phaseT+=dt;
  G.messageTime=Math.max(0,G.messageTime-dt);
- if(!isTorp()&&attacking())focusDive(dt);
+ if(isDive()&&attacking())focusDive(dt);
+ if(isRocket()&&attacking())focusRocket(dt);
+ if(G.phase==='strafe'){
+  updateRocketStrafe(dt);
+  return;
+ }
  if(G.phase==='pre'){
   if(isTorp())G.acc=clamp(G.acc+(.115-turn*.38)*dt,0,.38);
   if(G.phaseT+1e-8>=s.preTime){
@@ -283,11 +296,12 @@ function removeWeapon(item){
  });
 }
 function clearProjectiles(){
- [...torps,...bombs].forEach(removeWeapon);
- torps=[];bombs=[];
+ [...torps,...bombs,...rockets].forEach(removeWeapon);
+ torps=[];bombs=[];rockets=[];
 }
 function dropWeapons(){
- if(!isTorp())return releaseBombs();
+ if(isRocket())return startRocketStrafe();
+ if(isDive())return releaseBombs();
  const s=squad();
  const aliveIdx=planeMeshes.map((_,i)=>i).filter(i=>!G.planeHp||G.planeHp[i]>0);
  if(!aliveIdx.length)return;
@@ -469,12 +483,26 @@ function evadeControl(d,distPlane){
   }
   showMsg('目标已发现编队 · 主动规避',1.5);
  }
- // Notice when the squadron commits to an attack run after a brief human delay.
- if(attacking()&&ai.lastPhase==='cruise')ai.diveReactAt=G.time+.45;
- if(!attacking()&&ai.lastPhase!=='cruise'){ai.diveReactAt=Infinity;ai.jukeDone=false;}
+ // Notice when the squadron commits to an attack run or machine-gun strafe.
+ const committed=attacking()||G.phase==='strafe';
+ if(committed&&ai.lastPhase==='cruise')ai.diveReactAt=G.time+.45;
+ if(!committed&&ai.lastPhase!=='cruise'){ai.diveReactAt=Infinity;ai.jukeDone=false;}
  ai.lastPhase=G.phase;
- const reactingToDive=attacking()&&G.time>=ai.diveReactAt;
+ const reactingToDive=committed&&G.time>=ai.diveReactAt;
  const closerHeading=(a,b)=>Math.abs(angDiff(a,G.shipHeading))<=Math.abs(angDiff(b,G.shipHeading))?a:b;
+ if(isRocket()){
+  const s=squad();
+  // Horizontal-ellipse rockets (US/DE/RU) hate angled bow/stern; vertical-ellipse (JP/UK) hate broadside.
+  const toPlane=Math.atan2(G.planePos.x-G.shipPos.x,G.planePos.z-G.shipPos.z);
+  const goal=s.horizontal?closerHeading(toPlane,toPlane+Math.PI):(G.heading+ai.side*Math.PI/2);
+  if(G.phase==='strafe'){
+   // Machine guns reveal the exact locked impact zone — slam brakes & rudder to dodge!
+   ai.throttle=G.shipKey==='shimakaze'?.38:G.shipKey==='salem'?.48:.65;
+   return clamp(angDiff(goal,G.shipHeading)*3.0,-1,1);
+  }
+  ai.throttle=reactingToDive?(G.shipKey==='shimakaze'?.52:G.shipKey==='salem'?.64:.78):1;
+  return clamp(angDiff(goal,G.shipHeading)*2.4,-1,1);
+ }
  if(isTorp()){
   const active=torps.find(t=>t.state==='run');
   if(active){
@@ -684,7 +712,8 @@ function damagePlane(index,amount,fromFlak){
 function updateAA(dt){
  G.flakHitFlash=Math.max(0,(G.flakHitFlash||0)-dt);
  const s=squad();
- const combatAA=G.flak&&!G.demo&&G.started&&!G.fired&&G.phase!=='result'&&G.sinking===0;
+ // Update 0.10.5: attack aircraft are immune to AA fire during the locked machine-gun strafe.
+ const combatAA=G.flak&&!G.demo&&G.started&&!G.fired&&G.phase!=='strafe'&&G.phase!=='result'&&G.sinking===0;
  const worldPositions=combatAA?planeMeshes.map((p,i)=>G.planeHp[i]>0?p.getWorldPosition(new THREE.Vector3()):null):null;
  const prof=AA_PROFILES[G.shipKey]||AA_PROFILES.yamato;
  for(let i=0;i<flakPool.length;i++){

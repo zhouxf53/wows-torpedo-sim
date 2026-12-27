@@ -17,6 +17,7 @@ For a dive, choose the dive tab, Midway, bow-on Yamato, and short range. First c
 | models.js | Procedural aircraft, ships, paint and geometry |
 | effects.js | Particles, audio, damage text |
 | dive.js | Dive profiles, flight path, sight and camera, trajectory, armor and strike map |
+| rocket.js | Attack aircraft profiles (Tier X HE/AP rockets), Update 0.10.5 machine-gun strafe delay, sight lock, rocket ballistics and belt armor |
 | game.js | Pass state, timing, projected lanes, motion, weapons, collisions and score |
 | flight.js | Controls, boost, demo, camera, HUD and fixed 60 Hz update loop |
 | tests/ | Browser regression checks run against the actual game in a local iframe |
@@ -25,7 +26,7 @@ The browser loads classic scripts in dependency order. Keep that order when edit
 
 ## Test before publishing
 
-1. Serve the repository locally with `python3 -m http.server 8000 --bind 127.0.0.1`. Open http://127.0.0.1:8000/tests/ and check the PASS count. Append `?full=1` for the full 972-scenario sweep. The test iframe requires a same-origin HTTP page. Playing the trainer itself works from disk.
+1. Serve the repository locally with `python3 -m http.server 8000 --bind 127.0.0.1`. Open http://127.0.0.1:8000/tests/ and check the PASS count. Append `?full=1` for the full 1,458-scenario sweep (torpedo, dive bomber and attack aircraft). The test iframe requires a same-origin HTTP page. Playing the trainer itself works from disk.
 2. Test a real mouse transition from Start to the reticle. There should be no unintended turn. Move right then stop, verify the formation rolls level and retains heading. Test brakes, boost depletion, cooling, right-drag free look and reset during a drop.
 3. Verify the ship, aim cone and lead cue stay visible through the release at 27, 35 and 45 knots. Check a portrait and a landscape touchscreen. Test both assisted and unaided runs.
 4. After publishing, check that the deployed HTML, game scripts and assets match the commit. Reload without cache if an old version is visible.

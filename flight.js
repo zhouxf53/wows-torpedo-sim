@@ -17,30 +17,46 @@ function setDemo(on){
 function takeControl(){
  if(G.demo)setDemo(false);
 }
-const lastLoadout={torp:'torp',dive:'db-midway'};
+const lastLoadout={rocket:'rk-midway-hvar',torp:'torp',dive:'db-midway'};
 const setupFields=['modeSel','targetSel','speedSel','rangeSel','approachSel'];
 function selectFamily(family){
- $('modeSel').value=lastLoadout[family];updateLoadout();
+ const mode=lastLoadout[family];
+ const s=SQUADS[mode];
+ if(family==='rocket'&&$('approachSel').value==='bow'&&s.horizontal)$('approachSel').value='cross';
+ $('modeSel').value=mode;updateLoadout();
 }
+$('rocketTab').onclick=()=>selectFamily('rocket');
 $('diveTab').onclick=()=>selectFamily('dive');
 $('torpTab').onclick=()=>selectFamily('torp');
 function updateLoadout(){
  const mode=$('modeSel').value,s=SQUADS[mode];
- const dive=s.type==='dive';
- $('exerciseLabel').textContent=dive?'DIVE BOMBER':'TORPEDO RUN';
- lastLoadout[dive?'dive':'torp']=mode;
- for(const group of $('modeSel').querySelectorAll('optgroup'))group.hidden=(group.id==='diveGroup')!==dive;
- $('torpTab').setAttribute('aria-pressed',String(!dive));
+ const dive=s.type==='dive',rocket=s.type==='rocket',torp=!dive&&!rocket;
+ $('exerciseLabel').textContent=rocket?'ATTACK AIRCRAFT':dive?'DIVE BOMBER':'TORPEDO RUN';
+ lastLoadout[rocket?'rocket':dive?'dive':'torp']=mode;
+ for(const group of $('modeSel').querySelectorAll('optgroup')){
+  if(group.id==='diveGroup')group.hidden=!dive;
+  else if(group.id==='rocketGroup')group.hidden=!rocket;
+  else group.hidden=!torp;
+ }
+ $('rocketTab').setAttribute('aria-pressed',String(rocket));
+ $('torpTab').setAttribute('aria-pressed',String(torp));
  $('diveTab').setAttribute('aria-pressed',String(dive));
- $('approachRow').hidden=$('diveQuick').hidden=$('bombHelp').hidden=!dive;
- $('torpQuick').hidden=$('torpHelp').hidden=dive;
+ $('approachRow').hidden=torp;
+ $('diveQuick').hidden=$('bombHelp').hidden=!dive;
+ $('rocketQuick').hidden=$('rocketHelp').hidden=!rocket;
+ $('torpQuick').hidden=$('torpHelp').hidden=!torp;
  if(G.paused&&G.started){
   $('cardSub').textContent='更换编队、目标、航速或进场设置后，将重新进场。';
  }else{
-  $('title').textContent=dive?'俯冲轰炸训练':'鱼雷机训练场';
-  $('cardSub').textContent=dive?(s.direct?'从高空直接俯冲，压住舰体中段。':'沿舰体进场，掌握爬升、俯冲和投弹时机。'):'控制进场航线，选择俯冲和投放时机。';
+  $('title').textContent=rocket?'攻击机训练场':dive?'俯冲轰炸训练':'鱼雷机训练场';
+  $('cardSub').textContent=rocket?
+   (s.horizontal?'横向准星优先侧舷进场，拉足提前量应对机枪扫射延迟。':'纵向准星优先舰艏/舰艉进场，注意扫射锁定延迟。'):
+   dive?(s.direct?'从高空直接俯冲，压住舰体中段。':'沿舰体进场，掌握爬升、俯冲和投弹时机。'):
+   '控制进场航线，选择俯冲和投放时机。';
  }
- $('loadout').textContent=dive?s.weapon+' · '+s.ammo+'　'+s.count+' 架 × '+s.payload+' 弹　单发 '+fmt(s.damage):
+ $('loadout').textContent=rocket?
+  s.weapon+' · '+s.ammo+'　'+s.count+' 架 × '+s.payload+' 弹　延迟 '+s.firingDelay.toFixed(1)+' s　单发 '+fmt(s.damage):
+  dive?s.weapon+' · '+s.ammo+'　'+s.count+' 架 × '+s.payload+' 弹　单发 '+fmt(s.damage):
   s.weapon+' ×'+s.count+'　'+s.torpSpeed+' 节　'+s.arming+' m 解锁　'+(s.torpRange/1000)+' km';
  if(!G.started&&planeMeshes.length){
   if(G.mode!==mode){G.mode=mode;rebuildFormation();}
@@ -55,6 +71,11 @@ function updateLoadout(){
   $('cardSub').textContent='HE 穿深 '+s.penetration+' mm · 中段甲板 '+armor.deck+' mm，优先瞄准两端。';
  }else if(dive&&s.ammo==='AP'&&!armor.inner){
   $('cardSub').textContent='驱逐舰装甲很薄，穿甲弹容易过穿。';
+ }else if(rocket&&s.ammo==='AP'){
+  const ba=beltArmor[$('targetSel').value];
+  if(!ba.citadel)$('cardSub').textContent='AP 火箭对驱逐舰易过穿，建议切换巡洋舰练习垂直侧舷核心区。';
+  else if(ba.belt>s.penetration)$('cardSub').textContent='AP 穿深 '+s.penetration+' mm 低于战列舰主装甲带（'+ba.belt+' mm），适合打上层建筑或巡洋舰。';
+  else $('cardSub').textContent='AP 穿深 '+s.penetration+' mm 可击穿巡洋舰 '+ba.belt+' mm 侧舷核心区，保持 90° 侧舷入射。';
  }
  $('speedSel').options[0].textContent='极速 · '+TARGETS[$('targetSel').value].speed+' 节';
  if(G.paused&&G.started)$('startBtn').textContent=setupChanged()?'重新进场':'继续训练';
@@ -135,7 +156,7 @@ $('startBtn').onclick=resume;
 $('combatBtn').onclick=()=>{
  $('evade').checked=true;$('flak').checked=true;
  if($('rangeSel').value==='0')$('rangeSel').value='5000';
- if(SQUADS[$('modeSel').value].type==='dive')$('approachSel').value='random';
+ if(SQUADS[$('modeSel').value].type!=='torp'&&SQUADS[$('modeSel').value].type)$('approachSel').value='random';
  updateLoadout();
  startPass(false);
 };
@@ -242,10 +263,11 @@ window.addEventListener('keydown',e=>{
  if(!airborne()){
   if(e.target.matches?.('select,input,button,summary'))return;
   if(!e.repeat&&key==='enter')resume();
-  if(!e.repeat&&['2','3'].includes(key)){
-   const mode=key==='2'?lastLoadout.torp:lastLoadout.dive;
+  if(!e.repeat&&['1','2','3'].includes(key)){
+   const fam=key==='1'?'rocket':key==='2'?'torp':'dive';
+   const mode=lastLoadout[fam];
    if($('modeSel').value===mode)startPass();
-   else{$('modeSel').value=mode;updateLoadout();}
+   else selectFamily(fam);
   }
   return;
  }
@@ -280,35 +302,38 @@ function maxYawRate(){
 }
 function updatePlane(dt){
  const s=squad(),k=G.keys;
- const intent=Number(!!(k.a||k.arrowleft))-Number(!!(k.d||k.arrowright));
+ const strafing=G.phase==='strafe';
+ const intent=strafing?0:Number(!!(k.a||k.arrowleft))-Number(!!(k.d||k.arrowright));
  const maxRate=maxYawRate();
  const mouseCap=!isTorp()&&attacking()?.68:1;
- const mouseStep=clamp(G.mouseTurn*(1-Math.exp(-12*dt)),-maxRate*mouseCap*dt,maxRate*mouseCap*dt);
- G.mouseTurn-=mouseStep;
+ const mouseStep=strafing?0:clamp(G.mouseTurn*(1-Math.exp(-12*dt)),-maxRate*mouseCap*dt,maxRate*mouseCap*dt);
+ G.mouseTurn=strafing?0:G.mouseTurn-mouseStep;
  if(Math.abs(G.mouseTurn)<1e-6)G.mouseTurn=0;
- const mouseCmd=clamp(mouseStep/(maxRate*dt),-mouseCap,mouseCap);
+ const mouseCmd=strafing?0:clamp(mouseStep/(maxRate*dt),-mouseCap,mouseCap);
  G.keyRoll=lerp(G.keyRoll||0,intent,1-Math.exp(-dt/(intent?handling.rollIn:handling.rollOut)));
  G.mouseRoll=lerp(G.mouseRoll||0,mouseCmd,1-Math.exp(-dt/(Math.abs(mouseCmd)>.01?handling.rollIn*.85:handling.rollOut*.75)));
- const command=clamp(intent+mouseCmd,-1,1);
+ const command=strafing?0:clamp(intent+mouseCmd,-1,1);
  const tau=command?handling.rollIn:handling.rollOut;
  G.roll=lerp(G.roll,command,1-Math.exp(-dt/tau));
  G.turnInput=G.roll;
- G.yawRate=maxRate*G.roll;
+ G.yawRate=strafing?0:maxRate*G.roll;
  G.heading+=G.yawRate*dt;
  G.bank=lerp(G.bank,-G.roll*(attacking()?.34:.63),1-Math.exp(-dt*10));
  G.cooling=Math.max(0,G.cooling-dt);
- const throttle=Number(!!(k.w||k.arrowup))-Number(!!(k.s||k.arrowdown));
+ const throttle=strafing?0:Number(!!(k.w||k.arrowup))-Number(!!(k.s||k.arrowdown));
  if(G.exhausted&&!throttle&&G.boost>.08)G.exhausted=false;
  const use=G.exhausted?0:throttle;
  if(G.cooling<=0)G.boost=clamp(G.boost+dt*(use?-1/handling.boostSeconds:1/handling.rechargeSeconds),0,1);
  if(G.boost===0)G.exhausted=true;
- const speed=use>0?s.maxSpd:use<0?s.minSpd:s.cruise;
+ const speed=strafing?s.cruise:use>0?s.maxSpd:use<0?s.minSpd:s.cruise;
  const tauSpeed=use>0?handling.acceleration:use<0?handling.braking:handling.returnToCruise;
  G.speedKn=lerp(G.speedKn,speed,1-Math.exp(-dt/tauSpeed));
  const velocity=G.speedKn*s.spdFactor;
  let distance=velocity*dt;
- if(!isTorp()&&attacking()){
+ if(isDive()&&attacking()){
   distance=flyDive(dt,velocity);
+ }else if(isRocket()&&(attacking()||strafing)){
+  distance=flyRocket(dt,velocity);
  }else if(G.phase==='pre'){
   const u=clamp((G.phaseT+dt)/s.preTime,0,1);
   G.alt=lerp(G.diveStart,s.altAttack,smooth01(u));
@@ -316,7 +341,7 @@ function updatePlane(dt){
  else{
   if(!isTorp()){
    const recovery=clamp((G.phaseT+dt)/1.4,0,1);
-   if(G.phase==='run'||G.phase==='result')distance*=lerp(.4,1,smooth01(recovery));
+   if(G.phase==='run'||G.phase==='result')distance*=lerp(isRocket()?.55:.4,1,smooth01(recovery));
    G.pitch=lerp(G.pitch,clamp((G.alt-s.altCruise)*.001,-.32,.2),1-Math.exp(-dt*3.4));
   }
   G.alt=lerp(G.alt,s.altCruise,1-Math.exp(-dt*.62));
@@ -387,9 +412,12 @@ function cameraPose(dt){
   const width=1.31+Math.max(0,shipSpeedKn()-27)*.022;
   let fov=Math.max(attacking()?49:54,Math.min(108,2*Math.atan(width/(2*camera.aspect))*180/Math.PI));
   fov+=(G.speedKn-squad().cruise)*.036;
-  if(!isTorp()){
+  if(isDive()){
    diveCamera(pos,aim,dir,dt,portrait);
    fov=lerp(fov,portrait?66:58,G.diveView);
+  }else if(isRocket()){
+   rocketCamera(pos,aim,dir,dt,portrait);
+   fov=lerp(fov,portrait?58:46,G.diveView);
   }
   if(blend>.001&&G.releaseCenter){
    const forward=fwd(G.releaseHeading);
@@ -404,7 +432,7 @@ function cameraPose(dt){
    eye.y=isTorp()?86+near*21:210;
    const action=followPoint.clone().addScaledVector(forward,isTorp()?95:0);
    action.lerp(G.shipPos,G.phase==='result'?.9:.32);
-   if(!isTorp()){
+   if(isDive()){
     // Hold a steep 3/4 overhead strike view aligned with the dive approach.
     // Recenter gradually on the ship on impact, even on a wide miss.
     const progress=G.phase==='result'?1:clamp(G.phaseT/G.releaseTime,0,1);
@@ -412,6 +440,12 @@ function cameraPose(dt){
     action.copy(G.releaseCenter).lerp(G.shipPos,.2+.8*progress);
     eye.copy(action).addScaledVector(forward,-back);
     eye.y=lerp(Math.max(340,TARGETS[G.shipKey].len*.72),Math.max(275,TARGETS[G.shipKey].len*.64),progress);
+   }else if(isRocket()){
+    const progress=G.phase==='result'?1:clamp(G.phaseT/Math.max(.1,G.releaseTime),0,1);
+    const back=(260+80*progress)*(portrait?1.35:1);
+    action.copy(G.releaseCenter).lerp(G.shipPos,.25+.75*progress);
+    eye.copy(action).addScaledVector(forward,-back);
+    eye.y=lerp(135,165,progress);
    }
    pos.lerp(eye,blend);aim.lerp(action,blend);
    fov=lerp(fov,portrait?65:52,blend);
@@ -469,7 +503,7 @@ function markers(solution){
   const label=d.name+' '+(distance/1000).toFixed(1)+' km';
   $('edge').textContent=dx>0?label+' ▶':'◀ '+label;
  }
- const hint=solution&&$('assist').checked&&attacking()&&!G.freeLook;
+ const hint=solution&&$('assist').checked&&(attacking()||G.phase==='strafe')&&!G.freeLook;
  visible('lead',false);
  if(hint){
   const p=project(solution.target);
@@ -566,9 +600,9 @@ function renderSquadHp(){
  if(tag)tag.textContent='替补 ×'+(G.reserves||0);
 }
 function updateHud(){
- const s=squad(),pre=G.phase==='pre';
+ const s=squad(),pre=G.phase==='pre',strafing=G.phase==='strafe';
  const assisted=$('assist').checked;
- const shot=!isTorp()&&!G.fired?diveSolution():null;
+ const shot=isDive()&&!G.fired?diveSolution():isRocket()&&!G.fired?rocketSolution():null;
  const solution=shot||(isTorp()&&attacking()?intercept():null);
  drawBombSight(shot);
  markers(solution);drawCompass();drawMinimap();renderSquadHp();
@@ -580,7 +614,7 @@ function updateHud(){
  $('boostLabel').textContent=G.cooling?'冷却 '+G.cooling.toFixed(1)+' s':G.exhausted?'松开 W / S 恢复':'引擎 '+Math.round(G.boost*100)+'%';
  $('scoreLine').textContent='伤害 '+fmt(G.totalDamage)+'　命中 '+G.hits+'/'+G.fired;
  $('msg').textContent=G.message;$('msg').style.opacity=G.messageTime>0?'1':'0';
- visible('aimBarWrap',attacking());
+ visible('aimBarWrap',attacking()||strafing);
  const touch=matchMedia('(pointer:coarse)').matches;
  const click=touch?'点击':'左键';
  let title='',timer='',cue='',button='',tone='#e7f7ff';
@@ -588,7 +622,11 @@ function updateHud(){
   title=click+'开始攻击';button='开始攻击';
   cue='A / D 转向 · 鼠标左右微调航向';
   if(touch)cue='拖动微调 · 按住方向键转弯';
-  if(!isTorp()){
+  if(isRocket()){
+   title=click+'进入低空攻击';button='进入攻击';
+   cue=rocketGuidance(shot,assisted,click);
+   if(assisted&&rocketCountdown().seconds>.25)title='巡航 · 调整火箭进场';
+  }else if(isDive()){
    title=s.direct?click+'开始俯冲':click+'开始爬升';
    button=s.direct?'开始俯冲':'开始爬升';
    cue=bombGuidance(shot,assisted,click);
@@ -604,16 +642,27 @@ function updateHud(){
     cue='约 '+Math.ceil(untilDive)+' s 后建议俯冲 · '+click+'可随时开始';
    }else cue='现在进入俯冲 · 保持直飞收窄散布';
   }
+ }else if(strafing){
+  tone='#ff9057';
+  const rem=Math.max(0,s.firingDelay-G.phaseT);
+  title='机枪扫射 · 锁定落点';button='扫射中';
+  timer=rem.toFixed(1)+' s';
+  $('timerFill').style.width=clamp(1-G.phaseT/s.firingDelay,0,1)*100+'%';
+  $('aimFill').style.width='100%';
+  cue=rocketGuidance(shot,assisted,click);
  }else if(attacking()){
   const duration=pre?s.preTime:s.aimTime;
   tone=pre?'#ffda79':'#79ffbc';
   timer=Math.max(0,duration-G.phaseT).toFixed(1)+' s';
-  title=pre?'准备攻击':click+(isTorp()?'投放鱼雷':'投弹');
-  button=pre?'准备中':isTorp()?'投放鱼雷':'投弹';
+  title=pre?'准备攻击':click+(isTorp()?'投放鱼雷':isRocket()?'锁定扫射':'投弹');
+  button=pre?'准备中':isTorp()?'投放鱼雷':isRocket()?'锁定扫射':'投弹';
   $('timerFill').style.width=clamp(1-G.phaseT/duration,0,1)*100+'%';
   $('aimFill').style.width=G.acc*100+'%';
   cue=Math.abs(G.turnInput)>.35?'转向中 · 散布增大':G.acc<.99?'保持直飞 · 瞄准 '+Math.round(G.acc*100)+'%':'散布最小';
-  if(!isTorp()){
+  if(isRocket()){
+   title=pre?'切入扫射航线':click+'扫射齐射 · '+s.ammo;
+   cue=rocketGuidance(shot,assisted,click);
+  }else if(isDive()){
    title=pre?(G.pitch<0?'爬升准备':'进入俯冲'):click+'投弹 · '+s.ammo;
    if(assisted&&tooEarlyToBomb()){
     title='目标仍在攻击区外';tone='#ffce83';
@@ -638,23 +687,26 @@ function updateHud(){
  }else if(G.phase==='run'){
   button='已投放';
   const t=torps[0];
-  title=!t?'炸弹下落':t.state==='fall'?'鱼雷离机':t.armed?'鱼雷已解锁':'鱼雷入水';
+  title=!t?(isRocket()?'火箭齐射':'炸弹下落'):t.state==='fall'?'鱼雷离机':t.armed?'鱼雷已解锁':'鱼雷入水';
   tone=t&&!t.armed?'#ffda79':'#9fffe1';
   cue=t&&!t.armed?'距解锁 '+fmt(s.arming-t.run)+' m':G.following?'投放跟随视角':'编队视角';
   if(t&&t.armed)cue=fmt(t.run)+' m · '+s.torpSpeed+' 节';
-  if(!isTorp()){
+  if(isRocket()){
+   title='火箭齐射';timer=Math.max(0,G.releaseTime-G.phaseT).toFixed(1)+' s';
+   cue=s.weapon+' · '+s.ammo+' ×'+G.fired;
+  }else if(isDive()){
    title='炸弹下落';timer=Math.max(0,G.releaseTime-G.phaseT).toFixed(1)+' s';
    cue=s.weapon+' · '+s.ammo+' ×'+G.fired;
   }
  }else{
   title=G.demo?'即将重复演示':touch?'再练一次':'左键或 Enter 重新进场';
-  button='再练一次';cue=G.report?.lost?'编队全毁 · 蛇形机动避开黑云':G.sinking?'目标击沉':'';
+  button='再练一次';cue=G.report?.lost?'中队全毁 · 蛇形机动避开黑云':G.sinking?'目标击沉':'';
   if(!isTorp()&&!G.sinking&&!G.report?.lost)cue=G.fires.filter(Boolean).length?'目标起火 · 持续伤害中':'落点图 · 舰艏向右';
  }
  $('hud').style.setProperty('--tone',tone);
  $('phaseText').textContent=title;$('timerText').textContent=timer;
  $('cue').textContent=cue;$('attackBtn').textContent=button;
- $('attackBtn').disabled=pre||G.phase==='run';
+ $('attackBtn').disabled=pre||strafing||G.phase==='run';
  if($('btnCool'))$('btnCool').disabled=G.boostUsed||G.phase==='result';
  if($('btnFollow'))$('btnFollow').disabled=!G.fired;
  if(G.demo&&G.phase!=='result')$('phaseText').textContent='直航演示 · '+title;
@@ -664,7 +716,7 @@ function step(dt){
  if(G.time>=G.mouseReadyAt)G.mouseReady=true;
  demoLogic();
  updatePlane(dt);updateShip(dt);updatePhase(dt);
- updateTorps(dt);updateBombs(dt);updateDoT(dt);
+ updateTorps(dt);updateBombs(dt);updateRockets(dt);updateDoT(dt);
  updateAA(dt);updateParticles(dt);
  G.shake*=Math.exp(-dt*3.2);
  fireballs.forEach(f=>{
@@ -706,13 +758,14 @@ window.addEventListener('resize',()=>{
  paint(0);
 });
 if(matchMedia('(pointer:coarse)').matches){
+ $('rocketQuick').textContent='拖动转向 · 点击锁定扫射 · 延迟后齐射　建议横屏';
  $('diveQuick').textContent='拖动转向 · 点击攻击 · 绿框时投弹　建议横屏';
  $('torpQuick').textContent='拖动转向 · 点击攻击 · 变绿后投放　建议横屏';
 }
 // Direct links open the requested briefing without starting the clock.
 const launchOptions=new URLSearchParams(location.search);
-if(launchOptions.get('mode')==='dive'){
- $('modeSel').value=lastLoadout.dive;
+if(launchOptions.get('mode')==='dive'||launchOptions.get('mode')==='rocket'){
+ $('modeSel').value=lastLoadout[launchOptions.get('mode')];
  if(launchOptions.get('range')==='short')$('rangeSel').value='0';
 }
 updateLoadout();resetGame();paint(0);

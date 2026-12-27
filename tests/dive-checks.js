@@ -173,5 +173,40 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  check(!approach.hidden&&!$('approachRow').hidden&&$('diveTab').getAttribute('aria-pressed')==='true','dive menu');
  $('torpTab').click();
  check($('approachRow').hidden&&$('diveGroup').hidden,'torpedo menu');
+ // Attack aircraft (rocket planes): Update 0.10.5 machine-gun strafe delay,
+ // steering lock, AA immunity during strafe, national reticle shapes & AP/HE armor.
+ $('rocketTab').click();
+ check($('rocketTab').getAttribute('aria-pressed')==='true'&&!$('rocketGroup').hidden&&!$('approachRow').hidden,'rocket menu');
+ const hvarS=SQUADS['rk-midway-hvar'],hakS=SQUADS['rk-hakuryu'],mvrS=SQUADS['rk-richthofen'];
+ check(hvarS.minRadius[0]>hvarS.minRadius[1],'USN rocket reticle is horizontal');
+ check(hakS.minRadius[1]>hakS.minRadius[0],'IJN rocket reticle is vertical');
+ setup('rk-richthofen','cross',0,'salem','real');
+ click();advance(mvrS.preTime+.4);
+ const headBefore=G.heading;
+ click();
+ check(G.phase==='strafe'&&!!G.rocketLock,'rocket second click enters machine-gun strafe lock');
+ key('a',true);advance(.6);key('a',false);
+ check(Math.abs(G.heading-headBefore)<1e-6,'steering stays locked during machine-gun strafe');
+ $('flak').checked=true;
+ setup('rk-midway-hvar','cross',5000,'salem','real');
+ click();advance(hvarS.preTime+.2);click();
+ const hpAtStrafe=G.planeHp.slice();
+ advance(1.5);
+ check(G.planeHp.every((h,i)=>h===hpAtStrafe[i]),'planes are immune to AA during machine-gun strafe');
+ $('flak').checked=false;
+ setup('rk-richthofen','cross',0,'salem','real');
+ check(classifyRocket(mvrS,'salem',{long:0,lat:0},0,()=>.9)==='citadel','Richthofen AP rocket citadels broadside Salem');
+ setup('rk-richthofen','bow',0,'salem','real');
+ check(classifyRocket(mvrS,'salem',{long:0,lat:0},0,()=>.9)==='bounce','Richthofen AP rocket ricochets off bow-on Salem');
+ setup('rk-richthofen','cross',0,'shimakaze','real');
+ check(classifyRocket(mvrS,'shimakaze',{long:0,lat:0},0,()=>.9)==='over','Richthofen AP rocket overpens Shimakaze');
+ setup('rk-midway-hvar','cross',5000,'salem','real');setDemo(true);
+ for(let i=0;i<1800&&G.phase!=='result';i++)step(1/60);
+ check(G.phase==='result'&&G.fired===30&&G.hits>0&&G.totalDamage>0,'Midway HVAR rocket salvo resolves with hits');
+ $('evade').checked=true;
+ setup('rk-richthofen','cross',5000,'salem','real');
+ click();advance(mvrS.preTime+.2);click();advance(1.2);
+ check(liveShipSpeedKn()<TARGETS.salem.speed-4,'evading ship brakes hard during machine-gun strafe');
+ $('evade').checked=false;
  approach.value='bow';
 }

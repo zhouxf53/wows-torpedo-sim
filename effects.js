@@ -130,6 +130,25 @@ function playSunkHorn(){
   o.connect(lp);lp.connect(g);g.connect(masterGain);o.start(t);o.stop(t+1.35);
  });
 }
+function playMgBurst(){
+ if(!AC||audioMuted)return;
+ var t=AC.currentTime;
+ var o=AC.createOscillator(),g=AC.createGain();
+ o.type='square';o.frequency.setValueAtTime(185+Math.random()*55,t);
+ o.frequency.exponentialRampToValueAtTime(82,t+0.032);
+ g.gain.setValueAtTime(0.028,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.036);
+ o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+0.04);
+}
+function playRocketSalvo(){
+ if(!AC||audioMuted)return;
+ noiseBurst(0.55,0.14,1900);
+ var t=AC.currentTime;
+ var o=AC.createOscillator(),g=AC.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(340,t);
+ o.frequency.exponentialRampToValueAtTime(95,t+0.48);
+ g.gain.setValueAtTime(0.065,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.50);
+ o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+0.52);
+}
 /* ================= WoWS 风格命中勋带 ================= */
 var RIBBON_META={
  citadel:{label:'核心区',cls:'rb-cit',glyph:'◆'},

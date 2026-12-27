@@ -264,6 +264,7 @@ function drawBombSight(shot){
  visible('diveTape',show&&!preview);
  if(!show)return;
  sight.classList.toggle('preview',preview);
+ sight.classList.toggle('locked',!!shot.locked);
  const point=(x,z)=>project(shot.center.clone().addScaledVector(shot.right,x).addScaledVector(shot.dir,z));
  function ellipse(scale){
   let path='';
@@ -282,9 +283,15 @@ function drawBombSight(shot){
  $('crosshair').setAttribute('d',outline?
   'M'+(p.x-13)+' '+p.y+'h9m8 0h9M'+p.x+' '+(p.y-13)+'v9m0 8v9':'');
  const degrees=Math.round(G.pitch*180/Math.PI);
- $('pitchValue').textContent=(degrees<0?'爬升 ':'俯冲 ')+Math.abs(degrees)+'°';
- $('fallValue').textContent=G.phase==='pre'?'高度 '+fmt(G.alt)+' m':
-  '落弹 '+shot.fall.toFixed(1)+' s · 入射 '+Math.round(shot.impactAngle)+'°';
+ if(isRocket()){
+  $('pitchValue').textContent=shot.locked?'扫射锁定':(squad().ammo+' 火箭');
+  $('fallValue').textContent=shot.locked?'齐射倒计时 '+Math.max(0,squad().firingDelay-G.phaseT).toFixed(1)+' s':
+   '延迟 '+squad().firingDelay.toFixed(1)+' s · 高度 '+fmt(G.alt)+' m';
+ }else{
+  $('pitchValue').textContent=(degrees<0?'爬升 ':'俯冲 ')+Math.abs(degrees)+'°';
+  $('fallValue').textContent=G.phase==='pre'?'高度 '+fmt(G.alt)+' m':
+   '落弹 '+shot.fall.toFixed(1)+' s · 入射 '+Math.round(shot.impactAngle)+'°';
+ }
 }
 
 // The camera follows the diving squadron from close behind and above at a steep

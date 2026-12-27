@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>舰载机训练场 · Torpedo Run</title>
-<link rel="stylesheet" href="style.css?v=flak3">
+<link rel="stylesheet" href="style.css?v=rk1">
 </head>
 <body class="briefing">
 <div id="game"></div>
@@ -61,6 +61,7 @@
   <p id="cardSub">控制进场航线，选择俯冲和投放时机。</p>
   <div id="training">
    <div id="family" role="group" aria-label="训练类型">
+    <button id="rocketTab" aria-pressed="false"><kbd>1</kbd> 攻击机</button>
     <button id="torpTab" aria-pressed="true"><kbd>2</kbd> 鱼雷机</button>
     <button id="diveTab" aria-pressed="false"><kbd>3</kbd> 俯冲轰炸机</button>
    </div>
@@ -86,6 +87,14 @@
      <option value="tb-malta-fixed">马耳他 · Blackburn 火把 · 4雷</option>
      <option value="tb-ocean-fixed">海洋 · Westland 飞龙 · 3雷</option></optgroup>
     <optgroup label="泛美"><option value="tb-independencia-fixed">独立 · BTD 毁灭者 · 8雷</option></optgroup>
+    <optgroup id="rocketGroup" label="攻击机 · 火箭弹" hidden>
+     <option value="rk-midway-hvar">中途岛 · F8F 熊猫 · HVAR HE ×30</option>
+     <option value="rk-midway-tim">中途岛 · F8F 熊猫 · 小蒂姆 HE ×9</option>
+     <option value="rk-richthofen">里希特霍芬 · Me 155G · AP ×12</option>
+     <option value="rk-hakuryu">白龙 · A8M 陆风 · HE ×18</option>
+     <option value="rk-audacious">大胆 · 飞龙 · HE ×36</option>
+     <option value="rk-nakhimov">纳希莫夫 · 拉-9 · S-21 HE ×32</option>
+    </optgroup>
     <optgroup id="diveGroup" label="俯冲轰炸机" hidden>
      <option value="db-midway">中途岛 · BTD 毁灭者 · HE ×6</option>
      <option value="db-lexington">列克星敦 · SB2C 地狱俯冲者 · HE ×6</option>
@@ -118,6 +127,7 @@
     <p>开始训练后鼠标自动锁定在画面上（Esc 释放，M 切换锁定），左右移动微调航向、可以一直螺旋转向；按住 A / D 大幅转向。按住右键环视，松开回正。按住 W / S 加速或减速，减速可缩小转弯半径。松开恢复巡航。R 使用发动机冷却。</p>
     <p id="torpHelp">保持巡航并提前对准航线，自行左键开始俯冲，黄标准备，绿标可投。保持直飞收窄散布，再次左键投放。鱼雷越过黄线才能造成伤害。◇ 按目标当前航向估算提前点。</p>
     <p id="bombHelp" hidden>沿舰体纵轴进场。左键进入攻击，美日机先爬升，德国航母机从高空直接俯冲。支持螺旋投弹：爬升期可按 S 减速配合 A / D 大幅转向，绿框后松开 A / D、用鼠标持续微调可一边弧线跟踪一边继续缩圈。白菱形标出预计命中时的舰心。开启“目标机动”后，靶舰一发现编队即主动转向变速规避。</p>
+    <p id="rocketHelp" hidden>左键进入低空攻击，直飞收窄散布，绿框后再次左键触发机枪扫射并锁定落点。扫射期间航向锁定且免受防空伤害，扫射倒计时结束后齐射火箭。美/德/苏横向椭圆宜从侧舷进场（德系 AP 垂直侧舷可出巡洋核心），日/英纵向椭圆宜从舰艏或舰艉进场。</p>
     <p>F 返航，Enter 重新进场，Esc 暂停。手机可拖动转向。演示时可随时转向接管。</p>
    </details>
   </div>
@@ -125,6 +135,7 @@
   <div id="briefStats" hidden></div>
   <div class="quick" id="torpQuick"><svg><use href="#mouse"/></svg> 左键进入攻击　<span></span>　准星变绿　<span></span>　再次左键投放</div>
   <div class="quick" id="diveQuick" hidden>沿舰艏或舰艉进场　<span></span>　左键攻击　<span></span>　绿框时投弹</div>
+  <div class="quick" id="rocketQuick" hidden>提前量拉足　<span></span>　左键扫射锁定　<span></span>　延迟后齐射火箭</div>
  </div>
 </main>
 <div id="err" role="alert"></div>
@@ -135,10 +146,11 @@
 <script src="assets/salem.js"></script>
 <script src="assets/shimakaze.js"></script>
 <script src="world.js?v=dive1"></script>
-<script src="models.js?v=ships2"></script>
-<script src="effects.js?v=flak2"></script>
-<script src="dive.js?v=flak3"></script>
-<script src="game.js?v=flak5"></script>
-<script src="flight.js?v=flak3"></script>
+<script src="models.js?v=rk1"></script>
+<script src="effects.js?v=rk1"></script>
+<script src="dive.js?v=rk1"></script>
+<script src="rocket.js?v=rk1"></script>
+<script src="game.js?v=rk1"></script>
+<script src="flight.js?v=rk1"></script>
 </body>
 </html>

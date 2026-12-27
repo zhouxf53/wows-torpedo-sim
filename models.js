@@ -622,7 +622,19 @@ function buildPlane(mode){
 
  /* 挂载 */
  var payload=new THREE.Group();payload.position.set(0,-fusR-0.41,0.4);g.add(payload);
- if(profile.type!=='dive'){
+ if(profile.type==='rocket'){
+  var rails=Math.min(6,Math.max(2,Math.ceil(profile.payload/2)*2));
+  for(var ri=0;ri<rails;ri++){
+   var rSide=ri%2===0?-1:1,rSlot=Math.floor(ri/2);
+   var rkt=new THREE.Group();
+   rkt.position.set(rSide*(2.3+rSlot*.75),fusR*.72,.35);
+   var rb=cyl(.13,.15,2.4,std(profile.ammo==='AP'?0x586875:0x4a5748,.45,.55),0,0,0,8);
+   rb.rotation.x=Math.PI/2;rkt.add(rb);
+   var tip=new THREE.Mesh(new THREE.ConeGeometry(.15,.48,8),std(profile.ammo==='AP'?0xd2a858:0xb84030,.4,.5));
+   tip.rotation.x=Math.PI/2;tip.position.z=1.42;rkt.add(tip);
+   payload.add(rkt);
+  }
+ }else if(profile.type!=='dive'){
   var torpBody=cyl(0.52,0.52,7.6,std(0x707c80,0.4,0.7),0,0,0,14);torpBody.rotation.x=Math.PI/2;payload.add(torpBody);
   var torpNose=new THREE.Mesh(new THREE.SphereGeometry(0.52,14,10),std(0x9aa4a6,0.35,0.75));
   torpNose.position.z=3.8;payload.add(torpNose);

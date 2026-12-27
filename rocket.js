@@ -1,0 +1,382 @@
+'use strict';
+
+// Attack aircraft (rocket planes) from data/tier-x-carriers.json + Update 0.10.5
+// machine-gun strafe delay mechanics. Horizontal vs. vertical reticle orientation
+// follows national dispersion rules (US/DE/RU wide broadside; JP/UK long axial).
+const rocketBase={
+ type:'rocket',nation:'us',ammo:'HE',count:3,payload:10,spdFactor:4,
+ altCruise:145,altAttack:62,hop:0,preTime:1.5,aimTime:5.5,steadyTime:3.2,
+ releaseAt:3.8,turnRate:11,strafeSpeedFactor:.36,standOff:460,flightTime:.40,
+ firingDelay:3.5,minRadius:[108,34],maxRadius:[215,76],horizontal:true
+};
+Object.assign(SQUADS,{
+ 'rk-midway-hvar':{...rocketBase,carrier:'中途岛',name:'F8F 熊猫',nation:'us',ammo:'HE',
+  hp:1590,cruise:176,minSpd:136,maxSpd:216,count:3,payload:10,weapon:'HVAR 127 mm',
+  damage:2000,penetration:33,burn:7,firingDelay:3.5,preTime:1.5,steadyTime:3.1,releaseAt:3.6,
+  strafeSpeedFactor:.34,minRadius:[108,34],maxRadius:[215,76],horizontal:true},
+ 'rk-midway-tim':{...rocketBase,carrier:'中途岛',name:'F8F 熊猫 · 小蒂姆',nation:'us',ammo:'HE',
+  hp:1660,cruise:176,minSpd:136,maxSpd:216,count:3,payload:3,weapon:'Tiny Tim',
+  damage:5400,penetration:68,burn:33,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
+  hop:64,altAttack:68,strafeSpeedFactor:.27,minRadius:[98,38],maxRadius:[195,80],horizontal:true},
+ 'rk-richthofen':{...rocketBase,carrier:'里希特霍芬',name:'Me 155G',nation:'de',ammo:'AP',
+  hp:1440,cruise:172,minSpd:132,maxSpd:212,count:3,payload:4,weapon:'Panzerbrechend 2',
+  damage:3100,penetration:277,threshold:25,firingDelay:1.5,preTime:1.2,steadyTime:2.5,releaseAt:3.0,
+  strafeSpeedFactor:.42,minRadius:[94,30],maxRadius:[192,68],horizontal:true},
+ 'rk-hakuryu':{...rocketBase,carrier:'白龙',name:'A8M 陆风',nation:'jp',ammo:'HE',
+  hp:1510,cruise:165,minSpd:125,maxSpd:205,count:3,payload:6,weapon:'Type 5 No. 6 Mk. 9',
+  damage:3150,penetration:30,burn:14,firingDelay:4.0,preTime:1.6,steadyTime:3.2,releaseAt:3.8,
+  strafeSpeedFactor:.32,minRadius:[38,106],maxRadius:[86,206],horizontal:false},
+ 'rk-audacious':{...rocketBase,carrier:'大胆',name:'飞龙',nation:'uk',ammo:'HE',
+  hp:2280,cruise:140,minSpd:108,maxSpd:180,count:3,payload:12,weapon:'RP-3 60 lb',
+  damage:2350,penetration:28,burn:9,firingDelay:3.0,preTime:1.5,steadyTime:3.0,releaseAt:3.6,
+  strafeSpeedFactor:.38,minRadius:[44,118],maxRadius:[96,224],horizontal:false},
+ 'rk-nakhimov':{...rocketBase,carrier:'纳希莫夫',name:'拉-9',nation:'su',ammo:'HE',
+  hp:1090,cruise:168,minSpd:128,maxSpd:208,count:8,payload:4,weapon:'S-21',
+  damage:4050,penetration:40,burn:22,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
+  strafeSpeedFactor:.27,minRadius:[120,40],maxRadius:[230,84],horizontal:true}
+});
+
+const beltArmor={
+ yamato:{belt:410,upper:57,ends:32,super:19,citadel:true},
+ salem:{belt:152,upper:30,ends:27,super:19,citadel:true},
+ shimakaze:{belt:19,upper:19,ends:19,super:13,citadel:false}
+};
+
+function rocketAttackSpeedFactor(s){return .62;}
+function rocketStrafeDistance(s,speed){return speed*s.strafeSpeedFactor*s.firingDelay+s.standOff;}
+function rocketTravelTo(s,t){
+ // Smooth speed compression from 1.0x cruise down to rocketAttackSpeedFactor during preTime.
+ const low=rocketAttackSpeedFactor(s);
+ return t-(1-low)*rampArea(t,s.preTime);
+}
+function rocketPath(s,t,initial=s.altCruise){
+ const low=rocketAttackSpeedFactor(s);
+ const u=clamp(t/s.preTime,0,1);
+ const speed=1-(1-low)*smooth01(u);
+ const travel=rocketTravelTo(s,t);
+ let altitude;
+ if(s.hop>0&&t<s.preTime){
+  // Tiny Tim rockets perform a brief climb hop before settling into the strafe glide.
+  const crest=s.preTime*.42;
+  if(t<crest)altitude=lerp(initial,initial+s.hop,smooth01(t/crest));
+  else altitude=lerp(initial+s.hop,s.altAttack,smooth01((t-crest)/(s.preTime-crest)));
+ }else{
+  altitude=lerp(initial,s.altAttack,smooth01(u));
+ }
+ return {altitude,speed,travel};
+}
+function plannedRocket(s,speed){
+ const travel=rocketTravelTo(s,s.releaseAt)*speed;
+ const sightDist=rocketStrafeDistance(s,speed);
+ return {distance:travel+sightDist,seconds:s.releaseAt+s.firingDelay+s.flightTime};
+}
+function setupRocketPass(range){
+ const s=squad(),speed=s.cruise*s.spdFactor;
+ G.approach=$('approachSel').value;
+ const fixed={bow:Math.PI,stern:0,cross:-Math.PI/2};
+ G.shipHeading=G.approach==='random'?(Math.random()*Math.PI*2-Math.PI):fixed[G.approach];
+ const targetSpeed=fwd(G.shipHeading).multiplyScalar(shipSpeedKn()*KNOT);
+ const planned=plannedRocket(s,speed);
+ const r=fwd(0).multiplyScalar(planned.distance).addScaledVector(targetSpeed,-planned.seconds);
+ const v=fwd(0).multiplyScalar(speed).sub(targetSpeed);
+ const a=v.lengthSq(),b=r.dot(v),c=r.lengthSq()-range*range;
+ G.demoDive=range?Math.max(0,(-b+Math.sqrt(Math.max(0,b*b-a*c)))/a):1.4;
+ G.demoRelease=G.demoDive+s.releaseAt;
+ G.planePos.set(0,G.alt,-(planned.distance+speed*G.demoDive));
+ G.shipPos.copy(targetSpeed).multiplyScalar(-(planned.seconds+G.demoDive));
+ G.initialDistance=G.shipPos.clone().sub(G.planePos).setY(0).length();
+ G.boundary=Math.max(5200,G.initialDistance*1.25+2000,Math.abs(G.planePos.z)+1800);
+ G.rocketLock=null;
+ G.mgTimer=0;
+}
+function flyRocket(dt,speed){
+ const s=squad();
+ if(G.phase==='strafe'){
+  // Locked straight glide during Update 0.10.5 machine-gun delay.
+  G.alt=lerp(G.alt,s.altAttack,1-Math.exp(-dt*6));
+  G.pitch=lerp(G.pitch,.09,1-Math.exp(-dt*8));
+  return speed*s.strafeSpeedFactor*dt;
+ }
+ const t=diveTime();
+ const prev=rocketPath(s,t,G.diveStart);
+ const next=rocketPath(s,t+dt,G.diveStart);
+ G.alt=next.altitude;
+ const dy=next.altitude-prev.altitude;
+ const dx=Math.max(1,speed*(next.travel-prev.travel));
+ G.pitch=clamp(Math.atan2(-dy,dx),-.26,.28);
+ return speed*(next.travel-prev.travel);
+}
+function focusRocket(dt){
+ const s=squad();
+ const keyTurn=Math.abs(G.keyRoll||0);
+ const mouseTurn=Math.abs(G.mouseRoll||0);
+ // Smooth tracking narrows the rocket ellipse; hard A/D turns bloom it.
+ const penalty=.65*keyTurn+.14*Math.max(0,mouseTurn-.45);
+ G.focus=clamp(G.focus+dt*(1/s.steadyTime-penalty),0,1);
+ G.acc=G.focus;
+}
+function rocketCountdown(){
+ const s=squad(),speed=G.speedKn*s.spdFactor;
+ const planned=plannedRocket(s,speed),dir=fwd(G.heading);
+ const v=fwd(G.shipHeading).multiplyScalar(liveShipSpeedKn()*KNOT);
+ const delta=G.shipPos.clone().sub(G.planePos).setY(0)
+  .addScaledVector(v,planned.seconds).addScaledVector(dir,-planned.distance);
+ const closing=dir.clone().multiplyScalar(speed).sub(v);
+ const seconds=delta.dot(closing)/closing.lengthSq();
+ return {seconds,cross:delta.addScaledVector(closing,-seconds).dot(lateral(G.heading))};
+}
+function rocketSolution(){
+ if(G.phase==='strafe'&&G.rocketLock){
+  const lock=G.rocketLock;
+  const rem=Math.max(0,squad().firingDelay-G.phaseT)+squad().flightTime;
+  const target=G.shipPos.clone().addScaledVector(fwd(G.shipHeading),liveShipSpeedKn()*KNOT*rem).setY(deckHeight());
+  const delta=target.clone().sub(lock.center);
+  return {...lock,target,fall:rem,cross:delta.dot(lock.right),along:delta.dot(lock.dir),
+   lead:liveShipSpeedKn()*KNOT*rem,locked:true};
+ }
+ const s=squad(),speed=G.speedKn*s.spdFactor,dir=fwd(G.heading),right=lateral(G.heading);
+ const active=attacking(),t=active?diveTime():0;
+ const release=active?Math.max(s.preTime,t):s.releaseAt;
+ const untilFire=(release-t)+s.firingDelay+s.flightTime;
+ const preDist=(rocketTravelTo(s,release)-rocketTravelTo(s,t))*speed;
+ const distance=preDist+rocketStrafeDistance(s,speed);
+ const center=G.planePos.clone().addScaledVector(dir,distance).setY(deckHeight());
+ const target=G.shipPos.clone().addScaledVector(fwd(G.shipHeading),liveShipSpeedKn()*KNOT*untilFire).setY(deckHeight());
+ const delta=target.clone().sub(center);
+ const [width,length]=s.minRadius.map((r,i)=>lerp(s.maxRadius[i],r,G.acc));
+ const impactAngle=Math.atan2(s.altAttack,s.standOff)*180/Math.PI;
+ return {center,target,dir,right,width,length,distance,fall:s.firingDelay+s.flightTime,
+  impactAngle,cross:delta.dot(right),along:delta.dot(dir),
+  lead:liveShipSpeedKn()*KNOT*(s.firingDelay+s.flightTime),locked:false};
+}
+function startRocketStrafe(){
+ const s=squad(),shot=rocketSolution();
+ const alive=planeMeshes.filter((_,i)=>!G.planeHp||G.planeHp[i]>0);
+ if(!alive.length)return;
+ // Lock the aiming ellipse onto the exact water point; steering locks & planes gain AA immunity.
+ G.rocketLock={
+  center:shot.center.clone(),dir:shot.dir.clone(),right:shot.right.clone(),
+  width:shot.width,length:shot.length,distance:shot.distance,
+  impactAngle:shot.impactAngle,accuracy:G.acc,heading:G.heading,
+  speed:G.speedKn*s.spdFactor
+ };
+ G.phase='strafe';G.phaseT=0;G.mgTimer=0;G.messageTime=0;
+ G.roll=0;G.keyRoll=0;G.mouseRoll=0;G.mouseTurn=0;G.turnInput=0;G.yawRate=0;
+ showMsg('机枪扫射锁定 · '+s.firingDelay.toFixed(1)+' s 后齐射火箭',Math.min(1.5,s.firingDelay));
+ beep(780,.10,'sawtooth',.04);
+}
+function updateRocketStrafe(dt){
+ const s=squad(),lock=G.rocketLock;
+ if(!lock)return;
+ G.mgTimer-=dt;
+ if(G.mgTimer<=0){
+  G.mgTimer=.065;
+  const alive=planeMeshes.filter((_,i)=>!G.planeHp||G.planeHp[i]>0);
+  for(const plane of alive){
+   for(const side of [-1,1]){
+    const from=plane.localToWorld(new THREE.Vector3(side*2.6,-.3,4.2));
+    const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());
+    const hit=lock.center.clone()
+     .addScaledVector(lock.right,Math.sin(a)*r*lock.width*.92)
+     .addScaledVector(lock.dir,Math.cos(a)*r*lock.length*.92)
+     .setY(1.2);
+    const vel=hit.clone().sub(from);
+    const tFly=clamp(vel.length()/1600,.12,.38);
+    vel.multiplyScalar(1/tFly);
+    spawnP(from.x,from.y,from.z,vel.x,vel.y,vel.z,tFly,1,.88,.34,0);
+    if(Math.random()<.45)spawnP(hit.x,1.5,hit.z,(Math.random()-.5)*10,22+Math.random()*16,(Math.random()-.5)*10,.32,.9,.96,1,52);
+   }
+  }
+  if(typeof playMgBurst==='function')playMgBurst();
+ }
+ if(G.phaseT+1e-8>=s.firingDelay)launchRockets();
+}
+function sampleRocket(lock,s,random=Math.random){
+ const a=random()*2*Math.PI;
+ // Rockets cluster more evenly across the inner 75% of the ellipse than HE bombs.
+ const r=random()**(s.ammo==='AP'?.58:.52);
+ return lock.center.clone().addScaledVector(lock.dir,Math.cos(a)*r*lock.length)
+  .addScaledVector(lock.right,Math.sin(a)*r*lock.width);
+}
+function launchRockets(){
+ const s=squad(),lock=G.rocketLock;
+ const alive=planeMeshes.filter((_,i)=>!G.planeHp||G.planeHp[i]>0);
+ if(!alive.length||!lock)return;
+ const total=alive.length*s.payload;
+ const volley={total,hits:0,damage:0,fires:0,citadels:0,impacts:[],shot:{...lock,fall:s.flightTime},
+  height:G.alt,heading:lock.heading,accuracy:lock.accuracy,releaseTime:G.time,isRocket:true};
+ G.releaseHeading=lock.heading;
+ G.releaseCenter=lock.center.clone();
+ G.releaseTime=s.flightTime;
+ G.fired=total;
+ G.following=$('follow').checked;
+ alive.forEach(plane=>{
+  const rack=plane.userData.payload;
+  for(let i=0;i<s.payload;i++){
+   const wingSide=i%2===0?-1:1;
+   const slot=Math.floor(i/2);
+   const start=plane.localToWorld(new THREE.Vector3(wingSide*(2.4+slot*.55),-1.1,.8));
+   const end=sampleRocket(lock,s);
+   const grp=new THREE.Group();
+   const body=cyl(.24,.28,3.2,std(s.ammo==='AP'?0x566470:0x4b564a,.45,.55),0,0,0,8);
+   body.rotation.x=Math.PI/2;grp.add(body);
+   const flame=new THREE.Mesh(new THREE.SphereGeometry(.62,6,6),
+    new THREE.MeshBasicMaterial({color:0xff9c38}));
+   flame.position.z=-1.8;grp.add(flame);
+   grp.position.copy(start);
+   grp.lookAt(end);
+   scene.add(grp);
+   rockets.push({start,end,mesh:grp,pos:start.clone(),elapsed:0,flight:s.flightTime*(.88+Math.random()*.24),volley});
+  }
+  rack.visible=false;
+ });
+ G.phase='run';G.phaseT=0;G.messageTime=0;
+ if(typeof playRocketSalvo==='function')playRocketSalvo();
+ else noiseBurst(.35,.09,900);
+}
+function classifyRocket(s,key,loc,heading,random=Math.random){
+ const d=TARGETS[key],armor=beltArmor[key];
+ const station=loc.long/d.len+.5;
+ // Shallow rocket trajectory projects the hull & superstructure profile slightly wider.
+ const halfBeam=d.beam*.5*hullProfile(station)+(station>.14&&station<.86?7:2);
+ if(station<0||station>1||Math.abs(loc.lat)>halfBeam)return 'miss';
+ const midship=Math.abs(loc.long)<d.len*.30;
+ const superHit=midship&&Math.abs(loc.lat)<d.beam*.32&&random()<.42;
+ if(s.ammo==='HE'){
+  const plate=superHit?armor.super:midship?armor.upper:armor.ends;
+  return s.penetration>=plate?'pen':'shatter';
+ }
+ // AP rockets: horizontal angle vs. the ship's side belt determines ricochet & citadel.
+ const sinAngle=Math.abs(Math.sin(heading-G.shipHeading));
+ if(sinAngle<.48)return 'bounce'; // acute < ~29° angle ricochets
+ if(superHit)return armor.super/sinAngle<s.threshold?'over':'pen';
+ if(!armor.citadel)return armor.belt/sinAngle<s.threshold?'over':'pen';
+ const citadelZone=Math.abs(loc.long)<d.len*.27&&Math.abs(loc.lat)<d.beam*.42;
+ if(citadelZone){
+  const effBelt=armor.belt/sinAngle;
+  if(effBelt<=s.penetration&&effBelt>=s.threshold)return 'citadel';
+  if(effBelt>s.penetration)return 'shatter';
+ }
+ const sidePlate=midship?armor.upper:armor.ends;
+ const eff=sidePlate/sinAngle;
+ if(eff>s.penetration)return 'shatter';
+ if(eff<s.threshold)return 'over';
+ return 'pen';
+}
+function impactRocket(r){
+ const v=r.volley,s=squad(),loc=shipLocal(r.end);
+ const kind=classifyRocket(s,G.shipKey,loc,v.heading);
+ v.impacts.push({...loc,kind});
+ if(kind==='miss'){
+  if(Math.random()<.55)burst(r.end.clone().setY(.4),18,18,.8,[.9,.97,1],38,1.5);
+ }else{
+  v.hits++;G.hits++;
+  if(kind==='citadel')v.citadels++;
+  addRibbon(kind,1);
+  const ratio=bombResults[kind][1];
+  const damage=Math.round(s.damage*ratio);
+  if(damage>0&&G.shipHp>0){
+   const before=G.shipHp;
+   damageShip(damage,r.end,null,false);
+   v.damage+=before-G.shipHp;
+  }
+  if(s.ammo==='HE'&&G.shipHp>0&&Math.random()<s.burn*.005005){
+   const zone=clamp(Math.floor((loc.long/TARGETS[G.shipKey].len+.5)*4),0,3);
+   if(!G.fires[zone]){
+    G.fires[zone]=G.shipKey==='yamato'?60:30;
+    v.fires++;
+    addRibbon('fire',1);
+   }
+  }
+  if(kind==='citadel'||Math.random()<.5){
+   burst(r.end,kind==='citadel'?55:24,kind==='citadel'?32:22,.9,[1,.6,.22],24,1);
+   fireball(r.end,kind==='citadel'?64:damage?38:18);
+  }
+ }
+ if(v.impacts.length===v.total){
+  G.shake=reduced?0:v.citadels?.52:v.hits?.32:.06;
+  if(v.citadels)playCitadelSound();
+  else noiseBurst(.52,.12,v.hits?440:780);
+  G.phase='result';G.phaseT=0;
+  if(v.damage>0)spawnDmg(v.shot.center.clone().setY(deckHeight()+26),(v.citadels?'核心区 ':'')+'−'+fmt(v.damage),'');
+  G.report=v;
+  showRocketReport(v);
+  if(typeof recordSessionResult==='function')recordSessionResult(v);
+ }
+}
+function updateRockets(dt){
+ for(let i=rockets.length-1;i>=0;i--){
+  const r=rockets[i];
+  r.elapsed+=dt;
+  const u=clamp(r.elapsed/r.flight,0,1);
+  r.pos.lerpVectors(r.start,r.end,u);
+  r.pos.y+=Math.sin(u*Math.PI)*3.5;
+  r.mesh.position.copy(r.pos);
+  if(Math.random()<.65)spawnP(r.pos.x,r.pos.y,r.pos.z,(Math.random()-.5)*4,2,(Math.random()-.5)*4,.32,1,.78,.42,-2);
+  if(u===1){
+   impactRocket(r);
+   removeWeapon(r);rockets.splice(i,1);
+  }
+ }
+}
+function showRocketReport(v){
+ showBombReport(v);
+ const s=squad(),ship=TARGETS[G.shipKey],counts={};
+ for(const p of v.impacts)counts[p.kind]=(counts[p.kind]||0)+1;
+ const center=shipLocal(v.shot.center);
+ const broadside=Math.abs(Math.sin(v.heading-G.shipHeading));
+ let advice;
+ if(counts.bounce)advice='入射角过小发生跳弹 · AP 火箭需垂直侧舷攻击';
+ else if(counts.over&&G.shipKey==='shimakaze')advice='驱逐舰薄甲易过穿 · 改用 HE 火箭更有效';
+ else if(counts.shatter&&s.ammo==='AP'&&G.shipKey==='yamato')advice='战列舰主装甲带过厚 · 瞄准上层建筑或改打巡洋舰';
+ else if(Math.abs(center.long)>ship.len*.28)advice='提前量偏'+(center.long>0?'前':'后')+' '+fmt(Math.abs(center.long))+' m · 留意 '+s.firingDelay+' s 扫射延迟';
+ else if(s.horizontal&&broadside<.55)advice='横向准星优先从侧舷进场以覆盖舰身';
+ else if(!s.horizontal&&broadside>.55)advice='纵向准星优先从舰艏或舰艉进场';
+ else if(v.accuracy<.75)advice='中心已对准 · 下次尽量直飞缩圈再扫射';
+ else advice='提前量与角度准确 · '+s.weapon+' 覆盖良好';
+ v.feedback=advice;
+ $('impactAdvice').textContent=advice+' · 扫射延迟 '+s.firingDelay.toFixed(1)+' s';
+}
+function rocketCamera(pos,aim,dir,dt,portrait){
+ const active=attacking()||G.phase==='strafe';
+ const zoom=active&&!G.freeLook?1:0;
+ G.diveView=lerp(G.diveView,zoom,1-Math.exp(-dt*8));
+ if(G.diveView>.001&&!G.freeLook){
+  const back=(portrait?132:88);
+  const eye=G.planePos.clone().addScaledVector(dir,-back);
+  eye.y+=portrait?48:34;
+  const look=G.planePos.clone().addScaledVector(dir,520);
+  look.y=Math.max(deckHeight(),G.alt-62);
+  pos.lerp(eye,G.diveView);
+  aim.lerp(look,G.diveView);
+ }
+}
+function rocketGuidance(shot,assisted,click){
+ const s=squad();
+ if(G.phase==='strafe'){
+  const rem=Math.max(0,s.firingDelay-G.phaseT);
+  return '机枪扫射指示落点 · 航向锁定 · 免受防空伤害（'+rem.toFixed(1)+' s）';
+ }
+ if(G.phase==='cruise'){
+  const orient=s.horizontal?'横向准星 · 推荐侧舷进场':'纵向准星 · 推荐舰艏/舰艉进场';
+  if(!assisted)return click+'进入攻击 · '+orient;
+  const timing=rocketCountdown();
+  if(timing.seconds< -.25)return '已越过建议攻击点 · 重新调整航线';
+  if(Math.abs(timing.cross)>TARGETS[G.shipKey].beam*.8){
+   return (timing.cross>0?'向左':'向右')+'修正航线 · 横向偏差 '+fmt(Math.abs(timing.cross))+' m';
+  }
+  return timing.seconds>.25?'约 '+timing.seconds.toFixed(1)+' s 后进入攻击 · '+orient:'现在'+click+'开始攻击';
+ }
+ if(G.phase==='pre')return (s.hop?'爬升切入':'压低高度进入扫射航线')+' · 瞄准 '+fmt(G.acc*100)+'%';
+ if(G.phase!=='aim')return '';
+ if(!assisted)return '瞄准 '+fmt(G.acc*100)+'% · 按'+click+'开始 '+s.firingDelay.toFixed(1)+' s 机枪扫射';
+ const across=Math.abs(shot.cross),along=Math.abs(shot.along);
+ const hull=TARGETS[G.shipKey];
+ if(across>Math.max(shot.width*.62,hull.beam*.55)){
+  return (shot.cross>0?'向左':'向右')+'微调 '+fmt(across)+' m · 对准白色提前点';
+ }
+ if(along>Math.max(shot.length*.62,55))return shot.along>0?'提前点偏远 · 继续接近目标':'落点偏远 · 已越过提前点';
+ if(s.ammo==='AP'&&Math.abs(Math.sin(G.heading-G.shipHeading))<.55)return '入射角偏小 · 尽量从侧舷 90° 打击核心区';
+ if(G.acc<.55&&G.phaseT<s.aimTime*.55)return '保持直飞缩圈 · 等待绿色准星收束';
+ return '现在'+click+'锁定扫射 · 目标将在 '+s.firingDelay.toFixed(1)+' s 内前移 '+fmt(shot.lead)+' m';
+}

@@ -162,6 +162,10 @@ kbd{font:600 12px system-ui;background:#10283da6;border:1px solid #c4deee80;padd
 #crosshair{stroke:#fff;stroke-width:1.8;fill:none}
 #bombSight.preview{opacity:.68}
 #bombSight.preview #spreadArea{stroke-width:1.6;stroke-dasharray:7 5;fill-opacity:.035}
+#bombSight.locked #spreadArea{fill:#ff6e3a29;stroke:#ff7a45;stroke-width:3;animation:lockPulse .36s infinite alternate}
+#bombSight.locked #spreadInner{stroke:#ffd06c99}
+#bombSight.locked #crosshair{stroke:#ffd06c}
+@keyframes lockPulse{from{stroke-opacity:.74}to{stroke-opacity:1}}
 #diveTape{display:none;left:26px;top:39%;border-left:2px solid var(--tone);padding:6px 16px 6px 10px;background:linear-gradient(90deg,#001a30ac,transparent);line-height:1.55}
 #diveTape b{color:var(--tone);font-size:17px}
 #fallValue{display:block;font-size:13px}

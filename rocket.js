@@ -3,7 +3,7 @@
 // Attack aircraft (rocket planes): stats, outer/inner reticle ellipses, inner %
 // and ripple trail from live GameParams via ShipTool (semi-axis = salvoSize * 15 m).
 const rocketBase={
- type:'rocket',nation:'us',ammo:'HE',count:3,squadSize:9,payload:10,spdFactor:4,
+ type:'rocket',nation:'us',ammo:'HE',count:3,squadSize:9,payload:10,spdFactor:2.6854,
  altCruise:285,altAttack:310,altStrafeEnd:215,hop:0,preTime:1.5,aimTime:5.5,steadyTime:3.2,
  releaseAt:3.8,turnRate:11,strafeSpeedFactor:.18,standOff:260,flightTime:.38,
  firingDelay:3.5,minRadius:[57.5,34.5],innerRadius:[40.1,24.0],maxRadius:[135,88],

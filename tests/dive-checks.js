@@ -252,5 +252,11 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse',button:2}));
  for(let i=0;i<48;i++)cameraPose(1/60);
  check(!G.freeLook&&Math.abs(G.look)<.05,'releasing RMB returns camera smoothly behind flight');
+ // Offline Chinese radio voice pack & toggle check.
+ check(window.VOICE_CLIPS&&Object.keys(window.VOICE_CLIPS).length>=15,'all 15 Chinese radio voice lines loaded');
+ if($('voiceBtn')){
+  $('voiceBtn').click();check(!voiceEnabled,'voice toggle disables radio voice');
+  $('voiceBtn').click();check(voiceEnabled,'voice toggle re-enables radio voice');
+ }
  approach.value='bow';
 }

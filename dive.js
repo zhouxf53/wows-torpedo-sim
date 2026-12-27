@@ -196,6 +196,7 @@ function releaseBombs(){
  G.phase='run';G.phaseT=0;G.messageTime=0;
  noiseBurst(.26,.07,1200);
  playBombWhistle(shot.fall);
+ playVoice('drop_bomb',2);
 }
 
 // Training damage model. Horizontal armor is divided into end plating,
@@ -249,6 +250,12 @@ function impactBomb(b){
   G.shake=reduced?0:v.citadels?.55:v.hits?.37:.08;
   if(v.citadels)playCitadelSound();
   else noiseBurst(.65,.14,v.hits?370:750);
+  if(G.sinking===0){
+   if(v.citadels)playVoice('citadel',4);
+   else if(v.fires)playVoice('fire',3);
+   else if(v.hits)playVoice('hit',3);
+   else playVoice('miss',2);
+  }
   G.phase='result';G.phaseT=0;
   if(v.damage>0)spawnDmg(v.shot.center.clone().setY(deckHeight()+28),(v.citadels?'核心区 ':'')+'−'+fmt(v.damage),'');
   G.report=v;

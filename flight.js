@@ -130,6 +130,7 @@ function startPass(demo=false){
  resetGame();
  setDemo(demo);
  if(engineGain)engineGain.gain.value=.021;
+ if(!demo)playVoice('launch',1);
  paint(0);
 }
 function resume(){
@@ -142,6 +143,7 @@ function resume(){
 }
 function openMenu(recall=false){
  clearInput();
+ stopVoice();
  if(document.pointerLockElement)document.exitPointerLock();
  if(engineGain)engineGain.gain.value=0;
  G.paused=!recall;
@@ -170,6 +172,11 @@ $('muteBtn').onclick=()=>{
  setMuted(!audioMuted);
  $('muteBtn').textContent=audioMuted?'🔇':'🔊';
  $('muteBtn').classList.toggle('on',!audioMuted);
+};
+if($('voiceBtn'))$('voiceBtn').onclick=()=>{
+ setVoiceEnabled(!voiceEnabled);
+ $('voiceBtn').classList.toggle('on',voiceEnabled);
+ $('voiceBtn').style.opacity=voiceEnabled?'1':'.48';
 };
 $('sense').oninput=()=>$('senseValue').value=$('sense').value+'%';
 for(const id of [...setupFields,'evade','flak'])$(id).onchange=updateLoadout;
@@ -260,6 +267,7 @@ function triggerCooling(){
  if(G.boostUsed){showMsg('本次进场已使用冷却');return;}
  G.boost=1;G.exhausted=false;G.cooling=5;G.boostUsed=true;
  showMsg('发动机已冷却 · 5 s');
+ playVoice('cool',2);
 }
 function toggleFollowView(){
  if(!airborne()||!G.fired)return;

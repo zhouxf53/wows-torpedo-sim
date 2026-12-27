@@ -223,6 +223,7 @@ function startRocketStrafe(){
  G.roll=0;G.keyRoll=0;G.mouseRoll=0;G.mouseTurn=0;G.turnInput=0;G.yawRate=0;
  showMsg('机枪扫射锁定 · '+s.firingDelay.toFixed(1)+' s 后齐射火箭',Math.min(1.5,s.firingDelay));
  beep(780,.10,'sawtooth',.04);
+ playVoice('strafe',2);
 }
 function updateRocketStrafe(dt){
  const s=squad(),lock=G.rocketLock;
@@ -301,6 +302,7 @@ function launchRockets(){
  G.phase='run';G.phaseT=0;G.messageTime=0;
  if(typeof playRocketSalvo==='function')playRocketSalvo();
  else noiseBurst(.35,.09,900);
+ playVoice('drop_rocket',2);
 }
 function classifyRocket(s,key,loc,heading,random=Math.random){
  const d=TARGETS[key],armor=beltArmor[key];
@@ -368,6 +370,12 @@ function impactRocket(r){
   G.shake=reduced?0:v.citadels?.52:v.hits?.32:.06;
   if(v.citadels)playCitadelSound();
   else noiseBurst(.52,.12,v.hits?440:780);
+  if(G.sinking===0){
+   if(v.citadels)playVoice('citadel',4);
+   else if(v.fires)playVoice('fire',3);
+   else if(v.hits)playVoice('hit',3);
+   else playVoice('miss',2);
+  }
   G.phase='result';G.phaseT=0;
   if(v.damage>0)spawnDmg(v.shot.center.clone().setY(deckHeight()+26),(v.citadels?'核心区 ':'')+'−'+fmt(v.damage),'');
   G.report=v;

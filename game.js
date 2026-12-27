@@ -130,6 +130,7 @@ function tryAttackAction(){
  if(G.phase==='cruise'){
   G.phase='pre';G.phaseT=0;G.acc=0;G.focus=0;G.diveStart=G.alt;
   beep(620,.11,'sine',.045);
+  playVoice('attack',1);
  }else if(G.phase==='pre'){
   showMsg('准备中 · 等准星变绿',.65);
  }else if(G.phase==='strafe'){
@@ -348,6 +349,7 @@ function dropWeapons(){
  }
  G.phase='run';G.phaseT=0;G.messageTime=0;
  noiseBurst(.32,.055,1400);
+ playVoice('drop_torp',2);
 }
 function fallTo(item,end,dt){
  item.elapsed+=dt;
@@ -370,6 +372,7 @@ function damageShip(amount,pos,volley,display=true){
  if(G.shipHp<=0&&G.sinking===0){
   G.sinking=.001;showMsg('击沉 '+TARGETS[G.shipKey].name+'！');
   addRibbon('sunk',1);playSunkHorn();
+  playVoice('sunk',5);
   const at=G.shipPos.clone().setY(16);
   burst(at,240,60,2.4,[1,.55,.2],26,1);fireball(at,180);
   noiseBurst(1.6,.24,420);G.shake=reduced?0:1.2;
@@ -397,6 +400,11 @@ function resolveVolleyItem(volley,long,lat,outcome){
  const lostNote=G.planesLost?'　损机 '+G.planesLost+' 架':'';
  $('settle').innerHTML='<b>命中 '+volley.hits+' / '+volley.total+'</b>　直接伤害 '+fmt(volley.damage)+lostNote+'<br>'+feedback+(pills?'<div class="torpStrip">'+pills+'</div>':'');
  $('settle').style.display='block';
+ if(G.sinking===0){
+  if(volley.floods)playVoice('flood',3);
+  else if(volley.hits)playVoice('hit',3);
+  else playVoice('miss',2);
+ }
  if(typeof recordSessionResult==='function')recordSessionResult(G.report);
 }
 function updateTorps(dt){
@@ -704,12 +712,14 @@ function damagePlane(index,amount,fromFlak){
    G.planeHp[index]=squad().hp;
    if(plane)plane.visible=true;
    showMsg('1 架被击落 · 替补机补位（余 '+G.reserves+' 架）',1.2);
+   playVoice('plane_lost',3);
    return;
   }
   if(plane)plane.visible=false;
   const left=G.planeHp.filter(h=>h>0).length;
   if(left>0){
    showMsg('战机被防空击落 · 剩余 '+left+' 架',1.2);
+   playVoice('plane_lost',3);
   }else if(G.phase!=='result'&&!G.fired){
    G.phase='result';G.phaseT=0;
    G.report={total:0,hits:0,damage:0,duds:0,fires:0,floods:0,citadels:0,lost:true,planesLost:G.planesLost,
@@ -717,6 +727,7 @@ function damagePlane(index,amount,fromFlak){
    $('settle').innerHTML='<b>中队全毁</b>　防空击落 '+G.planesLost+' 架<br>'+G.report.feedback;
    $('settle').style.display='block';
    showMsg('中队全毁 · 按 Enter 重练',2.0);
+   playVoice('wipeout',5);
    if(typeof recordSessionResult==='function')recordSessionResult(G.report);
   }
  }

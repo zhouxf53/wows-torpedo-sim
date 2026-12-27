@@ -50,10 +50,62 @@ function fireball(pos,size){
  }
 }
 /* ================= 音效（合成） ================= */
-var AC=null,masterGain=null,engineOsc=null,engineGain=null,audioMuted=false;
+var AC=null,masterGain=null,engineOsc=null,engineGain=null,audioMuted=false,voiceEnabled=true;
+var voiceBuffers={},voiceLoading={},voiceSrc=null,voicePrio=0,voiceUntil=0;
+function stopVoice(){
+ if(voiceSrc){try{voiceSrc.stop();}catch(e){}voiceSrc=null;}
+ voicePrio=0;voiceUntil=0;
+}
 function setMuted(muted){
  audioMuted=!!muted;
+ if(audioMuted)stopVoice();
  if(masterGain&&AC)masterGain.gain.setValueAtTime(audioMuted?0:1,AC.currentTime);
+}
+function setVoiceEnabled(on){
+ voiceEnabled=!!on;
+ if(!voiceEnabled)stopVoice();
+}
+function playRadioClick(){
+ if(!AC||audioMuted)return;
+ noiseBurst(0.022,0.045,2600);
+}
+function playVoice(key,prio){
+ prio=prio||1;
+ if(!voiceEnabled||audioMuted||!AC||!masterGain)return;
+ if(typeof G!=='undefined'&&G.demo)return;
+ var clips=window.VOICE_CLIPS;
+ if(!clips||!clips[key])return;
+ var now=AC.currentTime;
+ if(voiceSrc&&now<voiceUntil){
+  if(prio<=voicePrio)return;
+  stopVoice();
+ }else if(now<voiceUntil+0.25&&prio<=voicePrio){
+  return;
+ }
+ function startBuf(buf){
+  if(!AC||audioMuted||!voiceEnabled)return;
+  var t=AC.currentTime;
+  if(voiceSrc&&t<voiceUntil&&prio<=voicePrio)return;
+  stopVoice();
+  playRadioClick();
+  var src=AC.createBufferSource();
+  src.buffer=buf;
+  var g=AC.createGain();g.gain.value=0.82;
+  src.connect(g);g.connect(masterGain);
+  voiceSrc=src;voicePrio=prio;voiceUntil=t+buf.duration;
+  src.onended=function(){if(voiceSrc===src){voiceSrc=null;voicePrio=0;}};
+  src.start(t+0.02);
+ }
+ if(voiceBuffers[key]){startBuf(voiceBuffers[key]);return;}
+ if(voiceLoading[key])return;
+ voiceLoading[key]=true;
+ try{
+  var bin=atob(clips[key]),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  AC.decodeAudioData(bytes.buffer.slice(0),function(buf){
+   voiceBuffers[key]=buf;voiceLoading[key]=false;startBuf(buf);
+  },function(){voiceLoading[key]=false;});
+ }catch(e){voiceLoading[key]=false;}
 }
 function initAudio(){
  if(AC){if(AC.state==='suspended')AC.resume();return;}

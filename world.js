@@ -8,7 +8,7 @@ const handling={
  rollIn:.38,rollOut:.23,acceleration:1.18,braking:1.04,returnToCruise:.98,
  mouseCruise:.0010,mouseAttack:.00042,boostSeconds:10,rechargeSeconds:18
 };
-var stock={name:'TBF 复仇者',count:2,flightSize:2,squadSize:8,hp:1800,cruise:120,minSpd:94,maxSpd:155,spdFactor:2.6854 /* 与 KNOT 统一：HUD 距离变化率实测约 2.69 m/s/节（见 docs/calibration-audit.md G1）；replay 坐标尺度不同，不可直接换算 */,
+var stock={name:'TBF 复仇者',count:2,flightSize:2,squadSize:8,hp:1800,cruise:120,minSpd:94,maxSpd:155,spdFactor:4.0 /* 飞机独立速度比例：replay 实测巡航 22.6 u/s=678 m/s（1u=30m），174节→约3.9 m/s/节，与船/鱼雷 2.6854 不同，见 docs/calibration-audit.md G1 */,
  preTime:4,aimTime:10,cooldown:5,altCruise:165,altAttack:30,
  weapon:'Mk.13-2',torpSpeed:35,torpRange:3500,arming:376,damage:6467,flood:52};
 var SQUADS={

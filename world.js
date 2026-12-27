@@ -1,6 +1,6 @@
 'use strict';
 /* ================= 训练参数，数据来源与近似值见 README ================= */
-var KNOT=2.6854; /* 游戏内 1 节 = 2.6854 m/s（5.22×真实节速，ShipTool/GameParams 换算；船/鱼雷，飞机另用 spdFactor 4.0，见 docs/calibration-audit.md G1/G2） */
+var KNOT=2.6854; /* 游戏内 1 节 = 2.6854 m/s（5.22×真实节速，ShipTool/GameParams 与 Midway replay 实测统一换算：船、鱼雷、飞机共用，见 docs/calibration-audit.md G1/G2） */
 // Training calibration. The guide specifies the speed/turn relationship,
 // but does not publish the TBF's angular rates or roll time constants.
 const handling={
@@ -8,7 +8,7 @@ const handling={
  rollIn:.38,rollOut:.23,acceleration:1.18,braking:1.04,returnToCruise:.98,
  mouseCruise:.0010,mouseAttack:.00042,boostSeconds:10,rechargeSeconds:18
 };
-var stock={name:'TBF 复仇者',count:2,flightSize:2,squadSize:8,hp:1800,cruise:120,minSpd:94,maxSpd:155,spdFactor:4.0 /* 飞机独立速度比例：replay 实测巡航 22.6 u/s=678 m/s（1u=30m），174节→约3.9 m/s/节，与船/鱼雷 2.6854 不同，见 docs/calibration-audit.md G1 */,
+var stock={name:'TBF 复仇者',count:2,flightSize:2,squadSize:8,hp:1800,cruise:120,minSpd:94,maxSpd:155,spdFactor:KNOT,
  preTime:4,aimTime:10,cooldown:5,altCruise:165,altAttack:30,
  weapon:'Mk.13-2',torpSpeed:35,torpRange:3500,arming:376,damage:6467,flood:52};
 var SQUADS={

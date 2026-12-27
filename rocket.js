@@ -1,44 +1,53 @@
 'use strict';
 
 // Attack aircraft (rocket planes): stats, outer/inner reticle ellipses, inner %
-// and ripple trail from live GameParams via ShipTool (semi-axis = salvoSize * 15 m).
+// and ripple trail from live GameParams via ShipTool (semi-axis = salvoSize * 15 m),
+// calibrated with 2026-12-27 Midway replay (sample_data/): spdFactor = KNOT (2.6854),
+// rocket preTime = 3.0 s, HVAR fallTime = 0.19 s / standOff = 575 m, Tiny Tim
+// fallTime = 0.50 s / standOff = 1170 m, strafe ground speed ratio = 0.49.
 const rocketBase={
- type:'rocket',nation:'us',ammo:'HE',count:3,squadSize:9,payload:10,spdFactor:4.0,
- altCruise:285,altAttack:310,altStrafeEnd:215,hop:0,preTime:1.5,aimTime:5.5,steadyTime:3.2,
- releaseAt:3.8,turnRate:11,strafeSpeedFactor:.18,standOff:260,flightTime:.38,
+ type:'rocket',nation:'us',ammo:'HE',count:3,squadSize:9,payload:10,spdFactor:KNOT,
+ altCruise:310,altAttack:490,altStrafeEnd:260,hop:0,preTime:3.0,aimTime:5.5,steadyTime:3.5,
+ releaseAt:3.7,turnRate:11,strafeSpeedFactor:.49,standOff:575,flightTime:.19,
  firingDelay:3.5,minRadius:[57.5,34.5],innerRadius:[40.1,24.0],maxRadius:[135,88],
  innerPct:75,salvoTrail:85,horizontal:true
 };
 Object.assign(SQUADS,{
  'rk-midway-hvar':{...rocketBase,carrier:'中途岛',name:'F8F 熊猫',nation:'us',ammo:'HE',
   hp:1590,cruise:176,minSpd:146,maxSpd:216,count:3,squadSize:9,payload:10,weapon:'HVAR 127 mm',
-  damage:2000,penetration:33.5,burn:7,firingDelay:3.5,preTime:1.5,steadyTime:3.1,releaseAt:3.6,
-  strafeSpeedFactor:.17,minRadius:[57.5,34.5],innerRadius:[40.1,24.0],maxRadius:[135,88],
+  damage:2000,penetration:33.5,burn:7,firingDelay:3.5,preTime:3.0,steadyTime:3.5,releaseAt:3.7,
+  altAttack:490,altStrafeEnd:250,strafeSpeedFactor:.49,standOff:575,flightTime:.19,
+  minRadius:[57.5,34.5],innerRadius:[40.1,24.0],maxRadius:[135,88],
   innerPct:75,salvoTrail:85,horizontal:true},
  'rk-midway-tim':{...rocketBase,carrier:'中途岛',name:'F8F 熊猫 · 小蒂姆',nation:'us',ammo:'HE',
   hp:1660,cruise:176,minSpd:146,maxSpd:216,count:3,squadSize:9,payload:3,weapon:'Tiny Tim',
-  damage:5400,penetration:68.5,burn:33,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
-  hop:64,altAttack:330,strafeSpeedFactor:.13,minRadius:[57.5,23.0],innerRadius:[45.6,18.2],
+  damage:5400,penetration:68.5,burn:33,firingDelay:5.0,preTime:3.0,steadyTime:3.4,releaseAt:3.6,
+  hop:140,altAttack:760,altStrafeEnd:420,strafeSpeedFactor:.49,standOff:1170,flightTime:.50,
+  minRadius:[57.5,23.0],innerRadius:[45.6,18.2],
   maxRadius:[135,68],innerPct:75,salvoTrail:47,horizontal:true},
  'rk-richthofen':{...rocketBase,carrier:'里希特霍芬',name:'Me 155G',nation:'de',ammo:'AP',
   hp:1440,cruise:172,minSpd:142,maxSpd:212,count:3,squadSize:9,payload:4,weapon:'Panzerbrechend 2',
-  damage:3100,penetration:277,threshold:25,ricoStart:45,ricoAlways:70,firingDelay:1.5,preTime:1.2,steadyTime:2.5,releaseAt:3.0,
-  strafeSpeedFactor:.26,minRadius:[59.0,20.7],innerRadius:[24.6,8.6],maxRadius:[138,62],
+  damage:3100,penetration:277,threshold:25,ricoStart:45,ricoAlways:70,firingDelay:1.5,preTime:1.5,steadyTime:2.6,releaseAt:3.0,
+  altAttack:360,altStrafeEnd:210,strafeSpeedFactor:.49,standOff:520,flightTime:.18,
+  minRadius:[59.0,20.7],innerRadius:[24.6,8.6],maxRadius:[138,62],
   innerPct:66,salvoTrail:35,horizontal:true},
  'rk-hakuryu':{...rocketBase,carrier:'白龙',name:'A8M 陆风',nation:'jp',ammo:'HE',
   hp:1510,cruise:165,minSpd:135,maxSpd:205,count:3,squadSize:9,payload:6,weapon:'Type 5 No. 6 Mk. 9',
-  damage:3150,penetration:30.5,burn:14,firingDelay:4.0,preTime:1.6,steadyTime:3.2,releaseAt:3.8,
-  strafeSpeedFactor:.16,minRadius:[53.0,31.8],innerRadius:[35.6,21.3],maxRadius:[125,82],
+  damage:3150,penetration:30.5,burn:14,firingDelay:4.0,preTime:3.0,steadyTime:3.5,releaseAt:3.7,
+  altAttack:510,altStrafeEnd:270,strafeSpeedFactor:.49,standOff:620,flightTime:.24,
+  minRadius:[53.0,31.8],innerRadius:[35.6,21.3],maxRadius:[125,82],
   innerPct:50,salvoTrail:44,horizontal:false},
  'rk-audacious':{...rocketBase,carrier:'大胆',name:'飞龙',nation:'uk',ammo:'HE',
   hp:2280,cruise:140,minSpd:110,maxSpd:180,count:3,squadSize:9,payload:12,weapon:'RP-3 60 lb',
-  damage:2350,penetration:28,burn:9,firingDelay:3.0,preTime:1.5,steadyTime:3.0,releaseAt:3.6,
-  strafeSpeedFactor:.20,minRadius:[66.5,39.9],innerRadius:[48.5,29.1],maxRadius:[152,98],
+  damage:2350,penetration:28,burn:9,firingDelay:3.0,preTime:3.0,steadyTime:3.5,releaseAt:3.7,
+  altAttack:420,altStrafeEnd:230,strafeSpeedFactor:.49,standOff:560,flightTime:.24,
+  minRadius:[66.5,39.9],innerRadius:[48.5,29.1],maxRadius:[152,98],
   innerPct:75,salvoTrail:83,horizontal:false},
  'rk-nakhimov':{...rocketBase,carrier:'纳希莫夫',name:'拉-9',nation:'su',ammo:'HE',
   hp:1090,cruise:168,minSpd:138,maxSpd:208,count:8,squadSize:8,payload:4,weapon:'S-21',
-  damage:4050,penetration:40.9,burn:22,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
-  strafeSpeedFactor:.13,minRadius:[120.0,45.0],innerRadius:[59.4,25.1],maxRadius:[230,108],
+  damage:4050,penetration:40.9,burn:22,firingDelay:5.0,preTime:3.0,steadyTime:3.4,releaseAt:3.6,
+  altAttack:680,altStrafeEnd:370,strafeSpeedFactor:.49,standOff:920,flightTime:.42,
+  minRadius:[120.0,45.0],innerRadius:[59.4,25.1],maxRadius:[230,108],
   innerPct:50,salvoTrail:34,horizontal:true}
 });
 
@@ -401,22 +410,23 @@ function showRocketReport(v){
  $('impactAdvice').textContent=advice+' · 扫射延迟 '+s.firingDelay.toFixed(1)+' s';
 }
 function rocketCamera(pos,aim,dir,dt,portrait){
- // Calibrated to real WoWS PC rocket footage:
- // cruise = near-level horizon chase; pre = ~26° transition; aim/strafe = steep
- // ~42°-48° look-down over pure ocean with the green/locked ellipse at ~42% Y
- // and the attacking flight framed cleanly above the bottom HUD bar.
+ // Keep camera close behind the fighters at a fixed ~34.5° depression to the
+ // flight while framing the replay-verified 20° sight line at ~33% Y and the
+ // fighters cleanly at ~69% Y above the bottom HUD bar across 0.86-2.33 km.
  const targetView=G.freeLook?0:G.phase==='pre'?.58:(G.phase==='aim'||G.phase==='strafe')?1:0;
  G.diveView=lerp(G.diveView,targetView,1-Math.exp(-dt*5.5));
  if(G.diveView>.001&&!G.freeLook){
   const shot=rocketSolution();
   const scale=portrait?1.32:1;
-  const back=136*scale;
+  const back=138*scale;
+  const lift=96*scale;
   const eye=G.planePos.clone().addScaledVector(dir,-back);
-  eye.y+=168*scale;
+  eye.y+=lift;
   const dz=Math.max(120,shot.distance+back);
   const dy=Math.max(80,eye.y-deckHeight());
   const sightAng=Math.atan2(dy,dz);
-  const pitch=clamp(sightAng+.095,.54,.92);
+  const planeAng=Math.atan2(lift,back);
+  const pitch=clamp((sightAng+planeAng)*.52,.38,.78);
   const look=eye.clone().addScaledVector(dir,520*Math.cos(pitch));
   look.y-=520*Math.sin(pitch);
   pos.lerp(eye,G.diveView);

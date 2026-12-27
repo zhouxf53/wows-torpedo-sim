@@ -1,0 +1,53 @@
+{
+ "note": "Identification by squadron size / per-plane HP / payload count matched against data/tier-x-carriers.json + rocket.js/dive.js/world.js GameParams values; confidence stated per entry.",
+ "squadrons": {
+  "4179460080": {
+   "owner": "stormzhou (own)",
+   "type": "attack aircraft",
+   "identification": "Midway F8F Bearcat, HVAR rockets",
+   "evidence": "9 planes, flight 3, 10 rockets/plane, HP 1530 (sim rk-midway-hvar HP 1590; stock/captain difference)",
+   "confidence": "high"
+  },
+  "4179591152": {
+   "owner": "stormzhou (own)",
+   "type": "torpedo bomber",
+   "identification": "Midway AD-1 Skyraider (stock)",
+   "evidence": "8 planes, flight 2, 2 torpedoes/plane, HP 1960 = sim tb-midway-stock exactly",
+   "confidence": "high"
+  },
+  "4179525616": {
+   "owner": "stormzhou (own)",
+   "type": "dive bomber",
+   "identification": "Midway dive bomber (stock module)",
+   "evidence": "9 planes, flight 3, 2 HE bombs/plane, HP 2215 (sim db-midway BTD HP 2150, squad 12; this is the stock squadron, exact airframe name unverified)",
+   "confidence": "medium"
+  },
+  "3969744880": {
+   "owner": ":Krabbe: (enemy bot Midway)",
+   "type": "attack aircraft",
+   "identification": "Midway F8F Bearcat, Tiny Tim rockets",
+   "evidence": "9 planes, flight 3, 3 rockets/plane, HP 1660 = sim rk-midway-tim exactly",
+   "confidence": "high"
+  },
+  "4074668016": {
+   "owner": ":Krabbe: (enemy bot Midway)",
+   "type": "dive bomber",
+   "identification": "Midway BTD Destroyer (upgraded)",
+   "evidence": "12 planes, HP 2150 = sim db-midway exactly; never completed a drop in this replay",
+   "confidence": "high"
+  },
+  "3864887280": {
+   "owner": "both CVs",
+   "type": "fighter (CAP / patrol)",
+   "identification": "carrier fighter consumable squadron",
+   "evidence": "4 or 7 planes, HP 203, states 11/12/13 (patrol), no projectiles",
+   "confidence": "high"
+  }
+ },
+ "projectile_params": {
+  "4179051504": "HVAR 127 mm rocket (own F8F)",
+  "3969336304": "Tiny Tim rocket (enemy bot F8F)",
+  "4178985968": "aerial torpedo (own AD-1; TorpedoCreatedEvent at impact points)",
+  "4179575792": "HE dive bomb (own dive bomber)"
+ }
+}

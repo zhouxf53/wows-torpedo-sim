@@ -571,24 +571,76 @@ function updateShip(dt){
  }
 }
 var aaTimer=0,flakTimer=0;
-// WoWS PC AA belt rules (3.5-5.8 km flak every 2.0 s, 5/6/2 bursts split 80%
-// Zone A + 20% Zone B). Hitbox matches the dark soot core (22 m) with wide
-// dodgeable lanes; continuous aura DPS is scaled for a single attack flight
-// (instead of a full 9-plane squadron) with WoWS attack-run damage reduction.
+// WoWS PC AA profiles (Wiki + WG "Ship AA Defenses" DevBlog + ship tables):
+// 3.5-5.8 km flak trigger gate every 2.0 s, Gaussian burst count around
+// base * hitChance, speed-scaled non-overlapping 2D Zone A (80%, max 6) +
+// flank Zone B (20%), plus overlapping continuous auras on the trailing plane.
 const AA_PROFILES={
  salem:{
-  flakMin:3500,flakMax:5800,flakCount:5,flakDmg:1680,radius:44,hitRadius:26,reload:2.0,
+  flakMin:3500,flakMax:5800,flakCount:5,hitChance:.90,flakDmg:1680,radius:44,hitRadius:26,reload:2.0,
   auras:[[5800,55],[4000,210]]
  },
  yamato:{
-  flakMin:3500,flakMax:5800,flakCount:6,flakDmg:1610,radius:44,hitRadius:26,reload:2.0,
+  flakMin:3500,flakMax:5800,flakCount:6,hitChance:.75,flakDmg:1610,radius:44,hitRadius:26,reload:2.0,
   auras:[[5800,65],[2500,190]]
  },
  shimakaze:{
-  flakMin:3500,flakMax:5800,flakCount:2,flakDmg:1610,radius:40,hitRadius:24,reload:2.0,
+  flakMin:3500,flakMax:5800,flakCount:2,hitChance:1.00,flakDmg:1610,radius:40,hitRadius:24,reload:2.0,
   auras:[[5800,28],[2500,55]]
  }
 };
+function sampleFlakCount(prof){
+ const base=prof.flakCount,hc=prof.hitChance??1;
+ if(hc>=.999)return base;
+ const mean=base*hc,half=base-mean;
+ // Symmetric bell-shaped roll in [mean - half, base] matching WG DevBlog.
+ const g=((Math.random()+Math.random()+Math.random())/3-.5)*2;
+ return clamp(Math.round(mean+g*half),Math.max(1,Math.round(mean-half)),base);
+}
+function spawnFlakSalvo(prof,s,dist){
+ const speed=G.speedKn*s.spdFactor;
+ const spdNorm=clamp((G.speedKn-s.minSpd)/Math.max(1,s.maxSpd-s.minSpd),0,1);
+ // Predict along current linear heading/speed; turning or changing throttle shifts the flight out of Zone A.
+ const leadSec=1.75+.35*spdNorm;
+ const aheadBase=Math.min(dist-850,speed*leadSec);
+ if(aheadBase<=220)return 0;
+ const count=sampleFlakCount(prof);
+ const zoneA=Math.min(6,Math.max(1,Math.round(count*.8)));
+ const zoneB=Math.max(0,count-zoneA);
+ // WG DevBlog: Zone A widens at high speed (X1) and narrows at min speed (X2).
+ const halfW=lerp(150,295,spdNorm);
+ const depthA=lerp(155,320,spdNorm);
+ const minSep=prof.radius*2.55;
+ const dir=fwd(G.heading),right=lateral(G.heading);
+ const flakAlt=s.altCruise;
+ const life=leadSec+.80;
+ const placed=[];
+ const tryPlace=(latMin,latMax,zMin,zMax,altJitter)=>{
+  for(let attempt=0;attempt<24;attempt++){
+   const lat=lerp(latMin,latMax,Math.random());
+   const dz=lerp(zMin,zMax,Math.random());
+   const fp=G.planePos.clone().addScaledVector(dir,aheadBase+dz).addScaledVector(right,lat);
+   fp.y=Math.max(45,flakAlt+(Math.random()-.5)*altJitter);
+   if(placed.every(p=>p.distanceTo(fp)>=minSep)){
+    const cl=spawnFlakCloud(fp,prof.radius);
+    if(cl){cl.max=life;placed.push(fp);}
+    return true;
+   }
+  }
+  return false;
+ };
+ // First Zone A burst tracks the predicted centerline so straight un-dodged flight is punished;
+ // remaining Zone A bursts scatter non-overlapping across the 2D Zone A box.
+ tryPlace(-halfW*.22,halfW*.22,-depthA*.35,depthA*.35,14);
+ for(let i=1;i<zoneA;i++)tryPlace(-halfW,halfW,-depthA*.5,depthA*.5,18);
+ // Zone B: side flank bursts outside Zone A.
+ for(let b=0;b<zoneB;b++){
+  const side=(b%2?1:-1)*(Math.random()<.5?1:-1);
+  const inner=halfW+prof.radius*1.4,outer=halfW+lerp(140,240,spdNorm);
+  tryPlace(side>0?inner:-outer,side>0?outer:-inner,-depthA*.7,depthA*.7,24);
+ }
+ return placed.length;
+}
 function damagePlane(index,amount,fromFlak){
  if(!G.planeHp||G.planeHp[index]<=0)return;
  G.planeHp[index]=Math.max(0,G.planeHp[index]-amount);
@@ -706,43 +758,11 @@ function updateAA(dt){
  }
  if(flakTimer<=0){
   if(combatAA){
-   // Flak fires only in the 3.5-5.8 km long-range belt, every 2.0 s.
-   // Zone A aims ~1.8-2.1 s ahead on your predicted vector (punishing straight
-   // flight) with wide ~250 m dodgeable gaps on either side.
+   // Trigger gate: new flak salvos only fire while squadron is in 3.5-5.8 km, every 2.0 s.
+   // Bursts lead the squadron's path and may detonate past the inner gate (per field testing).
    if(dist>=prof.flakMin&&dist<=prof.flakMax){
     flakTimer=prof.reload;
-    const speed=G.speedKn*s.spdFactor;
-    const leadSec=1.8+Math.random()*.3;
-    const ahead=Math.min(dist-900,speed*leadSec);
-    if(ahead>220){
-     const dir=fwd(G.heading),right=lateral(G.heading);
-     const zoneA=Math.min(6,Math.max(1,Math.round(prof.flakCount*.8)));
-     const zoneB=prof.flakCount-zoneA;
-     const spacing=Math.max(150,prof.radius*3.5);
-     const life=leadSec+.75;
-     const flakAlt=s.altCruise;
-     // Zone A: place one burst directly on predicted course at cruise altitude
-     // (so diving planes drop cleanly underneath the flak layer) with a wide gap.
-     const centerSlot=Math.floor(zoneA/2);
-     const gapSlot=centerSlot+(Math.random()<.5?-1:1);
-     for(let slot=0;slot<=zoneA;slot++){
-      if(slot===gapSlot)continue;
-      const off=(slot-centerSlot)*spacing+(slot===centerSlot?(Math.random()-.5)*18:(Math.random()-.5)*26);
-      const fp=G.planePos.clone().addScaledVector(dir,ahead+(Math.random()-.5)*60).addScaledVector(right,off);
-      fp.y=Math.max(45,flakAlt+(Math.random()-.5)*14);
-      const cl=spawnFlakCloud(fp,prof.radius);
-      if(cl)cl.max=life;
-     }
-     // Zone B: remaining ~20% scattered wide on the flanks.
-     for(let b=0;b<zoneB;b++){
-      const flank=(b%2?1:-1)*(Math.random()<.5?1:-1);
-      const off=flank*(zoneA*.5+1.1+Math.random()*1.1)*spacing;
-      const fp=G.planePos.clone().addScaledVector(dir,ahead+(Math.random()-.5)*180).addScaledVector(right,off);
-      fp.y=Math.max(45,flakAlt+(Math.random()-.5)*22);
-      const cl=spawnFlakCloud(fp,prof.radius);
-      if(cl)cl.max=life;
-     }
-    }
+    spawnFlakSalvo(prof,s,dist);
    }
   }else if(dist>260){
    flakTimer=0.55+Math.random()*0.7;

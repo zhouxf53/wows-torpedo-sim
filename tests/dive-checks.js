@@ -125,18 +125,25 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  check($('ribbons').children.length===0,'ribbons clear on retry');
  setDemo(true);advance(G.demoRelease+3);
  check(sessionStats.passes===prevPasses+1,'demo runs do not alter session stats');
- // Active AA flak follows WoWS PC rules: 3.5-5.8 km flak belt every 2.0 s
- // (Salem 5, Yamato 6, Shimakaze 2), no flak inside 3.5 km, continuous AA hits last plane.
+ // Active AA flak follows WG DevBlog & PC rules: 3.5-5.8 km trigger gate every 2.0 s,
+ // hit-chance burst count (Salem 4-5, Yamato 3-6, Shimakaze 2), non-overlapping 2D Zone A/B.
  $('flak').checked=true;
  setup('db-midway','bow',5000,'salem','real');
  advance(.6);
- check(flakPool.filter(c=>c.active).length===5,'Salem spawns 5 flak clouds in 3.5-5.8 km');
+ const salemClouds=flakPool.filter(c=>c.active);
+ check(salemClouds.length>=4&&salemClouds.length<=5,'Salem spawns 4-5 flak clouds (90% hit chance)');
+ let nonOverlap=true;
+ for(let i=0;i<salemClouds.length;i++)for(let j=i+1;j<salemClouds.length;j++){
+  if(salemClouds[i].pos.distanceTo(salemClouds[j].pos)<AA_PROFILES.salem.radius*2.4)nonOverlap=false;
+ }
+ check(nonOverlap,'flak bursts do not overlap');
  setup('db-midway','bow',5000,'yamato','real');
  advance(.6);
- check(flakPool.filter(c=>c.active).length===6,'Yamato spawns 6 flak clouds in 3.5-5.8 km');
+ const yamatoN=flakPool.filter(c=>c.active).length;
+ check(yamatoN>=3&&yamatoN<=6,'Yamato spawns 3-6 flak clouds (75% hit chance)');
  setup('db-midway','bow',5000,'shimakaze','real');
  advance(.6);
- check(flakPool.filter(c=>c.active).length===2,'Shimakaze spawns 2 flak clouds in 3.5-5.8 km');
+ check(flakPool.filter(c=>c.active).length===2,'Shimakaze spawns 2 flak clouds (100% hit chance)');
  setup('db-midway','bow',0,'salem','real');
  advance(1.0);
  check(flakPool.filter(c=>c.active).length===0,'no flak spawns inside 3.5 km');

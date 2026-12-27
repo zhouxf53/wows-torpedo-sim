@@ -645,7 +645,8 @@ function updateAA(dt){
   const fadeIn=Math.min(1,c.age/.10);
   const fadeOut=1-Math.max(0,(k-.48)/.52)**1.4;
   const spread=c.radius*(.55+bloom*.65+k*.35);
-  c.group.position.set(c.pos.x,c.pos.y+c.age*4.5,c.pos.z);
+  c.pos.y+=dt*4.5;
+  c.group.position.copy(c.pos);
   for(let j=0;j<c.puffs.length;j++){
    const pf=c.puffs[j];
    pf.s.position.copy(pf.off).multiplyScalar(spread);
@@ -719,15 +720,16 @@ function updateAA(dt){
      const zoneB=prof.flakCount-zoneA;
      const spacing=Math.max(150,prof.radius*3.5);
      const life=leadSec+.75;
-     // Zone A: place one burst directly on predicted course and spread the rest
-     // with a wide safe lane to weave through.
+     const flakAlt=s.altCruise;
+     // Zone A: place one burst directly on predicted course at cruise altitude
+     // (so diving planes drop cleanly underneath the flak layer) with a wide gap.
      const centerSlot=Math.floor(zoneA/2);
      const gapSlot=centerSlot+(Math.random()<.5?-1:1);
      for(let slot=0;slot<=zoneA;slot++){
       if(slot===gapSlot)continue;
       const off=(slot-centerSlot)*spacing+(slot===centerSlot?(Math.random()-.5)*18:(Math.random()-.5)*26);
       const fp=G.planePos.clone().addScaledVector(dir,ahead+(Math.random()-.5)*60).addScaledVector(right,off);
-      fp.y=Math.max(28,G.alt+(Math.random()-.5)*10);
+      fp.y=Math.max(45,flakAlt+(Math.random()-.5)*14);
       const cl=spawnFlakCloud(fp,prof.radius);
       if(cl)cl.max=life;
      }
@@ -736,7 +738,7 @@ function updateAA(dt){
       const flank=(b%2?1:-1)*(Math.random()<.5?1:-1);
       const off=flank*(zoneA*.5+1.1+Math.random()*1.1)*spacing;
       const fp=G.planePos.clone().addScaledVector(dir,ahead+(Math.random()-.5)*180).addScaledVector(right,off);
-      fp.y=Math.max(28,G.alt+(Math.random()-.5)*20);
+      fp.y=Math.max(45,flakAlt+(Math.random()-.5)*22);
       const cl=spawnFlakCloud(fp,prof.radius);
       if(cl)cl.max=life;
      }

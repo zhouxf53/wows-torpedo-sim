@@ -141,6 +141,12 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  advance(1.0);
  check(flakPool.filter(c=>c.active).length===0,'no flak spawns inside 3.5 km');
  check(G.planeHp[G.planeHp.length-1]<squad().hp&&G.planeHp[0]===squad().hp,'continuous AA hits trailing plane');
+ // Diving below cruise altitude passes safely underneath the flak layer.
+ pass('torp','yamato','real',9000);
+ advance(6);click();
+ let diveFlakHits=0;
+ for(let i=0;i<600;i++){const prev=G.flakHitFlash;step(1/60);if(G.flakHitFlash>.25&&prev<=.25)diveFlakHits++;}
+ check(diveFlakHits===0,'diving torpedo planes pass underneath cruise-altitude flak');
  $('flak').checked=false;
  setup('db-midway','bow',0,'salem','real');
  const startRes=G.reserves;

@@ -402,12 +402,17 @@ function cameraPose(dt){
   const desiredBlend=G.following?1:0;
   blend=lerp(blend,desiredBlend,1-Math.exp(-dt*3.5));
   const dir=fwd(G.heading+G.look);
-  const distance=(portrait?174:108)*(isTorp()?1:1.32);
-  const up=distance*((portrait?.485:.405)+G.lookPitch);
+  // Real WoWS PC cruise framing: sit close and nearly level behind the flight so
+  // the planes ride heroically near the horizon with open ocean below; attack
+  // views smoothly lift/tilt down once the player initiates an attack run.
+  const distance=(portrait?156:94)*(isTorp()?1:1.18);
+  const baseUp=isTorp()?(portrait?.34:.26):(portrait?.30:.21);
+  const basePitch=isTorp()?.145:.105;
+  const up=distance*(baseUp+G.lookPitch);
   const pos=G.planePos.clone().addScaledVector(dir,-distance);
   pos.y+=up;
   const aim=pos.clone().addScaledVector(dir,420);
-  aim.y-=420*(.193+G.lookPitch);
+  aim.y-=420*(basePitch+G.lookPitch);
   // Preserve enough horizontal room to see the broadside on narrow displays.
   const width=1.31+Math.max(0,shipSpeedKn()-27)*.022;
   let fov=Math.max(attacking()?49:54,Math.min(108,2*Math.atan(width/(2*camera.aspect))*180/Math.PI));
@@ -417,7 +422,7 @@ function cameraPose(dt){
    fov=lerp(fov,portrait?66:58,G.diveView);
   }else if(isRocket()){
    rocketCamera(pos,aim,dir,dt,portrait);
-   fov=lerp(fov,portrait?58:48,G.diveView);
+   fov=lerp(fov,portrait?62:54,G.diveView);
   }
   if(blend>.001&&G.releaseCenter){
    const forward=fwd(G.releaseHeading);

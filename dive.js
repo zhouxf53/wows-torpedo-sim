@@ -5,7 +5,7 @@
 // In the 2:1 ship coordinate frame, salvoSize * 30 m is full diameter
 // (semi-axis = salvoSize * 15 m), matching in-game hull-to-reticle ratios.
 const diveBase={
- type:'dive',nation:'us',ammo:'HE',count:3,payload:2,spdFactor:4,
+ type:'dive',nation:'us',ammo:'HE',count:3,payload:2,spdFactor:2.6854,
  altCruise:185,peak:500,floor:76,preTime:3,aimTime:5.5,steadyTime:5.2,
  releaseAt:5.65,turnRate:9,climbTurnRate:13.5,
  minRadius:[17.6,74.5],innerRadius:[13.2,35.5],maxRadius:[58,176],innerPct:25,

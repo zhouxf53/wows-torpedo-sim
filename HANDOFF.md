@@ -1,6 +1,6 @@
 # Torpedo Run handoff
 
-The trainer covers two distinct PC attack workflows. Keep the Chinese UI, manual initiation and release, and the ability to open index.html directly. See [the dive training notes](docs/dive-bombers.md) for sources, practice profiles and approximations.
+The trainer covers three distinct PC attack workflows. Keep the Chinese UI, manual initiation and release, and the ability to open index.html directly. See [the dive training notes](docs/dive-bombers.md) and [the full parameter audit & replay calibration checklist](docs/calibration-audit.md) for verified `GameParams` vs. estimated values.
 
 ## Reproduce a successful run
 

@@ -1,6 +1,6 @@
 # 舰载机训练场 · Torpedo Run
 
-[在线训练](https://zhouxf53.github.io/wows-torpedo-sim/) · [攻击机火箭](https://zhouxf53.github.io/wows-torpedo-sim/?mode=rocket&range=short) · [直接练习俯冲轰炸](https://zhouxf53.github.io/wows-torpedo-sim/?mode=dive&range=short) · [俯冲轰炸说明](docs/dive-bombers.md) · [开发交接 / Handoff](HANDOFF.md)
+[在线训练](https://zhouxf53.github.io/wows-torpedo-sim/) · [攻击机火箭](https://zhouxf53.github.io/wows-torpedo-sim/?mode=rocket&range=short) · [直接练习俯冲轰炸](https://zhouxf53.github.io/wows-torpedo-sim/?mode=dive&range=short) · [俯冲轰炸说明](docs/dive-bombers.md) · [参数溯源与 Replay 核验](docs/calibration-audit.md) · [开发交接 / Handoff](HANDOFF.md)
 
 独立的网页版攻击机、鱼雷机与俯冲轰炸机训练场，参考《战舰世界》PC 版的操作习惯。可以直接用支持 WebGL 2 的桌面浏览器打开 `index.html`，保留同目录下的脚本、样式和 assets 文件夹即可。无需构建或外部网络请求。手机建议横屏。
 

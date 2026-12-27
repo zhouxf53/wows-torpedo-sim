@@ -1,39 +1,46 @@
 'use strict';
 
-// Attack aircraft (rocket planes) from data/tier-x-carriers.json + Update 0.10.5
-// machine-gun strafe delay mechanics. Horizontal vs. vertical reticle orientation
-// follows national dispersion rules (US/DE/RU wide broadside; JP/UK long axial).
+// Attack aircraft (rocket planes): stats from data/tier-x-carriers.json,
+// outer/inner reticle ellipses, inner % and salvo ripple trail from live
+// GameParams via ShipTool (shiptool.st, BW_METERS = 30, KNOT_MPS = 2.6854).
 const rocketBase={
  type:'rocket',nation:'us',ammo:'HE',count:3,payload:10,spdFactor:4,
  altCruise:185,altAttack:148,altStrafeEnd:86,hop:0,preTime:1.5,aimTime:5.5,steadyTime:3.2,
  releaseAt:3.8,turnRate:11,strafeSpeedFactor:.24,standOff:330,flightTime:.38,
- firingDelay:3.5,minRadius:[108,36],maxRadius:[215,80],horizontal:true
+ firingDelay:3.5,minRadius:[114.9,69],innerRadius:[80.1,48],maxRadius:[210,135],
+ innerPct:75,salvoTrail:170,horizontal:true
 };
 Object.assign(SQUADS,{
  'rk-midway-hvar':{...rocketBase,carrier:'中途岛',name:'F8F 熊猫',nation:'us',ammo:'HE',
   hp:1590,cruise:176,minSpd:136,maxSpd:216,count:3,payload:10,weapon:'HVAR 127 mm',
   damage:2000,penetration:33,burn:7,firingDelay:3.5,preTime:1.5,steadyTime:3.1,releaseAt:3.6,
-  strafeSpeedFactor:.22,minRadius:[92,26],maxRadius:[195,68],horizontal:true},
+  strafeSpeedFactor:.22,minRadius:[114.9,69.0],innerRadius:[80.1,48.0],maxRadius:[210,135],
+  innerPct:75,salvoTrail:170,horizontal:true},
  'rk-midway-tim':{...rocketBase,carrier:'中途岛',name:'F8F 熊猫 · 小蒂姆',nation:'us',ammo:'HE',
   hp:1660,cruise:176,minSpd:136,maxSpd:216,count:3,payload:3,weapon:'Tiny Tim',
   damage:5400,penetration:68,burn:33,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
-  hop:64,altAttack:138,strafeSpeedFactor:.17,minRadius:[74,28],maxRadius:[175,70],horizontal:true},
+  hop:64,altAttack:152,strafeSpeedFactor:.17,minRadius:[114.9,45.9],innerRadius:[91.2,36.3],
+  maxRadius:[210,104],innerPct:75,salvoTrail:95,horizontal:true},
  'rk-richthofen':{...rocketBase,carrier:'里希特霍芬',name:'Me 155G',nation:'de',ammo:'AP',
   hp:1440,cruise:172,minSpd:132,maxSpd:212,count:3,payload:4,weapon:'Panzerbrechend 2',
   damage:3100,penetration:277,threshold:25,firingDelay:1.5,preTime:1.2,steadyTime:2.5,releaseAt:3.0,
-  strafeSpeedFactor:.32,minRadius:[78,22],maxRadius:[175,60],horizontal:true},
+  strafeSpeedFactor:.32,minRadius:[117.9,41.4],innerRadius:[49.2,17.1],maxRadius:[215,96],
+  innerPct:66,salvoTrail:69,horizontal:true},
  'rk-hakuryu':{...rocketBase,carrier:'白龙',name:'A8M 陆风',nation:'jp',ammo:'HE',
   hp:1510,cruise:165,minSpd:125,maxSpd:205,count:3,payload:6,weapon:'Type 5 No. 6 Mk. 9',
   damage:3150,penetration:30,burn:14,firingDelay:4.0,preTime:1.6,steadyTime:3.2,releaseAt:3.8,
-  strafeSpeedFactor:.21,minRadius:[26,92],maxRadius:[74,192],horizontal:false},
+  strafeSpeedFactor:.21,minRadius:[105.9,63.6],innerRadius:[71.1,42.6],maxRadius:[195,125],
+  innerPct:50,salvoTrail:89,horizontal:false},
  'rk-audacious':{...rocketBase,carrier:'大胆',name:'飞龙',nation:'uk',ammo:'HE',
   hp:2280,cruise:140,minSpd:108,maxSpd:180,count:3,payload:12,weapon:'RP-3 60 lb',
   damage:2350,penetration:28,burn:9,firingDelay:3.0,preTime:1.5,steadyTime:3.0,releaseAt:3.6,
-  strafeSpeedFactor:.26,minRadius:[34,104],maxRadius:[86,210],horizontal:false},
+  strafeSpeedFactor:.26,minRadius:[132.9,79.8],innerRadius:[96.9,58.2],maxRadius:[235,152],
+  innerPct:75,salvoTrail:165,horizontal:false},
  'rk-nakhimov':{...rocketBase,carrier:'纳希莫夫',name:'拉-9',nation:'su',ammo:'HE',
   hp:1090,cruise:168,minSpd:128,maxSpd:208,count:8,payload:4,weapon:'S-21',
   damage:4050,penetration:40,burn:22,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
-  strafeSpeedFactor:.17,minRadius:[108,30],maxRadius:[215,74],horizontal:true}
+  strafeSpeedFactor:.17,minRadius:[240.0,90.0],innerRadius:[118.8,50.1],maxRadius:[360,165],
+  innerPct:50,salvoTrail:68,horizontal:true}
 });
 
 const beltArmor={
@@ -187,8 +194,9 @@ function rocketSolution(){
  const target=G.shipPos.clone().addScaledVector(fwd(G.shipHeading),liveShipSpeedKn()*KNOT*untilFire).setY(deckHeight());
  const delta=target.clone().sub(center);
  const [width,length]=s.minRadius.map((r,i)=>lerp(s.maxRadius[i],r,G.acc));
+ const [innerWidth,innerLength]=s.innerRadius.map((r,i)=>r*(i?length/s.minRadius[1]:width/s.minRadius[0]));
  const impactAngle=Math.atan2(s.altAttack,s.standOff)*180/Math.PI;
- return {center,target,dir,right,width,length,distance,fall:s.firingDelay+s.flightTime,
+ return {center,target,dir,right,width,length,innerWidth,innerLength,distance,fall:s.firingDelay+s.flightTime,
   impactAngle,cross:delta.dot(right),along:delta.dot(dir),
   lead:liveShipSpeedKn()*KNOT*(s.firingDelay+s.flightTime),locked:false};
 }
@@ -199,8 +207,8 @@ function startRocketStrafe(){
  // Lock the aiming ellipse onto the exact water point; steering locks & planes gain AA immunity.
  G.rocketLock={
   center:shot.center.clone(),dir:shot.dir.clone(),right:shot.right.clone(),
-  width:shot.width,length:shot.length,distance:shot.distance,
-  impactAngle:shot.impactAngle,accuracy:G.acc,heading:G.heading,
+  width:shot.width,length:shot.length,innerWidth:shot.innerWidth,innerLength:shot.innerLength,
+  distance:shot.distance,impactAngle:shot.impactAngle,accuracy:G.acc,heading:G.heading,
   speed:G.speedKn*s.spdFactor
  };
  G.phase='strafe';G.phaseT=0;G.mgTimer=0;G.messageTime=0;
@@ -231,12 +239,22 @@ function updateRocketStrafe(dt){
  }
  if(G.phaseT+1e-8>=s.firingDelay)launchRockets();
 }
-function sampleRocket(lock,s,random=Math.random){
+function sampleRocket(lock,s,slotIdx=0,random=Math.random){
  const a=random()*2*Math.PI;
- // Rockets cluster more evenly across the inner 75% of the ellipse than HE bombs.
- const r=random()**(s.ammo==='AP'?.58:.52);
- return lock.center.clone().addScaledVector(lock.dir,Math.cos(a)*r*lock.length)
-  .addScaledVector(lock.right,Math.sin(a)*r*lock.width);
+ // WoWS two-ring GameParams dispersion + ripple firing salvo trail along flight axis.
+ const inCore=random()*100<(s.innerPct??66);
+ let rx,rz;
+ if(inCore){
+  const r=Math.sqrt(random());
+  rx=lock.innerWidth*r;rz=lock.innerLength*r;
+ }else{
+  const u=Math.sqrt(random());
+  rx=lerp(lock.innerWidth,lock.width,u);rz=lerp(lock.innerLength,lock.length,u);
+ }
+ const frac=s.payload>1?(slotIdx/(s.payload-1)-.5):0;
+ const trailOff=frac*(s.salvoTrail||0)*.5;
+ return lock.center.clone().addScaledVector(lock.dir,Math.cos(a)*rz+trailOff)
+  .addScaledVector(lock.right,Math.sin(a)*rx);
 }
 function launchRockets(){
  const s=squad(),lock=G.rocketLock;
@@ -256,7 +274,7 @@ function launchRockets(){
    const wingSide=i%2===0?-1:1;
    const slot=Math.floor(i/2);
    const start=plane.localToWorld(new THREE.Vector3(wingSide*(2.4+slot*.55),-1.1,.8));
-   const end=sampleRocket(lock,s);
+   const end=sampleRocket(lock,s,i);
    const grp=new THREE.Group();
    const body=cyl(.24,.28,3.2,std(s.ammo==='AP'?0x566470:0x4b564a,.45,.55),0,0,0,8);
    body.rotation.x=Math.PI/2;grp.add(body);

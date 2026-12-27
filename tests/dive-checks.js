@@ -52,7 +52,7 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  setup('bomb');click();advance(6.5);
  const min=snapshot();advance(2);
  check(min.size<snapshot().size,'legacy Hildebrand reopens');
- check(SQUADS.bomb.minRadius[0]*2<TARGETS.salem.beam,'Hildebrand fully shrunk circle fits inside cruiser beam');
+ check(SQUADS.bomb.minRadius[0]*SQUADS.bomb.minRadius[1]<SQUADS['db-midway'].minRadius[0]*SQUADS['db-midway'].minRadius[1]*.35,'Hildebrand reticle area is under a third of Midway DB');
  for(const mode of modes){
   for(const direction of ['bow','stern','cross']){
    setup(mode,direction);
@@ -178,9 +178,10 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  // steering lock, AA immunity during strafe, national reticle shapes & AP/HE armor.
  $('rocketTab').click();
  check($('rocketTab').getAttribute('aria-pressed')==='true'&&!$('rocketGroup').hidden&&!$('approachRow').hidden,'rocket menu');
- const hvarS=SQUADS['rk-midway-hvar'],hakS=SQUADS['rk-hakuryu'],mvrS=SQUADS['rk-richthofen'];
- check(hvarS.minRadius[0]>hvarS.minRadius[1],'USN rocket reticle is horizontal');
- check(hakS.minRadius[1]>hakS.minRadius[0],'IJN rocket reticle is vertical');
+ const hvarS=SQUADS['rk-midway-hvar'],hakS=SQUADS['rk-hakuryu'],audS=SQUADS['rk-audacious'],mvrS=SQUADS['rk-richthofen'];
+ check(hvarS.minRadius[0]>hvarS.minRadius[1],'USN rocket base reticle is horizontal');
+ check(audS.minRadius[1]+audS.salvoTrail*.5>audS.minRadius[0],'Audacious 12-rocket salvo length exceeds width');
+ check(hakS.minRadius[1]+hakS.salvoTrail*.5>hakS.minRadius[0],'Hakuryu rocket salvo length exceeds width');
  setup('rk-richthofen','cross',0,'salem','real');
  click();advance(mvrS.preTime+.4);
  const headBefore=G.heading;

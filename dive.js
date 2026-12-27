@@ -1,29 +1,35 @@
 'use strict';
 
-// PC aircraft and payload values are documented in docs/dive-bombers.md.
-// Heights, time constants, ellipse dimensions and internal armor are training estimates.
+// Aircraft, payload, outer/inner reticle dimensions and inner-ring bomb %
+// are sourced from live GameParams via ShipTool (shiptool.st, BW_METERS = 30).
+// Heights, time constants and internal armor remain training approximations.
 const diveBase={
  type:'dive',nation:'us',ammo:'HE',count:3,payload:2,spdFactor:4,
  altCruise:185,peak:500,floor:76,preTime:3,aimTime:5.5,steadyTime:5.2,
- releaseAt:5.65,turnRate:9,climbTurnRate:13.5,minRadius:[25,96],maxRadius:[82,184],
+ releaseAt:5.65,turnRate:9,climbTurnRate:13.5,
+ minRadius:[35.1,148.9],innerRadius:[26.4,70.9],maxRadius:[82,250],innerPct:25,
  direct:false,gravity:110,drift:.84
 };
 Object.assign(SQUADS,{
  'db-lexington':{...diveBase,carrier:'列克星敦',name:'SB2C 地狱俯冲者',hp:1980,
-  cruise:125,minSpd:98,maxSpd:160,weapon:'AN-M65',damage:9200,penetration:53,burn:52},
+  cruise:125,minSpd:98,maxSpd:160,weapon:'AN-M65',damage:9200,penetration:53,burn:52,
+  minRadius:[35.1,148.5],innerRadius:[26.4,70.5],maxRadius:[82,248],innerPct:25},
  'db-midway':{...diveBase,carrier:'中途岛',name:'BTD 毁灭者',hp:2150,
-  cruise:131,minSpd:102,maxSpd:166,weapon:'AN-M66',damage:11200,penetration:67,burn:64},
+  cruise:131,minSpd:102,maxSpd:166,weapon:'AN-M66',damage:11200,penetration:67,burn:64,
+  minRadius:[35.1,148.9],innerRadius:[26.4,70.9],maxRadius:[82,250],innerPct:25},
  'db-hakuryu':{...diveBase,carrier:'白龙',name:'J5N 天雷',nation:'jp',ammo:'AP',hp:1790,
   cruise:152,minSpd:119,maxSpd:192,weapon:'Type 99 No. 80 Mk. 5',payload:1,damage:6800,
-  penetration:300,threshold:30,releaseAt:5.1,steadyTime:4.7,minRadius:[20,74],maxRadius:[68,162]},
+  penetration:300,threshold:30,releaseAt:5.1,steadyTime:4.7,
+  minRadius:[35.1,140.1],innerRadius:[23.7,94.8],maxRadius:[82,238],innerPct:75},
  'db-richthofen':{...diveBase,carrier:'里希特霍芬',name:'Ta 152C-1/R14',nation:'de',ammo:'AP',hp:1530,
   cruise:174,minSpd:136,maxSpd:214,weapon:'PC 1000',payload:1,damage:8800,penetration:331,threshold:30,
   direct:true,altCruise:540,peak:540,preTime:1.7,aimTime:4.5,turnRate:5,climbTurnRate:7,drift:.48,
-  releaseAt:3.75,steadyTime:3.45,minRadius:[24,82],maxRadius:[74,154]},
+  releaseAt:3.75,steadyTime:3.45,
+  minRadius:[45.9,177.6],innerRadius:[35.4,142.2],maxRadius:[98,288],innerPct:66},
  bomb:{...diveBase,carrier:'希尔德布兰德',name:'Ta 152C-1/R14',nation:'de',hp:1530,
   cruise:174,minSpd:144,maxSpd:214,weapon:'PC 1000',count:6,payload:1,damage:13700,
   penetration:68,burn:78,preTime:2.5,aimTime:7,releaseAt:6.5,steadyTime:6.5,
-  minRadius:[14,14],maxRadius:[96,96],reopen:true}
+  minRadius:[39.9,39.9],innerRadius:[20.1,20.1],maxRadius:[120,120],innerPct:33.3,reopen:true}
 });
 
 const deckArmor={
@@ -139,17 +145,26 @@ function diveSolution(){
  const delta=target.clone().sub(center);
  const right=lateral(G.heading);
  const [width,length]=s.minRadius.map((r,i)=>lerp(s.maxRadius[i],r,G.acc));
- return {...shot,center,target,dir,right,width,length,distance,
+ const [innerWidth,innerLength]=s.innerRadius.map((r,i)=>r*(i?length/s.minRadius[1]:width/s.minRadius[0]));
+ return {...shot,center,target,dir,right,width,length,innerWidth,innerLength,distance,
   cross:delta.dot(right),along:delta.dot(dir),lead:liveShipSpeedKn()*KNOT*shot.fall};
 }
 
 function sampleBomb(shot,s,random=Math.random){
  const a=random()*2*Math.PI;
- // HE releases are biased toward the rim of the ellipse. AP patterns
- // are more concentrated. Both stay inside the actual displayed sight.
- const r=random()**(s.ammo==='HE'?.39:.60);
- return shot.center.clone().addScaledVector(shot.dir,Math.cos(a)*r*shot.length)
-  .addScaledVector(shot.right,Math.sin(a)*r*shot.width);
+ // WoWS two-ring GameParams dispersion: innerPct% land inside innerSalvoSize,
+ // remaining (100 - innerPct)% scatter across the outer ring up to outerSalvoSize.
+ const inCore=random()*100<(s.innerPct??50);
+ let rx,rz;
+ if(inCore){
+  const r=Math.sqrt(random());
+  rx=shot.innerWidth*r;rz=shot.innerLength*r;
+ }else{
+  const u=Math.sqrt(random());
+  rx=lerp(shot.innerWidth,shot.width,u);rz=lerp(shot.innerLength,shot.length,u);
+ }
+ return shot.center.clone().addScaledVector(shot.dir,Math.cos(a)*rz)
+  .addScaledVector(shot.right,Math.sin(a)*rx);
 }
 function releaseBombs(){
  const s=squad(),shot=diveSolution();
@@ -266,19 +281,19 @@ function drawBombSight(shot){
  sight.classList.toggle('preview',preview);
  sight.classList.toggle('locked',!!shot.locked);
  const point=(x,z)=>project(shot.center.clone().addScaledVector(shot.right,x).addScaledVector(shot.dir,z));
- function ellipse(scale){
+ function ellipse(rx,rz){
   let path='';
   for(let i=0;i<72;i++){
    const a=i*Math.PI/36;
-   const p=point(shot.width*Math.sin(a)*scale,shot.length*Math.cos(a)*scale);
+   const p=point(rx*Math.sin(a),rz*Math.cos(a));
    if(!p.front)return '';
    path+=(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1);
   }
   return path+'Z';
  }
- const outline=ellipse(1);
+ const outline=ellipse(shot.width,shot.length);
  $('spreadArea').setAttribute('d',outline);
- $('spreadInner').setAttribute('d',preview?'':ellipse(.60));
+ $('spreadInner').setAttribute('d',preview?'':ellipse(shot.innerWidth??shot.width*.6,shot.innerLength??shot.length*.6));
  const p=point(0,0);
  $('crosshair').setAttribute('d',outline?
   'M'+(p.x-13)+' '+p.y+'h9m8 0h9M'+p.x+' '+(p.y-13)+'v9m0 8v9':'');

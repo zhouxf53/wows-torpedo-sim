@@ -135,3 +135,21 @@
   这与 2026-12-26 希尔德「22.6 u/s @174 节」结论冲突（22.6 接近本局 CAP
   战斗机地速，疑似当时测错编队或含位置跳变）。复核希尔德原始轨迹前
   **不改 spdFactor**。
+
+## 五、莱服（Lesta）航母鱼雷机数据来源（2026-12-27 加入）
+
+下拉「莱服」分组 6 个条目，参数核对自浩舰 iwarship.net/wowsdb，
+Lesta 服 0.26.12.0（法国航线为莱服公测服 0.27.1.1），基础值无模块/舰长；
+torps/drop = flight size（每架 1 雷）。实测字段：count/flightSize、hp、cruise、
+weapon、torpSpeed、torpRange、arming、damage。推导字段（代码注释已标明）：
+minSpd/maxSpd 按现有条目惯例 cruise−26~30 / +35~40；flood ≈ damage/117；
+squadSize 未查到故省略（后备机按 0 计）。
+
+| 舰 | 等级/系 | 飞机 | 雷/次 | 伤害 | 雷速 | 解锁 | 射程 | 巡航 | HP | 来源 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 乌里扬诺夫斯克 Ulyanovsk | T11 苏联 | Tu-91 图波列夫 | 5 | 6006 | 41节 | 661m | 6km | 140节 | 3800 | https://iwarship.net/wowsdb/detail/454-PRSA111 |
+| 拉齐奥 Lazio | T10 意大利 | Fiat G.55S | 6 | 5328 | 30节 | 403m | 3.5km | 161节 | 1230 | https://iwarship.net/wowsdb/detail/454-PISA510 |
+| 先登 Xiandeng | T8 泛亚 | Ta 152C-1/R14 | 3 | 4026 | 42节 | 564m | 3km | 181节 | 1710 | https://iwarship.net/wowsdb/detail/454-PZSA518 |
+| 霞飞 Joffre | T6 法国（公测） | Breguet Br.810 | 2 | 3993 | 44节 | 354m | 2km | 129节 | 1650 | https://iwarship.net/wowsdb/detail/456-PFSA106 |
+| 雷电（法） | T8 法国（公测） | Bloch MB.175T | 3 | 4125 | 44节 | 354m | 2km | 139节 | 1950 | https://iwarship.net/wowsdb/detail/456-PFSA108 |
+| 闪电（法） | T10 法国（公测） | S.O.8000 Narval | 3 | 4125 | 44节 | 354m | 2km | 160节 | 2120 | https://iwarship.net/wowsdb/detail/456-PFSA110 |

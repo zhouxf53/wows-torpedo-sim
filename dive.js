@@ -1,35 +1,36 @@
 'use strict';
 
 // Aircraft, payload, outer/inner reticle dimensions and inner-ring bomb %
-// are sourced from live GameParams via ShipTool (shiptool.st, BW_METERS = 30).
-// Heights, time constants and internal armor remain training approximations.
+// are sourced from live GameParams via ShipTool (shiptool.st).
+// In the 2:1 ship coordinate frame, salvoSize * 30 m is full diameter
+// (semi-axis = salvoSize * 15 m), matching in-game hull-to-reticle ratios.
 const diveBase={
  type:'dive',nation:'us',ammo:'HE',count:3,payload:2,spdFactor:4,
  altCruise:185,peak:500,floor:76,preTime:3,aimTime:5.5,steadyTime:5.2,
  releaseAt:5.65,turnRate:9,climbTurnRate:13.5,
- minRadius:[35.1,148.9],innerRadius:[26.4,70.9],maxRadius:[82,250],innerPct:25,
+ minRadius:[17.6,74.5],innerRadius:[13.2,35.5],maxRadius:[58,176],innerPct:25,
  direct:false,gravity:110,drift:.84
 };
 Object.assign(SQUADS,{
- 'db-lexington':{...diveBase,carrier:'列克星敦',name:'SB2C 地狱俯冲者',hp:1980,
-  cruise:125,minSpd:98,maxSpd:160,weapon:'AN-M65',damage:9200,penetration:53,burn:52,
-  minRadius:[35.1,148.5],innerRadius:[26.4,70.5],maxRadius:[82,248],innerPct:25},
- 'db-midway':{...diveBase,carrier:'中途岛',name:'BTD 毁灭者',hp:2150,
-  cruise:131,minSpd:102,maxSpd:166,weapon:'AN-M66',damage:11200,penetration:67,burn:64,
-  minRadius:[35.1,148.9],innerRadius:[26.4,70.9],maxRadius:[82,250],innerPct:25},
- 'db-hakuryu':{...diveBase,carrier:'白龙',name:'J5N 天雷',nation:'jp',ammo:'AP',hp:1790,
-  cruise:152,minSpd:119,maxSpd:192,weapon:'Type 99 No. 80 Mk. 5',payload:1,damage:6800,
-  penetration:300,threshold:30,releaseAt:5.1,steadyTime:4.7,
-  minRadius:[35.1,140.1],innerRadius:[23.7,94.8],maxRadius:[82,238],innerPct:75},
- 'db-richthofen':{...diveBase,carrier:'里希特霍芬',name:'Ta 152C-1/R14',nation:'de',ammo:'AP',hp:1530,
-  cruise:174,minSpd:136,maxSpd:214,weapon:'PC 1000',payload:1,damage:8800,penetration:331,threshold:30,
-  direct:true,altCruise:540,peak:540,preTime:1.7,aimTime:4.5,turnRate:5,climbTurnRate:7,drift:.48,
+ 'db-lexington':{...diveBase,carrier:'列克星敦',name:'SB2C 地狱俯冲者',hp:1980,squadSize:9,
+  cruise:125,minSpd:99,maxSpd:160,weapon:'AN-M65',damage:9200,penetration:53.4,burn:52,
+  minRadius:[17.6,74.3],innerRadius:[13.2,35.3],maxRadius:[58,175],innerPct:25},
+ 'db-midway':{...diveBase,carrier:'中途岛',name:'BTD 毁灭者',hp:2150,squadSize:12,
+  cruise:131,minSpd:105,maxSpd:166,weapon:'AN-M66',damage:11200,penetration:67.1,burn:64,
+  minRadius:[17.6,74.5],innerRadius:[13.2,35.5],maxRadius:[58,176],innerPct:25},
+ 'db-hakuryu':{...diveBase,carrier:'白龙',name:'J5N 天雷',nation:'jp',ammo:'AP',hp:1790,squadSize:12,
+  cruise:152,minSpd:122,maxSpd:192,weapon:'Type 99 No. 80 Mk. 5',payload:1,damage:6800,
+  penetration:300,threshold:30,ricoStart:45,ricoAlways:60,releaseAt:5.1,steadyTime:4.7,
+  minRadius:[17.6,70.1],innerRadius:[11.9,47.4],maxRadius:[56,168],innerPct:75},
+ 'db-richthofen':{...diveBase,carrier:'里希特霍芬',name:'Ta 152C-1/R14',nation:'de',ammo:'AP',hp:1530,squadSize:12,
+  cruise:174,minSpd:144,maxSpd:214,weapon:'PC 1000',payload:1,damage:8800,penetration:331,threshold:30,
+  ricoStart:45,ricoAlways:60,direct:true,altCruise:540,peak:540,preTime:1.7,aimTime:4.5,turnRate:5,climbTurnRate:7,drift:.48,
   releaseAt:3.75,steadyTime:3.45,
-  minRadius:[45.9,177.6],innerRadius:[35.4,142.2],maxRadius:[98,288],innerPct:66},
- bomb:{...diveBase,carrier:'希尔德布兰德',name:'Ta 152C-1/R14',nation:'de',hp:1530,
+  minRadius:[23.0,88.8],innerRadius:[17.7,71.1],maxRadius:[68,198],innerPct:66},
+ bomb:{...diveBase,carrier:'希尔德布兰德',name:'Ta 152C-1/R14',nation:'de',hp:1530,squadSize:6,
   cruise:174,minSpd:144,maxSpd:214,weapon:'PC 1000',count:6,payload:1,damage:13700,
-  penetration:68,burn:78,preTime:2.5,aimTime:7,releaseAt:6.5,steadyTime:6.5,
-  minRadius:[39.9,39.9],innerRadius:[20.1,20.1],maxRadius:[120,120],innerPct:33.3,reopen:true}
+  penetration:68.7,burn:78,preTime:2.5,aimTime:7,releaseAt:6.5,steadyTime:6.5,
+  minRadius:[20.0,20.0],innerRadius:[10.1,10.1],maxRadius:[92,92],innerPct:33.3,reopen:true}
 });
 
 const deckArmor={

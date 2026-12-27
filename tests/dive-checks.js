@@ -53,6 +53,7 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  const min=snapshot();advance(2);
  check(min.size<snapshot().size,'legacy Hildebrand reopens');
  check(SQUADS.bomb.minRadius[0]*SQUADS.bomb.minRadius[1]<SQUADS['db-midway'].minRadius[0]*SQUADS['db-midway'].minRadius[1]*.35,'Hildebrand reticle area is under a third of Midway DB');
+ check(SQUADS.bomb.innerRadius[0]*2<TARGETS.shimakaze.beam&&SQUADS.bomb.minRadius[0]*2<TARGETS.salem.beam,'Hildebrand inner circle fits DD beam and outer fits cruiser beam');
  for(const mode of modes){
   for(const direction of ['bow','stern','cross']){
    setup(mode,direction);
@@ -157,9 +158,16 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  check(diveFlakHits===0,'diving torpedo planes pass underneath cruise-altitude flak');
  $('flak').checked=false;
  setup('db-midway','bow',0,'salem','real');
+ check(G.reserves===9,'Midway DB carries 9 reserve planes (12/3 GameParams)');
  const startRes=G.reserves;
  damagePlane(0,99999,false);
  check(G.reserves===startRes-1&&G.planeHp[0]===squad().hp,'reserve plane replaces downed aircraft');
+ setup('bomb','bow',0,'salem','real');
+ check(G.reserves===0,'Hildebrand tactical DB carries 0 reserves (6/6 GameParams)');
+ setup('rk-nakhimov','cross',0,'salem','real');
+ check(G.reserves===0,'Nakhimov single-strike rockets carry 0 reserves (8/8 GameParams)');
+ check(SQUADS['tb-malta-fixed'].cruise===136,'Malta TB cruise speed matches GameParams 136 kn');
+ setup('db-midway','bow',0,'salem','real');
  G.reserves=0;
  damagePlane(0,99999,false);
  click();advance(squad().releaseAt);click();

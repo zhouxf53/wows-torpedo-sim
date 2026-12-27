@@ -1,46 +1,45 @@
 'use strict';
 
-// Attack aircraft (rocket planes): stats from data/tier-x-carriers.json,
-// outer/inner reticle ellipses, inner % and salvo ripple trail from live
-// GameParams via ShipTool (shiptool.st, BW_METERS = 30, KNOT_MPS = 2.6854).
+// Attack aircraft (rocket planes): stats, outer/inner reticle ellipses, inner %
+// and ripple trail from live GameParams via ShipTool (semi-axis = salvoSize * 15 m).
 const rocketBase={
- type:'rocket',nation:'us',ammo:'HE',count:3,payload:10,spdFactor:4,
+ type:'rocket',nation:'us',ammo:'HE',count:3,squadSize:9,payload:10,spdFactor:4,
  altCruise:185,altAttack:148,altStrafeEnd:86,hop:0,preTime:1.5,aimTime:5.5,steadyTime:3.2,
  releaseAt:3.8,turnRate:11,strafeSpeedFactor:.24,standOff:330,flightTime:.38,
- firingDelay:3.5,minRadius:[114.9,69],innerRadius:[80.1,48],maxRadius:[210,135],
- innerPct:75,salvoTrail:170,horizontal:true
+ firingDelay:3.5,minRadius:[57.5,34.5],innerRadius:[40.1,24.0],maxRadius:[135,88],
+ innerPct:75,salvoTrail:85,horizontal:true
 };
 Object.assign(SQUADS,{
  'rk-midway-hvar':{...rocketBase,carrier:'中途岛',name:'F8F 熊猫',nation:'us',ammo:'HE',
-  hp:1590,cruise:176,minSpd:136,maxSpd:216,count:3,payload:10,weapon:'HVAR 127 mm',
-  damage:2000,penetration:33,burn:7,firingDelay:3.5,preTime:1.5,steadyTime:3.1,releaseAt:3.6,
-  strafeSpeedFactor:.22,minRadius:[114.9,69.0],innerRadius:[80.1,48.0],maxRadius:[210,135],
-  innerPct:75,salvoTrail:170,horizontal:true},
+  hp:1590,cruise:176,minSpd:146,maxSpd:216,count:3,squadSize:9,payload:10,weapon:'HVAR 127 mm',
+  damage:2000,penetration:33.5,burn:7,firingDelay:3.5,preTime:1.5,steadyTime:3.1,releaseAt:3.6,
+  strafeSpeedFactor:.22,minRadius:[57.5,34.5],innerRadius:[40.1,24.0],maxRadius:[135,88],
+  innerPct:75,salvoTrail:85,horizontal:true},
  'rk-midway-tim':{...rocketBase,carrier:'中途岛',name:'F8F 熊猫 · 小蒂姆',nation:'us',ammo:'HE',
-  hp:1660,cruise:176,minSpd:136,maxSpd:216,count:3,payload:3,weapon:'Tiny Tim',
-  damage:5400,penetration:68,burn:33,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
-  hop:64,altAttack:152,strafeSpeedFactor:.17,minRadius:[114.9,45.9],innerRadius:[91.2,36.3],
-  maxRadius:[210,104],innerPct:75,salvoTrail:95,horizontal:true},
+  hp:1660,cruise:176,minSpd:146,maxSpd:216,count:3,squadSize:9,payload:3,weapon:'Tiny Tim',
+  damage:5400,penetration:68.5,burn:33,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
+  hop:64,altAttack:152,strafeSpeedFactor:.17,minRadius:[57.5,23.0],innerRadius:[45.6,18.2],
+  maxRadius:[135,68],innerPct:75,salvoTrail:47,horizontal:true},
  'rk-richthofen':{...rocketBase,carrier:'里希特霍芬',name:'Me 155G',nation:'de',ammo:'AP',
-  hp:1440,cruise:172,minSpd:132,maxSpd:212,count:3,payload:4,weapon:'Panzerbrechend 2',
-  damage:3100,penetration:277,threshold:25,firingDelay:1.5,preTime:1.2,steadyTime:2.5,releaseAt:3.0,
-  strafeSpeedFactor:.32,minRadius:[117.9,41.4],innerRadius:[49.2,17.1],maxRadius:[215,96],
-  innerPct:66,salvoTrail:69,horizontal:true},
+  hp:1440,cruise:172,minSpd:142,maxSpd:212,count:3,squadSize:9,payload:4,weapon:'Panzerbrechend 2',
+  damage:3100,penetration:277,threshold:25,ricoStart:45,ricoAlways:70,firingDelay:1.5,preTime:1.2,steadyTime:2.5,releaseAt:3.0,
+  strafeSpeedFactor:.32,minRadius:[59.0,20.7],innerRadius:[24.6,8.6],maxRadius:[138,62],
+  innerPct:66,salvoTrail:35,horizontal:true},
  'rk-hakuryu':{...rocketBase,carrier:'白龙',name:'A8M 陆风',nation:'jp',ammo:'HE',
-  hp:1510,cruise:165,minSpd:125,maxSpd:205,count:3,payload:6,weapon:'Type 5 No. 6 Mk. 9',
-  damage:3150,penetration:30,burn:14,firingDelay:4.0,preTime:1.6,steadyTime:3.2,releaseAt:3.8,
-  strafeSpeedFactor:.21,minRadius:[105.9,63.6],innerRadius:[71.1,42.6],maxRadius:[195,125],
-  innerPct:50,salvoTrail:89,horizontal:false},
+  hp:1510,cruise:165,minSpd:135,maxSpd:205,count:3,squadSize:9,payload:6,weapon:'Type 5 No. 6 Mk. 9',
+  damage:3150,penetration:30.5,burn:14,firingDelay:4.0,preTime:1.6,steadyTime:3.2,releaseAt:3.8,
+  strafeSpeedFactor:.21,minRadius:[53.0,31.8],innerRadius:[35.6,21.3],maxRadius:[125,82],
+  innerPct:50,salvoTrail:44,horizontal:false},
  'rk-audacious':{...rocketBase,carrier:'大胆',name:'飞龙',nation:'uk',ammo:'HE',
-  hp:2280,cruise:140,minSpd:108,maxSpd:180,count:3,payload:12,weapon:'RP-3 60 lb',
+  hp:2280,cruise:140,minSpd:110,maxSpd:180,count:3,squadSize:9,payload:12,weapon:'RP-3 60 lb',
   damage:2350,penetration:28,burn:9,firingDelay:3.0,preTime:1.5,steadyTime:3.0,releaseAt:3.6,
-  strafeSpeedFactor:.26,minRadius:[132.9,79.8],innerRadius:[96.9,58.2],maxRadius:[235,152],
-  innerPct:75,salvoTrail:165,horizontal:false},
+  strafeSpeedFactor:.26,minRadius:[66.5,39.9],innerRadius:[48.5,29.1],maxRadius:[152,98],
+  innerPct:75,salvoTrail:83,horizontal:false},
  'rk-nakhimov':{...rocketBase,carrier:'纳希莫夫',name:'拉-9',nation:'su',ammo:'HE',
-  hp:1090,cruise:168,minSpd:128,maxSpd:208,count:8,payload:4,weapon:'S-21',
-  damage:4050,penetration:40,burn:22,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
-  strafeSpeedFactor:.17,minRadius:[240.0,90.0],innerRadius:[118.8,50.1],maxRadius:[360,165],
-  innerPct:50,salvoTrail:68,horizontal:true}
+  hp:1090,cruise:168,minSpd:138,maxSpd:208,count:8,squadSize:8,payload:4,weapon:'S-21',
+  damage:4050,penetration:40.9,burn:22,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
+  strafeSpeedFactor:.17,minRadius:[120.0,45.0],innerRadius:[59.4,25.1],maxRadius:[230,108],
+  innerPct:50,salvoTrail:34,horizontal:true}
 });
 
 const beltArmor={
@@ -304,9 +303,12 @@ function classifyRocket(s,key,loc,heading,random=Math.random){
   const plate=superHit?armor.super:midship?armor.upper:armor.ends;
   return s.penetration>=plate?'pen':'shatter';
  }
- // AP rockets: horizontal angle vs. the ship's side belt determines ricochet & citadel.
+ // AP rockets: horizontal angle vs. the ship's side belt (GameParams PGPR005: 45°/70°).
  const sinAngle=Math.abs(Math.sin(heading-G.shipHeading));
- if(sinAngle<.48)return 'bounce'; // acute < ~29° angle ricochets
+ const offNormal=Math.acos(clamp(sinAngle,0,1))*180/Math.PI;
+ const ricoStart=s.ricoStart??45,ricoAlways=s.ricoAlways??60;
+ if(offNormal>=ricoAlways)return 'bounce';
+ if(offNormal>ricoStart&&random()<(offNormal-ricoStart)/(ricoAlways-ricoStart))return 'bounce';
  if(superHit)return armor.super/sinAngle<s.threshold?'over':'pen';
  if(!armor.citadel)return armor.belt/sinAngle<s.threshold?'over':'pen';
  const citadelZone=Math.abs(loc.long)<d.len*.27&&Math.abs(loc.lat)<d.beam*.42;

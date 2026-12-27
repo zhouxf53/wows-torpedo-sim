@@ -88,7 +88,10 @@ function resetGame(){
   message:'',messageTime:0,look:0,lookPitch:0
  });
  G.planeHp=Array(s.count).fill(s.hp);
- G.reserves=s.count*2;
+ // Exact GameParams squadron reserve pool (e.g. Midway DB 12/3 -> 9 reserves; Hildebrand 6/6 & Nakhimov 8/8 -> 0).
+ const flightPlanes=s.flightSize||s.count;
+ const squadPlanes=s.squadSize||flightPlanes;
+ G.reserves=Math.max(0,Math.round((squadPlanes/flightPlanes-1)*s.count));
  G.planesLost=0;
  const range=Number($('rangeSel').value);
  if(isTorp())setupTorpedoPass(s,range);
@@ -469,7 +472,7 @@ function updateDoT(dt){
 }
 function evadeControl(d,distPlane){
  const ai=G.evadeAI;
- const detectRange=G.shipKey==='shimakaze'?7400:G.shipKey==='salem'?8200:9200;
+ const detectRange=10000; // GameParams aircraft visibilityFactor = 10 km for all carrier planes
  if(!ai.detected){
   if(distPlane<=detectRange&&!Number.isFinite(ai.detectAt)){
    ai.detectAt=G.time+(G.shipKey==='shimakaze'?.35:G.shipKey==='salem'?.45:.55);
@@ -600,21 +603,19 @@ function updateShip(dt){
  }
 }
 var aaTimer=0,flakTimer=0;
-// WoWS PC AA profiles (Wiki + WG "Ship AA Defenses" DevBlog + ship tables):
-// 3.5-5.8 km flak trigger gate every 2.0 s, Gaussian burst count around
-// base * hitChance, speed-scaled non-overlapping 2D Zone A (80%, max 6) +
-// flank Zone B (20%), plus overlapping continuous auras on the trailing plane.
+// Exact GameParams AA profiles (ShipTool live dump: AuraFar_Bubbles inner/outer
+// counts, hitChance, bubbleDamage*7, bubbleRadius=2.75 BW -> 41.25 m visual radius).
 const AA_PROFILES={
  salem:{
-  flakMin:3500,flakMax:5800,flakCount:5,hitChance:.90,flakDmg:1680,radius:44,hitRadius:26,reload:2.0,
+  flakMin:3500,flakMax:5800,innerFlak:4,outerFlak:1,flakCount:5,hitChance:.90,flakDmg:1680,radius:41.25,hitRadius:26,reload:2.0,
   auras:[[5800,55],[4000,210]]
  },
  yamato:{
-  flakMin:3500,flakMax:5800,flakCount:6,hitChance:.75,flakDmg:1610,radius:44,hitRadius:26,reload:2.0,
+  flakMin:3500,flakMax:5800,innerFlak:5,outerFlak:1,flakCount:6,hitChance:.75,flakDmg:1610,radius:41.25,hitRadius:26,reload:2.0,
   auras:[[5800,65],[2500,190]]
  },
  shimakaze:{
-  flakMin:3500,flakMax:5800,flakCount:2,hitChance:1.00,flakDmg:1610,radius:40,hitRadius:24,reload:2.0,
+  flakMin:3500,flakMax:5800,innerFlak:2,outerFlak:0,flakCount:2,hitChance:1.00,flakDmg:1610,radius:41.25,hitRadius:24,reload:2.0,
   auras:[[5800,28],[2500,55]]
  }
 };

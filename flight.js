@@ -520,6 +520,13 @@ function drawMinimap(){
   ctx.lineTo(0,plane?5:10);ctx.lineTo(plane?-11:-6,10);ctx.fill();ctx.restore();
  }
  icon(G.shipPos,G.shipHeading,'#ff9360',false);
+ if(G.flak&&!G.demo&&typeof AA_PROFILES!=='undefined'){
+  const prof=AA_PROFILES[G.shipKey]||AA_PROFILES.yamato,[sx,sy]=px(G.shipPos);
+  ctx.save();ctx.setLineDash([6,5]);ctx.lineWidth=1.5;
+  ctx.strokeStyle='#ff8a6588';ctx.beginPath();ctx.arc(sx,sy,prof.flakMax*scale,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='#97f2e266';ctx.beginPath();ctx.arc(sx,sy,prof.flakMin*scale,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+ }
  icon(G.planePos,G.heading,'#a0ffec',true);
  if(attacking()&&isTorp()){
   ctx.strokeStyle='#a6ffde';ctx.beginPath();ctx.moveTo(...px(entryPoint()));

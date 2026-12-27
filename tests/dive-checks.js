@@ -125,12 +125,22 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  check($('ribbons').children.length===0,'ribbons clear on retry');
  setDemo(true);advance(G.demoRelease+3);
  check(sessionStats.passes===prevPasses+1,'demo runs do not alter session stats');
- // Active AA flak spawns 3D clouds, reduces payload on plane loss, and resolves wipeout.
+ // Active AA flak follows WoWS PC rules: 3.5-5.8 km flak belt every 2.0 s
+ // (Salem 5, Yamato 6, Shimakaze 2), no flak inside 3.5 km, continuous AA hits last plane.
  $('flak').checked=true;
  setup('db-midway','bow',5000,'salem','real');
- advance(4.5);
- check(flakPool.some(c=>c.active),'active flak spawns 3D clouds');
- check(G.planeHp.some(h=>h<squad().hp),'active AA damages planes');
+ advance(.6);
+ check(flakPool.filter(c=>c.active).length===5,'Salem spawns 5 flak clouds in 3.5-5.8 km');
+ setup('db-midway','bow',5000,'yamato','real');
+ advance(.6);
+ check(flakPool.filter(c=>c.active).length===6,'Yamato spawns 6 flak clouds in 3.5-5.8 km');
+ setup('db-midway','bow',5000,'shimakaze','real');
+ advance(.6);
+ check(flakPool.filter(c=>c.active).length===2,'Shimakaze spawns 2 flak clouds in 3.5-5.8 km');
+ setup('db-midway','bow',0,'salem','real');
+ advance(1.0);
+ check(flakPool.filter(c=>c.active).length===0,'no flak spawns inside 3.5 km');
+ check(G.planeHp[G.planeHp.length-1]<squad().hp&&G.planeHp[0]===squad().hp,'continuous AA hits trailing plane');
  $('flak').checked=false;
  setup('db-midway','bow',0,'salem','real');
  damagePlane(0,99999,false);

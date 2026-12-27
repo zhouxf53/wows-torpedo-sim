@@ -100,7 +100,7 @@ function resetGame(){
  pLife.fill(0);updateParticles(0);
  fireballs.forEach(f=>{f.t=0;f.s.material.opacity=0});
  dmgEls.splice(0).forEach(d=>d.el.remove());
- aaTimer=.8;flakTimer=2;
+ aaTimer=.8;flakTimer=.45;
  $('squadVal').textContent=s.name+' ×'+s.count;
  $('weaponName').textContent=isTorp()?s.weapon+' · '+s.torpSpeed+' 节 · '+s.arming+' m 解锁':s.ammo+' · '+s.weapon+' ×'+s.count*s.payload;
  $('settle').style.display='none';
@@ -568,10 +568,21 @@ function updateShip(dt){
  }
 }
 var aaTimer=0,flakTimer=0;
+// WoWS PC base AA profiles: flak fires in 3.5-5.8 km every 2.0 s (80% Zone A,
+// 20% Zone B); overlapping continuous auras run down to 0.1 km on the last plane.
 const AA_PROFILES={
- salem:{range:5400,minRange:520,wallEvery:1.35,puffs:4,flakPct:.44,dps:95,radius:46},
- yamato:{range:4800,minRange:520,wallEvery:1.75,puffs:3,flakPct:.38,dps:62,radius:44},
- shimakaze:{range:3600,minRange:480,wallEvery:2.35,puffs:2,flakPct:.32,dps:32,radius:40}
+ salem:{
+  flakMin:3500,flakMax:5800,flakCount:5,flakDmg:1680,radius:46,reload:2.0,
+  auras:[[5800,95],[4000,375]]
+ },
+ yamato:{
+  flakMin:3500,flakMax:5800,flakCount:6,flakDmg:1610,radius:46,reload:2.0,
+  auras:[[5800,110],[2500,331]]
+ },
+ shimakaze:{
+  flakMin:3500,flakMax:5800,flakCount:2,flakDmg:1610,radius:42,reload:2.0,
+  auras:[[5800,48],[2500,93]]
+ }
 };
 function damagePlane(index,amount,fromFlak){
  if(!G.planeHp||G.planeHp[index]<=0)return;
@@ -596,7 +607,7 @@ function damagePlane(index,amount,fromFlak){
   }else if(G.phase!=='result'&&!G.fired){
    G.phase='result';G.phaseT=0;
    G.report={total:0,hits:0,damage:0,duds:0,fires:0,floods:0,citadels:0,lost:true,
-    feedback:'编队在防空火网中全毁 · 蛇形机动与变速避开黑云'};
+    feedback:'编队在防空火网中全毁 · 3.5–5.8 km 区间蛇形机动避开黑云'};
    $('settle').innerHTML='<b>编队全毁</b>　防空击落<br>'+G.report.feedback;
    $('settle').style.display='block';
    showMsg('编队全毁 · 按 Enter 重练',2.0);
@@ -606,43 +617,52 @@ function damagePlane(index,amount,fromFlak){
 }
 function updateAA(dt){
  G.flakHitFlash=Math.max(0,(G.flakHitFlash||0)-dt);
- // Always tick active 3D flak clouds so they expand, collide and fade cleanly.
  const s=squad();
  const combatAA=G.flak&&!G.demo&&G.started&&!G.fired&&G.phase!=='result'&&G.sinking===0;
  const worldPositions=combatAA?planeMeshes.map((p,i)=>G.planeHp[i]>0?p.getWorldPosition(new THREE.Vector3()):null):null;
+ const prof=AA_PROFILES[G.shipKey]||AA_PROFILES.yamato;
  for(let i=0;i<flakPool.length;i++){
   const c=flakPool[i];
   if(!c.active)continue;
   c.age+=dt;
-  if(c.age>=c.max){c.active=false;c.cloud.visible=false;c.core.visible=false;c.hitSet.clear();continue;}
+  if(c.age>=c.max){c.active=false;c.group.visible=false;c.hitSet.clear();continue;}
   const k=c.age/c.max;
-  const grow=Math.min(1,c.age/.26);
-  c.cloud.scale.setScalar(c.radius*(1.1+grow*.55+k*.35));
-  c.cloud.material.opacity=Math.min(1,c.age/.10)*.94*(1-Math.max(0,(k-.58)/.42));
-  const coreFade=Math.max(0,1-c.age/.48);
-  c.core.scale.setScalar(c.radius*(.7+c.age*.85));
+  const bloom=1-Math.exp(-c.age*7.5);
+  const fadeIn=Math.min(1,c.age/.10);
+  const fadeOut=1-Math.max(0,(k-.48)/.52)**1.4;
+  const spread=c.radius*(.55+bloom*.65+k*.35);
+  c.group.position.set(c.pos.x,c.pos.y+c.age*4.5,c.pos.z);
+  for(let j=0;j<c.puffs.length;j++){
+   const pf=c.puffs[j];
+   pf.s.position.copy(pf.off).multiplyScalar(spread);
+   const sc=c.radius*pf.sc*(.62+bloom*.62+k*.42);
+   pf.s.scale.set(sc*1.12,sc,1);
+   pf.s.material.rotation=pf.rot0+c.age*pf.spin;
+   pf.s.material.opacity=fadeIn*fadeOut*pf.op;
+  }
+  const coreFade=Math.max(0,1-c.age/.52)**1.5;
+  c.core.scale.setScalar(c.radius*(.55+bloom*.85));
   c.core.material.opacity=coreFade*.95;
-  if(combatAA&&c.age>=.28&&c.age<=1.85){
-   const prof=AA_PROFILES[G.shipKey]||AA_PROFILES.yamato;
+  if(combatAA&&c.age>=.25&&c.age<=1.65){
    for(let pi=0;pi<worldPositions.length;pi++){
     const wp=worldPositions[pi];
     if(!wp||c.hitSet.has(pi))continue;
     if(wp.distanceTo(c.pos)<=c.radius){
      c.hitSet.add(pi);
-     damagePlane(pi,s.hp*prof.flakPct,true);
-     if(G.planeHp[pi]>0)showMsg('黑云命中！蛇形转向躲避防空',.95);
+     damagePlane(pi,prof.flakDmg,true);
+     if(G.planeHp[pi]>0)showMsg('黑云命中！−'+fmt(prof.flakDmg)+' HP',.95);
     }
    }
   }
  }
  if(!G.started||G.sinking>0||G.following)return;
  var dist=G.planePos.distanceTo(G.shipPos);
- const prof=AA_PROFILES[G.shipKey]||AA_PROFILES.yamato;
- const maxRange=combatAA?prof.range:2800;
- if(dist>maxRange||dist<260)return;
- aaTimer-=dt;flakTimer-=dt;
+ const maxRange=combatAA?prof.flakMax:2800;
+ if(dist>maxRange||dist<100)return;
+ aaTimer-=dt;
+ if(!combatAA||dist>=prof.flakMin)flakTimer-=dt;
  var d=TARGETS[G.shipKey];
- if(aaTimer<=0){
+ if(aaTimer<=0&&dist>220){
   aaTimer=0.09+Math.random()*0.08;
   var side=Math.random()<0.5?-1:1;
   var c=Math.cos(G.shipHeading),sn=Math.sin(G.shipHeading);
@@ -654,31 +674,52 @@ function updateAA(dt){
   spawnP(from.x,from.y,from.z,vel.x,vel.y,vel.z,tFly,1,0.72,0.28,0);
   if(Math.random()<0.4)spawnP(from.x,from.y,from.z,vel.x*0.99,vel.y*0.99,vel.z*0.99,tFly,1,0.45,0.2,0);
  }
- if(combatAA&&dist<prof.range*.74){
-  const leadIdx=G.planeHp.findIndex(h=>h>0);
-  if(leadIdx>=0)damagePlane(leadIdx,prof.dps*dt,false);
+ // Overlapping continuous AA auras (0.1 km to max range) hit the trailing plane.
+ if(combatAA){
+  let dps=0;
+  for(const [auraRange,auraDps] of prof.auras)if(dist<=auraRange)dps+=auraDps;
+  if(dps>0){
+   let lastIdx=-1;
+   for(let i=G.planeHp.length-1;i>=0;i--)if(G.planeHp[i]>0){lastIdx=i;break;}
+   if(lastIdx>=0)damagePlane(lastIdx,dps*dt,false);
+  }
  }
  if(flakTimer<=0){
-  if(combatAA&&dist>prof.minRange){
-   flakTimer=prof.wallEvery*(.85+Math.random()*.3);
-   // Spawn a WoWS-style flak wall ahead along the flight vector, leaving a dodgeable lane.
-   const speed=G.speedKn*s.spdFactor;
-   const leadSec=1.35+Math.random()*.55;
-   const ahead=Math.min(dist-220,speed*leadSec);
-   if(ahead>160){
-    const dir=fwd(G.heading),right=lateral(G.heading);
-    const gapSlot=Math.floor(Math.random()*(prof.puffs+1));
-    const spacing=prof.radius*2.25;
-    for(let slot=0;slot<=prof.puffs;slot++){
-     if(slot===gapSlot)continue;
-     const off=(slot-prof.puffs*.5)*spacing+(Math.random()-.5)*18;
-     const fp=G.planePos.clone().addScaledVector(dir,ahead+(Math.random()-.5)*45).addScaledVector(right,off);
-     fp.y=Math.max(28,G.alt+(Math.random()-.5)*22);
-     spawnFlakCloud(fp,prof.radius);
-     burst(fp,12,18,.9,[.16,.17,.19],-1.2,.3);
+  if(combatAA){
+   // Flak fires only in the 3.5-5.8 km long-range belt, every 2.0 s.
+   if(dist>=prof.flakMin&&dist<=prof.flakMax){
+    flakTimer=prof.reload;
+    const speed=G.speedKn*s.spdFactor;
+    const leadSec=1.25+Math.random()*.35;
+    const ahead=Math.min(dist-prof.flakMin+350,speed*leadSec);
+    if(ahead>140){
+     const dir=fwd(G.heading),right=lateral(G.heading);
+     const zoneA=Math.min(6,Math.max(1,Math.round(prof.flakCount*.8)));
+     const zoneB=prof.flakCount-zoneA;
+     const spacing=prof.radius*2.2;
+     // Zone A: 80% of bursts along predicted flight path with one dodgeable gap.
+     const gapSlot=Math.floor(Math.random()*(zoneA+1));
+     for(let slot=0;slot<=zoneA;slot++){
+      if(slot===gapSlot)continue;
+      const off=(slot-zoneA*.5)*spacing+(Math.random()-.5)*14;
+      const fp=G.planePos.clone().addScaledVector(dir,ahead+(Math.random()-.5)*55).addScaledVector(right,off);
+      fp.y=Math.max(28,G.alt+(Math.random()-.5)*18);
+      const cl=spawnFlakCloud(fp,prof.radius);
+      if(cl)cl.max=2.0;
+      burst(fp,10,16,.85,[.14,.15,.17],-1.2,.3);
+     }
+     // Zone B: remaining ~20% scattered off to the flanks.
+     for(let b=0;b<zoneB;b++){
+      const flank=(b%2?1:-1)*(Math.random()<.5?1:-1);
+      const off=flank*(zoneA*.5+1.1+Math.random()*1.4)*spacing;
+      const fp=G.planePos.clone().addScaledVector(dir,ahead+(Math.random()-.5)*160).addScaledVector(right,off);
+      fp.y=Math.max(28,G.alt+(Math.random()-.5)*28);
+      const cl=spawnFlakCloud(fp,prof.radius);
+      if(cl)cl.max=2.0;
+     }
     }
    }
-  }else{
+  }else if(dist>260){
    flakTimer=0.55+Math.random()*0.7;
    var fp=G.planePos.clone();
    fp.x+=(Math.random()-0.5)*150;fp.y+=(Math.random()-0.5)*55;fp.z+=(Math.random()-0.5)*150;

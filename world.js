@@ -1,6 +1,6 @@
 'use strict';
 /* ================= 训练参数，数据来源与近似值见 README ================= */
-var KNOT=2.6854; /* 游戏内 1 节 = 2.6854 m/s（5.22×真实节速，ShipTool/GameParams 换算；船/鱼雷/飞机统一，见 docs/calibration-audit.md G1/G2） */
+var KNOT=2.6854; /* 游戏内 1 节 = 2.6854 m/s（5.22×真实节速，ShipTool/GameParams 换算；船/鱼雷，飞机另用 spdFactor 4.0，见 docs/calibration-audit.md G1/G2） */
 // Training calibration. The guide specifies the speed/turn relationship,
 // but does not publish the TBF's angular rates or roll time constants.
 const handling={

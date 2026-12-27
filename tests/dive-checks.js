@@ -52,6 +52,7 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  setup('bomb');click();advance(6.5);
  const min=snapshot();advance(2);
  check(min.size<snapshot().size,'legacy Hildebrand reopens');
+ check(SQUADS.bomb.minRadius[0]*2<TARGETS.salem.beam,'Hildebrand fully shrunk circle fits inside cruiser beam');
  for(const mode of modes){
   for(const direction of ['bow','stern','cross']){
    setup(mode,direction);

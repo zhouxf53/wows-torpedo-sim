@@ -13,27 +13,27 @@ Object.assign(SQUADS,{
  'rk-midway-hvar':{...rocketBase,carrier:'中途岛',name:'F8F 熊猫',nation:'us',ammo:'HE',
   hp:1590,cruise:176,minSpd:136,maxSpd:216,count:3,payload:10,weapon:'HVAR 127 mm',
   damage:2000,penetration:33,burn:7,firingDelay:3.5,preTime:1.5,steadyTime:3.1,releaseAt:3.6,
-  strafeSpeedFactor:.22,minRadius:[108,36],maxRadius:[215,80],horizontal:true},
+  strafeSpeedFactor:.22,minRadius:[92,26],maxRadius:[195,68],horizontal:true},
  'rk-midway-tim':{...rocketBase,carrier:'中途岛',name:'F8F 熊猫 · 小蒂姆',nation:'us',ammo:'HE',
   hp:1660,cruise:176,minSpd:136,maxSpd:216,count:3,payload:3,weapon:'Tiny Tim',
   damage:5400,penetration:68,burn:33,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
-  hop:64,altAttack:138,strafeSpeedFactor:.17,minRadius:[98,40],maxRadius:[195,82],horizontal:true},
+  hop:64,altAttack:138,strafeSpeedFactor:.17,minRadius:[74,28],maxRadius:[175,70],horizontal:true},
  'rk-richthofen':{...rocketBase,carrier:'里希特霍芬',name:'Me 155G',nation:'de',ammo:'AP',
   hp:1440,cruise:172,minSpd:132,maxSpd:212,count:3,payload:4,weapon:'Panzerbrechend 2',
   damage:3100,penetration:277,threshold:25,firingDelay:1.5,preTime:1.2,steadyTime:2.5,releaseAt:3.0,
-  strafeSpeedFactor:.32,minRadius:[94,32],maxRadius:[192,70],horizontal:true},
+  strafeSpeedFactor:.32,minRadius:[78,22],maxRadius:[175,60],horizontal:true},
  'rk-hakuryu':{...rocketBase,carrier:'白龙',name:'A8M 陆风',nation:'jp',ammo:'HE',
   hp:1510,cruise:165,minSpd:125,maxSpd:205,count:3,payload:6,weapon:'Type 5 No. 6 Mk. 9',
   damage:3150,penetration:30,burn:14,firingDelay:4.0,preTime:1.6,steadyTime:3.2,releaseAt:3.8,
-  strafeSpeedFactor:.21,minRadius:[40,108],maxRadius:[88,208],horizontal:false},
+  strafeSpeedFactor:.21,minRadius:[26,92],maxRadius:[74,192],horizontal:false},
  'rk-audacious':{...rocketBase,carrier:'大胆',name:'飞龙',nation:'uk',ammo:'HE',
   hp:2280,cruise:140,minSpd:108,maxSpd:180,count:3,payload:12,weapon:'RP-3 60 lb',
   damage:2350,penetration:28,burn:9,firingDelay:3.0,preTime:1.5,steadyTime:3.0,releaseAt:3.6,
-  strafeSpeedFactor:.26,minRadius:[44,118],maxRadius:[96,224],horizontal:false},
+  strafeSpeedFactor:.26,minRadius:[34,104],maxRadius:[86,210],horizontal:false},
  'rk-nakhimov':{...rocketBase,carrier:'纳希莫夫',name:'拉-9',nation:'su',ammo:'HE',
   hp:1090,cruise:168,minSpd:128,maxSpd:208,count:8,payload:4,weapon:'S-21',
   damage:4050,penetration:40,burn:22,firingDelay:5.0,preTime:2.0,steadyTime:3.4,releaseAt:4.1,
-  strafeSpeedFactor:.17,minRadius:[120,42],maxRadius:[230,86],horizontal:true}
+  strafeSpeedFactor:.17,minRadius:[108,30],maxRadius:[215,74],horizontal:true}
 });
 
 const beltArmor={

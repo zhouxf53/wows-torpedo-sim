@@ -5,7 +5,7 @@
 const diveBase={
  type:'dive',nation:'us',ammo:'HE',count:3,payload:2,spdFactor:4,
  altCruise:185,peak:500,floor:76,preTime:3,aimTime:5.5,steadyTime:5.2,
- releaseAt:5.65,turnRate:9,climbTurnRate:13.5,minRadius:[32,102],maxRadius:[90,190],
+ releaseAt:5.65,turnRate:9,climbTurnRate:13.5,minRadius:[25,96],maxRadius:[82,184],
  direct:false,gravity:110,drift:.84
 };
 Object.assign(SQUADS,{
@@ -15,15 +15,15 @@ Object.assign(SQUADS,{
   cruise:131,minSpd:102,maxSpd:166,weapon:'AN-M66',damage:11200,penetration:67,burn:64},
  'db-hakuryu':{...diveBase,carrier:'白龙',name:'J5N 天雷',nation:'jp',ammo:'AP',hp:1790,
   cruise:152,minSpd:119,maxSpd:192,weapon:'Type 99 No. 80 Mk. 5',payload:1,damage:6800,
-  penetration:300,threshold:30,releaseAt:5.1,steadyTime:4.7,minRadius:[26,85],maxRadius:[76,174]},
+  penetration:300,threshold:30,releaseAt:5.1,steadyTime:4.7,minRadius:[20,74],maxRadius:[68,162]},
  'db-richthofen':{...diveBase,carrier:'里希特霍芬',name:'Ta 152C-1/R14',nation:'de',ammo:'AP',hp:1530,
   cruise:174,minSpd:136,maxSpd:214,weapon:'PC 1000',payload:1,damage:8800,penetration:331,threshold:30,
   direct:true,altCruise:540,peak:540,preTime:1.7,aimTime:4.5,turnRate:5,climbTurnRate:7,drift:.48,
-  releaseAt:3.75,steadyTime:3.45,minRadius:[26,86],maxRadius:[78,158]},
+  releaseAt:3.75,steadyTime:3.45,minRadius:[24,82],maxRadius:[74,154]},
  bomb:{...diveBase,carrier:'希尔德布兰德',name:'Ta 152C-1/R14',nation:'de',hp:1530,
   cruise:174,minSpd:144,maxSpd:214,weapon:'PC 1000',count:6,payload:1,damage:13700,
   penetration:68,burn:78,preTime:2.5,aimTime:7,releaseAt:6.5,steadyTime:6.5,
-  minRadius:[40,40],maxRadius:[100,100],reopen:true}
+  minRadius:[14,14],maxRadius:[96,96],reopen:true}
 });
 
 const deckArmor={

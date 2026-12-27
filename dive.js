@@ -9,7 +9,7 @@ const diveBase={
  altCruise:185,peak:500,floor:76,preTime:3,aimTime:5.5,steadyTime:5.2,
  releaseAt:5.65,turnRate:9,climbTurnRate:13.5,
  minRadius:[17.6,74.5],innerRadius:[13.2,35.5],maxRadius:[58,176],innerPct:25,
- direct:false,gravity:110,drift:.84
+ direct:false,gravity:110,drift:.56
 };
 Object.assign(SQUADS,{
  'db-lexington':{...diveBase,carrier:'列克星敦',name:'SB2C 地狱俯冲者',hp:1980,squadSize:9,
@@ -24,7 +24,7 @@ Object.assign(SQUADS,{
   minRadius:[17.6,70.1],innerRadius:[11.9,47.4],maxRadius:[56,168],innerPct:75},
  'db-richthofen':{...diveBase,carrier:'里希特霍芬',name:'Ta 152C-1/R14',nation:'de',ammo:'AP',hp:1530,squadSize:12,
   cruise:174,minSpd:144,maxSpd:214,weapon:'PC 1000',payload:1,damage:8800,penetration:331,threshold:30,
-  ricoStart:45,ricoAlways:60,direct:true,altCruise:540,peak:540,preTime:1.7,aimTime:4.5,turnRate:5,climbTurnRate:7,drift:.48,
+  ricoStart:45,ricoAlways:60,direct:true,altCruise:540,peak:540,preTime:1.7,aimTime:4.5,turnRate:5,climbTurnRate:7,drift:.32,
   releaseAt:3.75,steadyTime:3.45,
   minRadius:[23.0,88.8],innerRadius:[17.7,71.1],maxRadius:[68,198],innerPct:66},
  bomb:{...diveBase,carrier:'希尔德布兰德',name:'Ta 152C-1/R14',nation:'de',hp:1530,squadSize:6,
@@ -59,11 +59,13 @@ function divePath(s,t,initial=s.altCruise){
  const altitude=lerp(h0,h1,smooth01(u));
  const vertical=(h1-h0)*6*u*(1-u)/(climb?crest:duration);
  const inTime=s.direct?1.3:s.preTime;
- const low=s.direct?.092:.135;
+ // Real WoWS dive-brake + steep pitch reduces horizontal ground speed to ~24-28%
+ // of cruise (faster than every surface ship, never hovering) before pulling out.
+ const low=s.direct?.24:.28;
  const pull=total-2.4;
  const speed=1-(1-low)*smooth01(clamp(t/inTime,0,1))
-  +(.66-low)*smooth01(clamp((t-pull)/2.4,0,1));
- const travel=t-(1-low)*rampArea(t,inTime)+(.66-low)*rampArea(t-pull,2.4);
+  +(.88-low)*smooth01(clamp((t-pull)/2.4,0,1));
+ const travel=t-(1-low)*rampArea(t,inTime)+(.88-low)*rampArea(t-pull,2.4);
  return {altitude,vertical,speed,travel};
 }
 

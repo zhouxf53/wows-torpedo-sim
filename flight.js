@@ -613,7 +613,8 @@ function updateHud(){
  markers(solution);drawCompass();drawMinimap();renderSquadHp();
  $('hud').classList.toggle('flakHit',(G.flakHitFlash||0)>0);
  if($('lockBadge'))$('lockBadge').textContent=document.pointerLockElement?'· 已锁鼠标':'· M 锁鼠标';
- $('speedVal').textContent=Math.round(G.speedKn);
+ const shownKn=isDive()&&attacking()?G.speedKn*lerp(.76,1,divePath(s,diveTime(),G.diveStart).speed):G.speedKn;
+ $('speedVal').textContent=Math.round(shownKn);
  $('altVal').textContent='高度 '+fmt(G.alt)+' m';
  $('boostFill').style.strokeDasharray=(100*G.boost)+' 100';
  $('boostLabel').textContent=G.cooling?'冷却 '+G.cooling.toFixed(1)+' s':G.exhausted?'松开 W / S 恢复':'引擎 '+Math.round(G.boost*100)+'%';

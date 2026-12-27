@@ -49,7 +49,7 @@
   <div id="phaseRow"><span id="phaseText"></span><b id="timerText"></b></div>
   <div id="aimBarWrap"><div id="timerBar"><div id="timerFill"></div></div><div id="aimBar"><div id="aimFill"></div></div></div>
   <div id="cue"></div>
-  <div id="keyStrip"><kbd>A</kbd><kbd>D</kbd> 转向　<kbd>W</kbd><kbd>S</kbd> 变速　<kbd>R</kbd> 冷却　<kbd>F</kbd> 返航　<kbd>C</kbd> 跟随　<span id="lockBadge"></span></div>
+  <div id="keyStrip"><kbd>A</kbd><kbd>D</kbd> 转向　<kbd>W</kbd><kbd>S</kbd> 变速　<kbd>R</kbd> 冷却　<kbd>F</kbd> 返航　<kbd>C</kbd> 跟随　右键/Alt 环视　滚轮缩放　<span id="lockBadge"></span></div>
  </div>
  <div id="touch"><div><button id="btnLeft" aria-label="左转">◀</button><button id="btnRight" aria-label="右转">▶</button><button id="btnCool" aria-label="发动机冷却">R</button></div>
  <div><button id="btnFollow" aria-label="切换视角">视角</button><button id="btnSlow" aria-label="减速">−</button><button id="attackBtn">开始攻击</button><button id="btnFast" aria-label="加速">＋</button></div></div>
@@ -130,7 +130,7 @@
    <div class="checks"><label><input type="checkbox" id="assist" checked> 提前量提示</label><label><input type="checkbox" id="evade"> 目标机动</label><label><input type="checkbox" id="flak"> 防空黑云</label><label><input type="checkbox" id="follow" checked> 投放跟随</label></div>
    <details id="options"><summary>操作说明与灵敏度</summary>
     <label for="sense">鼠标灵敏度 <output id="senseValue">100%</output></label><input type="range" id="sense" min="25" max="200" step="5" value="100">
-    <p>开始训练后鼠标自动锁定在画面上（Esc 释放，M 切换锁定），左右移动微调航向、可以一直螺旋转向；按住 A / D 大幅转向。按住右键环视，松开回正。按住 W / S 加速或减速，减速可缩小转弯半径。松开恢复巡航。R 使用发动机冷却。</p>
+    <p>开始训练后鼠标自动锁定在画面上（Esc 释放，M 切换锁定），左右移动微调航向、上下移动可轻俯仰视野；按住 A / D 大幅转向。按住右键（或中键 / Alt）拖动可 360° 自由环视周围与上下俯仰，松开自动回正；滚轮可随时拉近或拉远缩放镜头（巡航、攻击和投放跟随均可用）。按住 W / S 加速或减速，松开恢复巡航。R 使用发动机冷却。</p>
     <p id="torpHelp">保持巡航并提前对准航线，自行左键开始俯冲，黄标准备，绿标可投。保持直飞收窄散布，再次左键投放。鱼雷越过黄线才能造成伤害。◇ 按目标当前航向估算提前点。</p>
     <p id="bombHelp" hidden>沿舰体纵轴进场。左键进入攻击，美日机先爬升，德国航母机从高空直接俯冲。支持螺旋投弹：爬升期可按 S 减速配合 A / D 大幅转向，绿框后松开 A / D、用鼠标持续微调可一边弧线跟踪一边继续缩圈。白菱形标出预计命中时的舰心。开启“目标机动”后，靶舰一发现编队即主动转向变速规避。</p>
     <p id="rocketHelp" hidden>左键进入低空攻击，直飞收窄散布，绿框后再次左键触发机枪扫射并锁定落点。扫射期间航向锁定且免受防空伤害，扫射倒计时结束后齐射火箭。美/德/苏横向椭圆宜从侧舷进场（德系 AP 垂直侧舷可出巡洋核心），日/英纵向椭圆宜从舰艏或舰艉进场。</p>
@@ -157,6 +157,6 @@
 <script src="dive.js?v=20261227a"></script>
 <script src="rocket.js?v=20261227a"></script>
 <script src="game.js?v=20261227c"></script>
-<script src="flight.js?v=20261227c"></script>
+<script src="flight.js?v=20261227d"></script>
 </body>
 </html>

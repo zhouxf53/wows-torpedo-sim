@@ -236,5 +236,21 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  click();advance(4.2);const jpStart=G.acc;
  for(let i=0;i<90;i++){move(innerWidth*.5,36);advance(1/60);}
  check(G.acc<jpStart+.08,'Hakuryu torpedo cone resists convergence under mouse spiral');
+ // Mouse camera controls: scroll wheel zoom + 360° RMB free-look orbit + cruise vertical tilt.
+ pass('torp','yamato','real',5000);
+ const zoom0=G.camZoomTarget;
+ renderer.domElement.dispatchEvent(new WheelEvent('wheel',{deltaY:240,bubbles:true,cancelable:true}));
+ check(G.camZoomTarget>zoom0,'scroll wheel down zooms camera out');
+ renderer.domElement.dispatchEvent(new WheelEvent('wheel',{deltaY:-480,bubbles:true,cancelable:true}));
+ check(G.camZoomTarget<zoom0,'scroll wheel up zooms camera in');
+ G.camZoomTarget=1;G.camZoom=1;
+ const hLook=G.heading;
+ renderer.domElement.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'mouse',button:2,clientX:400,clientY:300,bubbles:true}));
+ renderer.domElement.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',movementX:180,movementY:90,clientX:580,clientY:390,bubbles:true}));
+ advance(.1);
+ check(G.freeLook&&Math.abs(G.look)>.5&&G.lookPitch>.2&&Math.abs(G.heading-hLook)<1e-6,'RMB free-look orbits camera without turning planes');
+ window.dispatchEvent(new PointerEvent('pointerup',{pointerType:'mouse',button:2}));
+ for(let i=0;i<48;i++)cameraPose(1/60);
+ check(!G.freeLook&&Math.abs(G.look)<.05,'releasing RMB returns camera smoothly behind flight');
  approach.value='bow';
 }

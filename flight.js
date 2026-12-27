@@ -3,11 +3,13 @@
 // Positive world heading points left in this chase camera (+Z is forward).
 // Mouse movement changes the requested heading once. A/D command a turn rate.
 const canvas=renderer.domElement;
-let drag=null;
+let drag=null,lookLast=null;
 function clearInput(){
- G.keys={};G.roll=0;G.keyRoll=0;G.mouseRoll=0;G.yawRate=0;G.mouseReady=false;G.mouseReadyAt=Infinity;G.mouseTurn=0;G.turnInput=0;G.freeLook=false;
- G.look=0;G.lookPitch=0;
- drag=null;
+ G.keys={};G.roll=0;G.keyRoll=0;G.mouseRoll=0;G.yawRate=0;G.mouseReady=false;G.mouseReadyAt=Infinity;G.mouseTurn=0;G.turnInput=0;G.freeLook=false;G.altLook=false;
+ G.look=0;G.lookPitch=0;G.cruisePitch=0;
+ if(G.camZoomTarget==null)G.camZoomTarget=1;
+ if(G.camZoom==null)G.camZoom=1;
+ drag=null;lookLast=null;
 }
 function setDemo(on){
  G.demo=on;
@@ -179,12 +181,18 @@ function fire(){
 }
 $('attackBtn').onclick=fire;
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('wheel',e=>{
+ if(!airborne())return;
+ e.preventDefault();
+ const delta=clamp(e.deltaY*.0012,-.22,.22);
+ G.camZoomTarget=clamp((G.camZoomTarget||1)*(1+delta),.55,2.25);
+},{passive:false});
 canvas.addEventListener('pointerdown',e=>{
  if(!airborne())return;
  if(e.pointerType==='mouse'){
   lockMouse();
   if(e.button===0&&!G.freeLook){G.mouseReady=true;fire();}
-  if(e.button===2){G.freeLook=true;G.mouseTurn=0;}
+  if(e.button===2||e.button===1){G.freeLook=true;G.mouseTurn=0;lookLast={x:e.clientX,y:e.clientY};}
  }else{
   drag={id:e.pointerId,x:e.clientX};
   canvas.setPointerCapture(e.pointerId);
@@ -192,17 +200,22 @@ canvas.addEventListener('pointerdown',e=>{
 });
 canvas.addEventListener('pointermove',e=>{
  if(!airborne()||e.ctrlKey)return;
- let dx=e.movementX;
+ const freeLooking=G.freeLook||G.altLook||e.altKey;
+ let dx=e.movementX,dy=e.movementY;
  if(e.pointerType!=='mouse'){
   if(!drag||drag.id!==e.pointerId)return;
   dx=(e.clientX-drag.x)*2.4;
   drag.x=e.clientX;
+ }else if(freeLooking&&!dx&&!dy&&lookLast){
+  // Trackpad / unlocked fallback when browser omits movementX/Y during RMB drag.
+  dx=e.clientX-lookLast.x;dy=e.clientY-lookLast.y;
  }
+ if(freeLooking)lookLast={x:e.clientX,y:e.clientY};
  const gain=Number($('sense').value)*.01;
- if(G.freeLook){
-  G.look=clamp(G.look-dx*.006*gain,-Math.PI,Math.PI);
-  G.lookPitch=clamp(G.lookPitch+e.movementY*.003,-.14,.5);
- }else if(dx&&G.phase!=='result'){
+ if(freeLooking){
+  G.look=angDiff(G.look-dx*.006*gain,0);
+  G.lookPitch=clamp(G.lookPitch+dy*.0045*gain,-.38,1.15);
+ }else if((dx||dy)&&G.phase!=='result'){
   // Ignore the whole motion from a menu button, including a gradual
   // approach. Arm once the pointer rests near center or the offset sight.
   if(G.demo)return;
@@ -212,14 +225,19 @@ canvas.addEventListener('pointermove',e=>{
    return;
   }
   takeControl();
-  const diveAttack=!isTorp()&&attacking();
-  const rate=diveAttack?handling.mouseAttack*1.55:attacking()?handling.mouseAttack:handling.mouseCruise;
-  const limit=maxYawRate()*(diveAttack?.28:.22);
-  G.mouseTurn=clamp(G.mouseTurn-dx*gain*rate,-limit,limit);
+  if(dx){
+   const diveAttack=!isTorp()&&attacking();
+   const rate=diveAttack?handling.mouseAttack*1.55:attacking()?handling.mouseAttack:handling.mouseCruise;
+   const limit=maxYawRate()*(diveAttack?.28:.22);
+   G.mouseTurn=clamp(G.mouseTurn-dx*gain*rate,-limit,limit);
+  }
+  if(dy&&G.phase==='cruise'&&!G.following){
+   G.cruisePitch=clamp((G.cruisePitch||0)+dy*.0022*gain,-.16,.48);
+  }
  }
 });
 function releasePointer(e){
- if(e.button===2||e.type==='pointercancel')G.freeLook=false;
+ if(e.button===2||e.button===1||e.type==='pointercancel'){G.freeLook=false;lookLast=null;}
  if(drag&&drag.id===e.pointerId)drag=null;
 }
 window.addEventListener('pointerup',releasePointer);
@@ -253,6 +271,7 @@ $('btnFollow').onclick=toggleFollowView;
 holdButton('btnLeft','a');holdButton('btnRight','d');
 holdButton('btnFast','w');holdButton('btnSlow','s');
 window.addEventListener('keydown',e=>{
+ if(e.key==='Alt'){G.altLook=true;return;}
  if(e.altKey||e.metaKey||e.ctrlKey)return;
  const key=e.key.toLowerCase();
  if(key==='escape'&&!e.repeat){
@@ -286,7 +305,7 @@ window.addEventListener('keydown',e=>{
   else if(canvas.requestPointerLock)canvas.requestPointerLock()?.catch(()=>showMsg('浏览器未允许锁定鼠标'));
  }
 });
-window.addEventListener('keyup',e=>{G.keys[e.key.toLowerCase()]=false});
+window.addEventListener('keyup',e=>{if(e.key==='Alt')G.altLook=false;G.keys[e.key.toLowerCase()]=false});
 
 // The turn limit is a lateral acceleration budget. At high speed the
 // same bank gives less heading change and a wider circle.
@@ -398,63 +417,85 @@ function cameraPose(dt){
   camera.position.set(25+Math.sin(t*.34)*1.8,127+Math.sin(t*.38)*1.4,-28);
   camera.lookAt(portrait?2:13,117,1);
  }else{
-  if(!G.freeLook){G.look*=Math.exp(-dt*11);G.lookPitch*=Math.exp(-dt*11);}
+  const looking=G.freeLook||G.altLook;
+  if(!looking){G.look*=Math.exp(-dt*10);G.lookPitch*=Math.exp(-dt*10);}
+  if(attacking()||G.phase==='strafe')G.cruisePitch=(G.cruisePitch||0)*Math.exp(-dt*8);
+  G.camZoom=lerp(G.camZoom||1,G.camZoomTarget||1,dt?1-Math.exp(-dt*10):1);
+  const zoom=G.camZoom;
   const desiredBlend=G.following?1:0;
   blend=lerp(blend,desiredBlend,1-Math.exp(-dt*3.5));
   const dir=fwd(G.heading+G.look);
-  // Real WoWS PC cruise framing: sit close and nearly level behind the flight so
-  // the planes ride heroically near the horizon with open ocean below; attack
-  // views smoothly lift/tilt down once the player initiates an attack run.
-  const distance=(portrait?156:94)*(isTorp()?1:1.18);
+  // Real WoWS PC cruise framing + scroll zoom + 360° spherical RMB orbit.
+  const distance=(portrait?156:94)*(isTorp()?1:1.18)*zoom;
   const baseUp=isTorp()?(portrait?.34:.26):(portrait?.30:.21);
   const basePitch=isTorp()?.145:.105;
-  const up=distance*(baseUp+G.lookPitch);
-  const pos=G.planePos.clone().addScaledVector(dir,-distance);
-  pos.y+=up;
-  const aim=pos.clone().addScaledVector(dir,420);
-  aim.y-=420*(basePitch+G.lookPitch);
+  const cruiseTilt=looking?0:(G.cruisePitch||0);
+  const orbitFrac=looking?1:clamp((Math.abs(G.look)+Math.abs(G.lookPitch))*2.2,0,1);
+  let pos,aim;
+  if(orbitFrac>.001){
+   const elev=clamp(Math.atan(baseUp)+G.lookPitch,-.32,1.25);
+   const oDist=distance*(1+orbitFrac*.22);
+   pos=G.planePos.clone().addScaledVector(dir,-oDist*Math.cos(elev));
+   pos.y=Math.max(8,G.planePos.y+oDist*Math.sin(elev));
+   const chaseAim=pos.clone().addScaledVector(dir,420);
+   chaseAim.y-=420*(basePitch+cruiseTilt);
+   aim=chaseAim.lerp(G.planePos,orbitFrac*.88);
+  }else{
+   const up=distance*(baseUp+cruiseTilt*.65);
+   pos=G.planePos.clone().addScaledVector(dir,-distance);
+   pos.y=Math.max(8,pos.y+up);
+   aim=pos.clone().addScaledVector(dir,420);
+   aim.y-=420*(basePitch+cruiseTilt);
+  }
   // Preserve enough horizontal room to see the broadside on narrow displays.
   const width=1.31+Math.max(0,shipSpeedKn()-27)*.022;
   let fov=Math.max(attacking()?49:54,Math.min(108,2*Math.atan(width/(2*camera.aspect))*180/Math.PI));
   fov+=(G.speedKn-squad().cruise)*.036;
+  fov=clamp(fov+(zoom-1)*12,32,84);
   if(isDive()){
    diveCamera(pos,aim,dir,dt,portrait);
-   fov=lerp(fov,portrait?66:58,G.diveView);
+   fov=lerp(fov,clamp((portrait?66:58)*lerp(1,zoom,.35),34,82),G.diveView);
   }else if(isRocket()){
    rocketCamera(pos,aim,dir,dt,portrait);
    const rFov=portrait?56:clamp(49-(rocketSolution().distance-850)*.0075,38,48);
-   fov=lerp(fov,rFov,G.diveView);
+   fov=lerp(fov,clamp(rFov*lerp(1,zoom,.35),30,76),G.diveView);
   }
   if(blend>.001&&G.releaseCenter){
-   const forward=fwd(G.releaseHeading);
+   const forward=fwd(G.releaseHeading+(G.freeLook?G.look:0));
    if(G.phase==='run'||!isTorp()){
     const travel=isTorp()?Math.max(0,G.phaseT-G.releaseTime)*squad().torpSpeed*KNOT:0;
     followPoint.copy(G.releaseCenter).addScaledVector(forward,travel);
    }
    const range=followPoint.distanceTo(G.shipPos);
    const near=clamp(1-range/480,0,1);
-   const offset=(isTorp()?188:255)+near*85;
+   const offset=((isTorp()?188:255)+near*85)*zoom;
    const eye=followPoint.clone().addScaledVector(forward,-offset*(portrait?1.5:1));
-   eye.y=isTorp()?86+near*21:210;
+   eye.y=Math.max(16,(isTorp()?86+near*21:210)*(1+(G.freeLook?G.lookPitch*.6:0))*lerp(1,zoom,.5));
    const action=followPoint.clone().addScaledVector(forward,isTorp()?95:0);
    action.lerp(G.shipPos,G.phase==='result'?.9:.32);
    if(isDive()){
     // Hold a steep 3/4 overhead strike view aligned with the dive approach.
     // Recenter gradually on the ship on impact, even on a wide miss.
     const progress=G.phase==='result'?1:clamp(G.phaseT/G.releaseTime,0,1);
-    const back=(235+115*progress)*(portrait?1.35:1);
+    const back=(235+115*progress)*(portrait?1.35:1)*zoom;
     action.copy(G.releaseCenter).lerp(G.shipPos,.2+.8*progress);
     eye.copy(action).addScaledVector(forward,-back);
-    eye.y=lerp(Math.max(340,TARGETS[G.shipKey].len*.72),Math.max(275,TARGETS[G.shipKey].len*.64),progress);
+    eye.y=Math.max(24,lerp(Math.max(340,TARGETS[G.shipKey].len*.72),Math.max(275,TARGETS[G.shipKey].len*.64),progress)*lerp(1,zoom,.5));
    }else if(isRocket()){
     const progress=G.phase==='result'?1:clamp(G.phaseT/Math.max(.1,G.releaseTime),0,1);
-    const back=(260+80*progress)*(portrait?1.35:1);
+    const back=(260+80*progress)*(portrait?1.35:1)*zoom;
     action.copy(G.releaseCenter).lerp(G.shipPos,.25+.75*progress);
     eye.copy(action).addScaledVector(forward,-back);
-    eye.y=lerp(135,165,progress);
+    eye.y=Math.max(20,lerp(135,165,progress)*lerp(1,zoom,.5));
+   }
+   if(G.freeLook){
+    const oR=eye.distanceTo(action);
+    const fElev=clamp(.36+G.lookPitch,.08,1.28);
+    eye.copy(action).addScaledVector(forward,-oR*Math.cos(fElev));
+    eye.y=Math.max(16,action.y+oR*Math.sin(fElev));
    }
    pos.lerp(eye,blend);aim.lerp(action,blend);
-   fov=lerp(fov,portrait?65:52,blend);
+   fov=lerp(fov,clamp((portrait?65:52)*lerp(1,zoom,.28),34,78),blend);
   }
   if(!reduced&&G.shake>.01){
    pos.y+=Math.sin(G.time*44)*G.shake*1.8;

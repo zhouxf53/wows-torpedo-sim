@@ -85,6 +85,8 @@ function resetGame(){
   message:'',messageTime:0,look:0,lookPitch:0
  });
  G.planeHp=Array(s.count).fill(s.hp);
+ G.reserves=s.count*2;
+ G.planesLost=0;
  const range=Number($('rangeSel').value);
  if(isTorp())setupTorpedoPass(s,range);
  else setupBombPass(range);
@@ -364,7 +366,8 @@ function resolveVolleyItem(volley,long,lat,outcome){
   const text=it.kind==='hit'?zone+'命中':it.kind==='dud'?'未解锁哑弹':(it.long>0?'偏艏 ':'偏艉 ')+fmt(Math.abs(it.long))+' m';
   return '<span class="torpPill '+it.kind+'">#'+(idx+1)+' '+text+'</span>';
  }).join('');
- $('settle').innerHTML='<b>命中 '+volley.hits+' / '+volley.total+'</b>　直接伤害 '+fmt(volley.damage)+'<br>'+feedback+(pills?'<div class="torpStrip">'+pills+'</div>':'');
+ const lostNote=G.planesLost?'　损机 '+G.planesLost+' 架':'';
+ $('settle').innerHTML='<b>命中 '+volley.hits+' / '+volley.total+'</b>　直接伤害 '+fmt(volley.damage)+lostNote+'<br>'+feedback+(pills?'<div class="torpStrip">'+pills+'</div>':'');
  $('settle').style.display='block';
  if(typeof recordSessionResult==='function')recordSessionResult(G.report);
 }
@@ -568,20 +571,22 @@ function updateShip(dt){
  }
 }
 var aaTimer=0,flakTimer=0;
-// WoWS PC base AA profiles: flak fires in 3.5-5.8 km every 2.0 s (80% Zone A,
-// 20% Zone B); overlapping continuous auras run down to 0.1 km on the last plane.
+// WoWS PC AA belt rules (3.5-5.8 km flak every 2.0 s, 5/6/2 bursts split 80%
+// Zone A + 20% Zone B). Hitbox matches the dark soot core (22 m) with wide
+// dodgeable lanes; continuous aura DPS is scaled for a single attack flight
+// (instead of a full 9-plane squadron) with WoWS attack-run damage reduction.
 const AA_PROFILES={
  salem:{
-  flakMin:3500,flakMax:5800,flakCount:5,flakDmg:1680,radius:46,reload:2.0,
-  auras:[[5800,95],[4000,375]]
+  flakMin:3500,flakMax:5800,flakCount:5,flakDmg:1680,radius:44,hitRadius:26,reload:2.0,
+  auras:[[5800,55],[4000,210]]
  },
  yamato:{
-  flakMin:3500,flakMax:5800,flakCount:6,flakDmg:1610,radius:46,reload:2.0,
-  auras:[[5800,110],[2500,331]]
+  flakMin:3500,flakMax:5800,flakCount:6,flakDmg:1610,radius:44,hitRadius:26,reload:2.0,
+  auras:[[5800,65],[2500,190]]
  },
  shimakaze:{
-  flakMin:3500,flakMax:5800,flakCount:2,flakDmg:1610,radius:42,reload:2.0,
-  auras:[[5800,48],[2500,93]]
+  flakMin:3500,flakMax:5800,flakCount:2,flakDmg:1610,radius:40,hitRadius:24,reload:2.0,
+  auras:[[5800,28],[2500,55]]
  }
 };
 function damagePlane(index,amount,fromFlak){
@@ -593,24 +598,33 @@ function damagePlane(index,amount,fromFlak){
   playFlakBoom();
  }
  if(G.planeHp[index]<=0){
+  G.planesLost=(G.planesLost||0)+1;
   const plane=planeMeshes[index];
   if(plane&&plane.visible){
    const wp=plane.getWorldPosition(new THREE.Vector3());
    burst(wp,65,30,1.4,[1,.5,.18],22,1);
    burst(wp,40,18,1.9,[.16,.17,.19],-2,.4);
    fireball(wp,52);
-   plane.visible=false;
   }
+  // Real WoWS multi-flight squadron: a reserve plane steps in until reserves run out.
+  if((G.reserves||0)>0&&!G.fired){
+   G.reserves--;
+   G.planeHp[index]=squad().hp;
+   if(plane)plane.visible=true;
+   showMsg('1 架被击落 · 替补机补位（余 '+G.reserves+' 架）',1.2);
+   return;
+  }
+  if(plane)plane.visible=false;
   const left=G.planeHp.filter(h=>h>0).length;
   if(left>0){
    showMsg('战机被防空击落 · 剩余 '+left+' 架',1.2);
   }else if(G.phase!=='result'&&!G.fired){
    G.phase='result';G.phaseT=0;
-   G.report={total:0,hits:0,damage:0,duds:0,fires:0,floods:0,citadels:0,lost:true,
-    feedback:'编队在防空火网中全毁 · 3.5–5.8 km 区间蛇形机动避开黑云'};
-   $('settle').innerHTML='<b>编队全毁</b>　防空击落<br>'+G.report.feedback;
+   G.report={total:0,hits:0,damage:0,duds:0,fires:0,floods:0,citadels:0,lost:true,planesLost:G.planesLost,
+    feedback:'整支中队在防空火网中全毁 · 3.5–5.8 km 区间蛇形机动避开黑云'};
+   $('settle').innerHTML='<b>中队全毁</b>　防空击落 '+G.planesLost+' 架<br>'+G.report.feedback;
    $('settle').style.display='block';
-   showMsg('编队全毁 · 按 Enter 重练',2.0);
+   showMsg('中队全毁 · 按 Enter 重练',2.0);
    if(typeof recordSessionResult==='function')recordSessionResult(G.report);
   }
  }
@@ -643,14 +657,17 @@ function updateAA(dt){
   const coreFade=Math.max(0,1-c.age/.52)**1.5;
   c.core.scale.setScalar(c.radius*(.55+bloom*.85));
   c.core.material.opacity=coreFade*.95;
-  if(combatAA&&c.age>=.25&&c.age<=1.65){
+  if(combatAA&&c.age>=.30&&c.age<=c.max-.30){
+   const hitR=prof.hitRadius||26;
+   const dmgScale=G.phase==='aim'?.7:1;
    for(let pi=0;pi<worldPositions.length;pi++){
     const wp=worldPositions[pi];
     if(!wp||c.hitSet.has(pi))continue;
-    if(wp.distanceTo(c.pos)<=c.radius){
+    if(wp.distanceTo(c.pos)<=hitR){
      c.hitSet.add(pi);
-     damagePlane(pi,prof.flakDmg,true);
-     if(G.planeHp[pi]>0)showMsg('黑云命中！−'+fmt(prof.flakDmg)+' HP',.95);
+     const dealt=Math.round(prof.flakDmg*dmgScale);
+     damagePlane(pi,dealt,true);
+     if(G.planeHp[pi]>0)showMsg('黑云命中！−'+fmt(dealt)+' HP',.95);
     }
    }
   }
@@ -674,10 +691,12 @@ function updateAA(dt){
   spawnP(from.x,from.y,from.z,vel.x,vel.y,vel.z,tFly,1,0.72,0.28,0);
   if(Math.random()<0.4)spawnP(from.x,from.y,from.z,vel.x*0.99,vel.y*0.99,vel.z*0.99,tFly,1,0.45,0.2,0);
  }
- // Overlapping continuous AA auras (0.1 km to max range) hit the trailing plane.
+ // Overlapping continuous AA auras (0.1 km to max range) hit the trailing plane,
+ // with WoWS-style attack-run damage reduction once committed to the drop.
  if(combatAA){
   let dps=0;
   for(const [auraRange,auraDps] of prof.auras)if(dist<=auraRange)dps+=auraDps;
+  if(G.phase==='aim')dps*=.7;
   if(dps>0){
    let lastIdx=-1;
    for(let i=G.planeHp.length-1;i>=0;i--)if(G.planeHp[i]>0){lastIdx=i;break;}
@@ -687,35 +706,39 @@ function updateAA(dt){
  if(flakTimer<=0){
   if(combatAA){
    // Flak fires only in the 3.5-5.8 km long-range belt, every 2.0 s.
+   // Zone A aims ~1.8-2.1 s ahead on your predicted vector (punishing straight
+   // flight) with wide ~250 m dodgeable gaps on either side.
    if(dist>=prof.flakMin&&dist<=prof.flakMax){
     flakTimer=prof.reload;
     const speed=G.speedKn*s.spdFactor;
-    const leadSec=1.25+Math.random()*.35;
-    const ahead=Math.min(dist-prof.flakMin+350,speed*leadSec);
-    if(ahead>140){
+    const leadSec=1.8+Math.random()*.3;
+    const ahead=Math.min(dist-900,speed*leadSec);
+    if(ahead>220){
      const dir=fwd(G.heading),right=lateral(G.heading);
      const zoneA=Math.min(6,Math.max(1,Math.round(prof.flakCount*.8)));
      const zoneB=prof.flakCount-zoneA;
-     const spacing=prof.radius*2.2;
-     // Zone A: 80% of bursts along predicted flight path with one dodgeable gap.
-     const gapSlot=Math.floor(Math.random()*(zoneA+1));
+     const spacing=Math.max(150,prof.radius*3.5);
+     const life=leadSec+.75;
+     // Zone A: place one burst directly on predicted course and spread the rest
+     // with a wide safe lane to weave through.
+     const centerSlot=Math.floor(zoneA/2);
+     const gapSlot=centerSlot+(Math.random()<.5?-1:1);
      for(let slot=0;slot<=zoneA;slot++){
       if(slot===gapSlot)continue;
-      const off=(slot-zoneA*.5)*spacing+(Math.random()-.5)*14;
-      const fp=G.planePos.clone().addScaledVector(dir,ahead+(Math.random()-.5)*55).addScaledVector(right,off);
-      fp.y=Math.max(28,G.alt+(Math.random()-.5)*18);
+      const off=(slot-centerSlot)*spacing+(slot===centerSlot?(Math.random()-.5)*18:(Math.random()-.5)*26);
+      const fp=G.planePos.clone().addScaledVector(dir,ahead+(Math.random()-.5)*60).addScaledVector(right,off);
+      fp.y=Math.max(28,G.alt+(Math.random()-.5)*10);
       const cl=spawnFlakCloud(fp,prof.radius);
-      if(cl)cl.max=2.0;
-      burst(fp,10,16,.85,[.14,.15,.17],-1.2,.3);
+      if(cl)cl.max=life;
      }
-     // Zone B: remaining ~20% scattered off to the flanks.
+     // Zone B: remaining ~20% scattered wide on the flanks.
      for(let b=0;b<zoneB;b++){
       const flank=(b%2?1:-1)*(Math.random()<.5?1:-1);
-      const off=flank*(zoneA*.5+1.1+Math.random()*1.4)*spacing;
-      const fp=G.planePos.clone().addScaledVector(dir,ahead+(Math.random()-.5)*160).addScaledVector(right,off);
-      fp.y=Math.max(28,G.alt+(Math.random()-.5)*28);
+      const off=flank*(zoneA*.5+1.1+Math.random()*1.1)*spacing;
+      const fp=G.planePos.clone().addScaledVector(dir,ahead+(Math.random()-.5)*180).addScaledVector(right,off);
+      fp.y=Math.max(28,G.alt+(Math.random()-.5)*20);
       const cl=spawnFlakCloud(fp,prof.radius);
-      if(cl)cl.max=2.0;
+      if(cl)cl.max=life;
      }
     }
    }

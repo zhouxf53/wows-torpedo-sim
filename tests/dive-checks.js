@@ -143,10 +143,15 @@ function runDiveChecks({check,pass,advance,click,key,move}){
  check(G.planeHp[G.planeHp.length-1]<squad().hp&&G.planeHp[0]===squad().hp,'continuous AA hits trailing plane');
  $('flak').checked=false;
  setup('db-midway','bow',0,'salem','real');
+ const startRes=G.reserves;
+ damagePlane(0,99999,false);
+ check(G.reserves===startRes-1&&G.planeHp[0]===squad().hp,'reserve plane replaces downed aircraft');
+ G.reserves=0;
  damagePlane(0,99999,false);
  click();advance(squad().releaseAt);click();
- check(G.fired===4,'downed plane reduces released bomb count');
+ check(G.fired===4,'downed plane after reserves depleted reduces released bomb count');
  setup('db-midway','bow',0,'salem','real');
+ G.reserves=0;
  for(let i=0;i<G.planeHp.length;i++)damagePlane(i,99999,false);
  check(G.phase==='result'&&G.report?.lost,'squadron wipeout resolves cleanly');
  $('muteBtn').click();check(audioMuted,'mute toggles audio off');

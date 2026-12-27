@@ -412,6 +412,7 @@ function showBombReport(v){
  $('impactDamage').textContent='直接伤害 '+fmt(v.damage);
  const labels=Object.entries(counts).map(([k,n])=>bombResults[k][0]+' '+n);
  if(v.fires)labels.push('起火 '+v.fires);
+ if(G.planesLost)labels.push('损机 '+G.planesLost);
  $('impactSummary').textContent=labels.join('　');
  const center=shipLocal(v.shot.center);
  let advice;

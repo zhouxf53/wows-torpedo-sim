@@ -550,16 +550,20 @@ function renderSquadHp(){
  wrap.hidden=!show;
  if(!show)return;
  const maxHp=squad().hp;
- if(wrap.children.length!==G.planeHp.length){
-  wrap.innerHTML=G.planeHp.map(()=>'<span class="planeBar"><i></i></span>').join('');
+ const bars=wrap.querySelectorAll('.planeBar');
+ if(bars.length!==G.planeHp.length){
+  wrap.innerHTML=G.planeHp.map(()=>'<span class="planeBar"><i></i></span>').join('')+'<em class="resTag"></em>';
  }
+ const list=wrap.querySelectorAll('.planeBar');
  for(let i=0;i<G.planeHp.length;i++){
   const pct=clamp(G.planeHp[i]/maxHp,0,1);
-  const bar=wrap.children[i],fill=bar.firstChild;
+  const bar=list[i],fill=bar.firstChild;
   bar.classList.toggle('dead',pct<=0);
   fill.style.width=(pct*100).toFixed(1)+'%';
   fill.style.background=pct>.6?'#66f5a8':pct>.25?'#ffd269':'#ff5e4d';
  }
+ const tag=wrap.querySelector('.resTag');
+ if(tag)tag.textContent='替补 ×'+(G.reserves||0);
 }
 function updateHud(){
  const s=squad(),pre=G.phase==='pre';

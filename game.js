@@ -402,7 +402,7 @@ function resolveVolleyItem(volley,long,lat,outcome){
  $('settle').style.display='block';
  if(G.sinking===0){
   if(volley.floods)playVoice('flood',3);
-  else if(volley.hits)playVoice('hit',3);
+  else if(volley.hits)playVoice('hit_torp',3);
   else playVoice('miss',2);
  }
  if(typeof recordSessionResult==='function')recordSessionResult(G.report);

@@ -75,6 +75,9 @@ function playVoice(key,prio){
  if(typeof G!=='undefined'&&G.demo)return;
  var clips=window.VOICE_CLIPS;
  if(!clips||!clips[key])return;
+ var clip=clips[key];
+ if(Array.isArray(clip))clip=clip[Math.floor(Math.random()*clip.length)];
+ if(window.VOICE_FILES&&window.VOICE_FILES[clip]){key=clip;clip=window.VOICE_FILES[clip];}
  var now=AC.currentTime;
  if(voiceSrc&&now<voiceUntil){
   if(prio<=voicePrio)return;
@@ -100,7 +103,7 @@ function playVoice(key,prio){
  if(voiceLoading[key])return;
  voiceLoading[key]=true;
  try{
-  var bin=atob(clips[key]),bytes=new Uint8Array(bin.length);
+  var bin=atob(clip),bytes=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   AC.decodeAudioData(bytes.buffer.slice(0),function(buf){
    voiceBuffers[key]=buf;voiceLoading[key]=false;startBuf(buf);

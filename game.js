@@ -579,8 +579,9 @@ function updateShip(dt){
  }else if(G.evade&&!G.demo){
   desiredTurn=evadeControl(d,distPlane);
  }
- const maxTurnRate=(G.evade&&!G.demo?1.15:1)*nominalKn*KNOT/d.turnR;
- G.shipTurn=lerp(G.shipTurn,desiredTurn*maxTurnRate,1-Math.exp(-dt*(10/d.rudder)));
+ /* 转向率=v/R 须用实际航速（旧版用名义航速+1.15倍，掉速后半径缩到约一半、大和能以5.3°/s持续转）；舵效 rudder 为满舵时间，tau=rudder/3 使约22s达满舵（旧版 tau=rudder/10 约7s满舵过快） */
+ const maxTurnRate=G.shipSpeedKn*KNOT/d.turnR;
+ G.shipTurn=lerp(G.shipTurn,desiredTurn*maxTurnRate,1-Math.exp(-dt/(d.rudder/3)));
  if(G.evade&&!G.demo){
   const turnFrac=maxTurnRate>1e-5?Math.min(1,Math.abs(G.shipTurn)/maxTurnRate):0;
   const bleed=1-turnFrac*(G.shipKey==='shimakaze'?.14:G.shipKey==='salem'?.18:.22);

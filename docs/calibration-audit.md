@@ -164,3 +164,19 @@ squadSize 未查到故省略（后备机按 0 计）。
 4. **马耳他攻击窗口**：鱼雷机模块 attack time +5s（wowsdb/GameParams），aimTime 10→15s。解锁 470m、雷速 35 节、射程 2.4km、巡航 136 节核对无误。
 
 进场几何：出生为侧面进场（航向差 90°），与螺旋打法一致；问题不在角度，在上述参数使转 90° 时必然压到船头上且散布全开。
+
+## 七、马耳他/海洋满缩鱼雷发散锥修正（2026-12-28）
+
+用户问马耳他（4 雷）与海洋（3 雷）是否为收束雷。核对：两者游戏内满缩
+均为**发散锥**，不是收束——wows-numbers 两船 key features 均列
+"Diverging torpedo cone when maximally aimed"；海洋改版记录亦有
+"Drop pattern changed, torpedoes begin diverging after being dropped"。
+模拟器旧 `ukWide` profile `minSpread:-.005`（负值=向内汇聚）与此矛盾，
+系把大胆的英航内汇聚扇（`uk`，`minSpread:-.011`，不动）误套到
+马耳他/海洋。
+
+修正：`ukWide` 改名 `ukDiverging`，`minSpread` 改为 `+.008`
+（正值=外侧雷航向向外发散；量级参考其他 profile .004~.010，
+马耳他喇叭口较宽取偏大值，**为近似值、无官方角度数据**），
+label 改「宽幅发散 · 抗螺旋扩圈」。抗扩圈参数保留
+（keyBloom .05 / mouseBloom 0，Wiki Malta/Implacable 依据，见六）。

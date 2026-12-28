@@ -4,7 +4,7 @@ var KNOT=2.6854; /* 游戏内 1 节 = 2.6854 m/s（5.22×真实节速，ShipTool
 // Training calibration. The guide specifies the speed/turn relationship,
 // but does not publish the TBF's angular rates or roll time constants.
 const handling={
- cruiseRate:THREE.MathUtils.degToRad(16),attackRate:THREE.MathUtils.degToRad(5.5),
+ cruiseRate:THREE.MathUtils.degToRad(20),attackRate:THREE.MathUtils.degToRad(13), /* replay 实测攻击编队航向变化 p90 20-29°/s（sample_data 轨迹），Wiki 称英航可满缩转180°；旧值5.5°/s为手感估算、转90°需13.9s吃满整个攻击窗口，与游戏不符 */
  rollIn:.38,rollOut:.23,acceleration:1.18,braking:1.04,returnToCruise:.98,
  mouseCruise:.0010,mouseAttack:.00042,boostSeconds:10,rechargeSeconds:18
 };
@@ -15,8 +15,8 @@ const torpAimProfiles={
  fdr:{preRate:.09,preBloom:.55,aimRate:.17,keyBloom:1.45,mouseBloom:.48,minSpread:.010,maxSpread:.122,label:'重型宽扇 · 转向强扩圈'},
  jp:{preRate:.10,preBloom:.95,aimRate:.29,keyBloom:1.85,mouseBloom:.68,minSpread:.003,maxSpread:.108,label:'直飞快缩 · 转向极易扩圈'},
  de:{preRate:.14,preBloom:.30,aimRate:.32,keyBloom:.88,mouseBloom:.10,minSpread:.004,maxSpread:.088,label:'极速缩圈 · 轻度扩圈'},
- uk:{preRate:.16,preBloom:.14,aimRate:.34,keyBloom:.42,mouseBloom:.04,minSpread:-.011,maxSpread:.072,label:'内汇聚扇 · 极抗螺旋扩圈'},
- ukWide:{preRate:.15,preBloom:.18,aimRate:.31,keyBloom:.52,mouseBloom:.07,minSpread:-.005,maxSpread:.102,label:'宽幅汇聚 · 抗螺旋扩圈'},
+ uk:{preRate:.16,preBloom:.02,aimRate:.34,keyBloom:.05,mouseBloom:0, /* Wiki: 英航鱼雷机满缩转向无/极小散布惩罚，可转180° */minSpread:-.011,maxSpread:.072,label:'内汇聚扇 · 极抗螺旋扩圈'},
+ ukWide:{preRate:.15,preBloom:.02,aimRate:.31,keyBloom:.05,mouseBloom:0, /* Wiki Malta: 攻击阶段调整无惩罚 */minSpread:-.005,maxSpread:.102,label:'宽幅汇聚 · 抗螺旋扩圈'},
  su:{preRate:.08,preBloom:.65,aimRate:.16,keyBloom:1.55,mouseBloom:.58,minSpread:.005,maxSpread:.118,label:'七雷巨墙 · 慢缩强扩圈'}
 };
 var stock={name:'TBF 复仇者',count:2,flightSize:2,squadSize:8,hp:1800,cruise:120,minSpd:94,maxSpd:155,spdFactor:KNOT,
@@ -42,7 +42,7 @@ var SQUADS={
  'tb-admiral-nakhimov-researchable':{...stock,name:'波利卡尔波夫 VIT-2',carrier:'纳希莫夫海军上将',count:7,flightSize:7,squadSize:7,hp:1470,cruise:124,minSpd:96,maxSpd:162,torpAim:torpAimProfiles.su,weapon:'45-36AN-B',torpSpeed:41,torpRange:6000,arming:826,damage:5200,flood:45},
  'tb-audacious-stock':{...stock,name:'火把',carrier:'大胆',count:3,flightSize:3,squadSize:9,hp:2250,cruise:136,minSpd:110,maxSpd:171,torpAim:torpAimProfiles.uk,weapon:'Mark XVII',torpSpeed:35,torpRange:2400,arming:470,damage:5933,flood:51},
  'tb-audacious-researchable':{...stock,name:'飞龙',carrier:'大胆',count:3,flightSize:3,squadSize:9,hp:2340,cruise:142,minSpd:116,maxSpd:177,torpAim:torpAimProfiles.uk,weapon:'Mark XVII',torpSpeed:35,torpRange:2400,arming:493,damage:5933,flood:51},
- 'tb-malta-fixed':{...stock,name:'Blackburn 火把',carrier:'马耳他',count:4,flightSize:4,squadSize:12,hp:2250,cruise:136,minSpd:110,maxSpd:171,torpAim:torpAimProfiles.ukWide,weapon:'Mark XIX',torpSpeed:35,torpRange:2400,arming:470,damage:6533,flood:56},
+ 'tb-malta-fixed':{...stock,name:'Blackburn 火把',carrier:'马耳他',count:4,flightSize:4,squadSize:12,aimTime:15, /* 马耳他鱼雷机模块 attack time +5s（wowsdb/GameParams） */hp:2250,cruise:136,minSpd:110,maxSpd:171,torpAim:torpAimProfiles.ukWide,weapon:'Mark XIX',torpSpeed:35,torpRange:2400,arming:470,damage:6533,flood:56},
  'tb-ocean-fixed':{...stock,name:'Westland 飞龙',carrier:'海洋',count:3,flightSize:3,squadSize:9,hp:2340,cruise:142,minSpd:116,maxSpd:177,torpAim:torpAimProfiles.ukWide,weapon:'Mark XIV',torpSpeed:41,torpRange:2400,arming:468,damage:5567,flood:47},
  'tb-independencia-fixed':{...stock,name:'BTD 毁灭者',carrier:'独立',count:8,flightSize:4,squadSize:12,hp:2720,cruise:119,minSpd:95,maxSpd:154,torpAim:torpAimProfiles.fdr,weapon:'Torpedo Mk7 Mod. 1*',torpSpeed:35,torpRange:4000,arming:517,damage:4533,flood:39},
  /* 莱服（Lesta）航母鱼雷机：count/flightSize/hp/cruise/weapon/torpSpeed/torpRange/arming/damage

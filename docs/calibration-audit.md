@@ -188,4 +188,4 @@ label 改「宽幅发散 · 抗螺旋扩圈」。抗扩圈参数保留
 原经 {...stock} 继承 8 为虚构后备机，浩舰/公开源复查仍未查到真实中队规模，
 显式设为 =count 暂按无后备计，查到后应替换；名称小瑕 4 处（独立 Torpedo Mk.7 mod. 1*、
 基础 TBF Torpedo Mk.13-2 前缀、火箭 Panzerbrechend 2 L/4.8、RP-3 60 lb No2 Mk.I 全名）。
-白龙俯冲 penetration 300（官方 351）为有意等效穿深训练设定，用户决定保留不改。
+白龙俯冲 penetration 原 300 为等效穿深训练设定，用户 2026-12-28 决定改回官方 351（Wiki Aerial Combat 表 / ShipTool），已改。

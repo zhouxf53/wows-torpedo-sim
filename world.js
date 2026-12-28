@@ -21,7 +21,7 @@ const torpAimProfiles={
 };
 var stock={name:'TBF 复仇者',count:2,flightSize:2,squadSize:8,hp:1800,cruise:120,minSpd:94,maxSpd:155,spdFactor:KNOT,
  preTime:4,aimTime:10,cooldown:5,altCruise:165,altAttack:30,torpAim:torpAimProfiles.us,
- weapon:'Mk.13-2',torpSpeed:35,torpRange:3500,arming:376,damage:6467,flood:52};
+ weapon:'Torpedo Mk.13-2',torpSpeed:35,torpRange:3500,arming:376,damage:6467,flood:52};
 var SQUADS={
  torp:stock,
  practice:{...stock,name:'TBF · 自定义',count:3,flightSize:3,squadSize:3,torpAim:torpAimProfiles.de,weapon:'BT 1000',torpSpeed:55,torpRange:3000,arming:591,damage:4533,flood:39},
@@ -30,7 +30,7 @@ var SQUADS={
  'tb-essex-researchable':{...stock,name:'BTD 毁灭者',carrier:'埃塞克斯',count:4,flightSize:2,squadSize:8,hp:2120,cruise:131,minSpd:105,maxSpd:166,torpAim:torpAimProfiles.us,weapon:'Torpedo Mk.13-2 Mod 2',torpSpeed:43,torpRange:3500,arming:577,damage:6433,flood:53},
  'tb-midway-stock':{...stock,name:'AD-1 天袭者',carrier:'中途岛',count:4,flightSize:2,squadSize:8,hp:1960,cruise:128,minSpd:102,maxSpd:163,torpAim:torpAimProfiles.us,weapon:'Torpedo Mk.7 mod. 1',torpSpeed:35,torpRange:4000,arming:470,damage:5067,flood:42},
  'tb-midway-researchable':{...stock,name:'BTD 毁灭者',carrier:'中途岛',count:6,flightSize:3,squadSize:9,hp:2040,cruise:131,minSpd:105,maxSpd:166,torpAim:torpAimProfiles.us,weapon:'Torpedo Mk.7 mod. 1',torpSpeed:35,torpRange:4000,arming:517,damage:5067,flood:42},
- 'tb-franklin-d-roosevelt-fixed':{...stock,name:'TB2D 天空海盗',carrier:'富兰克林·罗斯福',count:8,flightSize:2,squadSize:14,hp:3505,cruise:119,minSpd:93,maxSpd:154,torpAim:torpAimProfiles.fdr,weapon:'Torpedo Mk.7D',torpSpeed:35,torpRange:4000,arming:545,damage:4223,flood:33},
+ 'tb-franklin-d-roosevelt-fixed':{...stock,name:'TB2D 天空海盗',carrier:'富兰克林·罗斯福',count:8,flightSize:2,squadSize:14,hp:3505,cruise:119,minSpd:93,maxSpd:154,torpAim:torpAimProfiles.fdr,weapon:'Torpedo Mk.7D',torpSpeed:35,torpRange:4000,arming:545,damage:4233,flood:33},
  'tb-manfred-von-richthofen-stock':{...stock,name:'Fw 190 G8',carrier:'曼弗雷德·冯·里希特霍芬',count:3,flightSize:3,squadSize:9,hp:1640,cruise:154,minSpd:124,maxSpd:194,torpAim:torpAimProfiles.de,weapon:'BT 1000',torpSpeed:55,torpRange:3000,arming:591,damage:4533,flood:39},
  'tb-manfred-von-richthofen-researchable':{...stock,name:'Ta 152C-1/R14',carrier:'曼弗雷德·冯·里希特霍芬',count:3,flightSize:3,squadSize:9,hp:1710,cruise:174,minSpd:144,maxSpd:214,torpAim:torpAimProfiles.de,weapon:'BT 1000',torpSpeed:55,torpRange:3000,arming:591,damage:4533,flood:39},
  'tb-max-immelmann-fixed':{...stock,name:'Fw 190 G8',carrier:'马克斯·伊梅尔曼',count:4,flightSize:4,squadSize:12,hp:1640,cruise:154,minSpd:124,maxSpd:194,torpAim:torpAimProfiles.de,weapon:'F5f',torpSpeed:35,torpRange:6000,arming:470,damage:4767,flood:27},
@@ -44,18 +44,18 @@ var SQUADS={
  'tb-audacious-researchable':{...stock,name:'飞龙',carrier:'大胆',count:3,flightSize:3,squadSize:9,hp:2340,cruise:142,minSpd:116,maxSpd:177,torpAim:torpAimProfiles.uk,weapon:'Mark XVII',torpSpeed:35,torpRange:2400,arming:493,damage:5933,flood:51},
  'tb-malta-fixed':{...stock,name:'Blackburn 火把',carrier:'马耳他',count:4,flightSize:4,squadSize:12,aimTime:15, /* 马耳他鱼雷机模块 attack time +5s（wowsdb/GameParams） */hp:2250,cruise:136,minSpd:110,maxSpd:171,torpAim:torpAimProfiles.ukDiverging,weapon:'Mark XIX',torpSpeed:35,torpRange:2400,arming:470,damage:6533,flood:56},
  'tb-ocean-fixed':{...stock,name:'Westland 飞龙',carrier:'海洋',count:3,flightSize:3,squadSize:9,hp:2340,cruise:142,minSpd:116,maxSpd:177,torpAim:torpAimProfiles.ukDiverging,weapon:'Mark XIV',torpSpeed:41,torpRange:2400,arming:468,damage:5567,flood:47},
- 'tb-independencia-fixed':{...stock,name:'BTD 毁灭者',carrier:'独立',count:8,flightSize:4,squadSize:12,hp:2720,cruise:119,minSpd:95,maxSpd:154,torpAim:torpAimProfiles.fdr,weapon:'Torpedo Mk7 Mod. 1*',torpSpeed:35,torpRange:4000,arming:517,damage:4533,flood:39},
+ 'tb-independencia-fixed':{...stock,name:'BTD 毁灭者',carrier:'独立',count:8,flightSize:4,squadSize:12,hp:2720,cruise:119,minSpd:95,maxSpd:154,torpAim:torpAimProfiles.fdr,weapon:'Torpedo Mk.7 mod. 1*',torpSpeed:35,torpRange:4000,arming:517,damage:4533,flood:39},
  /* 莱服（Lesta）航母鱼雷机：count/flightSize/hp/cruise/weapon/torpSpeed/torpRange/arming/damage
     核对自浩舰 iwarship.net/wowsdb，Lesta 服 0.26.12.0（法国线为莱服公测服 0.27.1.1），基础值无模块/舰长，
     torps/drop = flight size（每架 1 雷）。minSpd/maxSpd 为推导值（现有条目惯例 cruise−26~30 / +35~40），
-    flood 为推导值（≈damage/117，与现有条目进水率量级一致）；squadSize 未查到故省略（后备机按 0 计）。
+    flood 为推导值（≈damage/117，与现有条目进水率量级一致）；squadSize 浩舰/公开源未查到（2026-12-28 复查仍无），显式设为 =count 暂按无后备计，不继承 stock 的 8。
     来源链接见 docs/calibration-audit.md 莱服一节。 */
- 'tb-lesta-ulyanovsk':{...stock,name:'Tu-91 图波列夫',carrier:'乌里扬诺夫斯克',count:5,flightSize:5,hp:3800,cruise:140,minSpd:114,maxSpd:175,torpAim:torpAimProfiles.su,weapon:'45-36 MAN',torpSpeed:41,torpRange:6000,arming:661,damage:6006,flood:51},
- 'tb-lesta-lazio':{...stock,name:'Fiat G.55S',carrier:'拉齐奥',count:6,flightSize:6,hp:1230,cruise:161,minSpd:133,maxSpd:199,torpAim:torpAimProfiles.us,weapon:'450mm F200',torpSpeed:30,torpRange:3500,arming:403,damage:5328,flood:46},
- 'tb-lesta-xiandeng':{...stock,name:'Ta 152C-1/R14',carrier:'先登',count:3,flightSize:3,hp:1710,cruise:181,minSpd:151,maxSpd:221,torpAim:torpAimProfiles.de,weapon:'LT F5b',torpSpeed:42,torpRange:3000,arming:564,damage:4026,flood:34},
- 'tb-lesta-joffre':{...stock,name:'Breguet Br.810',carrier:'霞飞',count:2,flightSize:2,hp:1650,cruise:129,minSpd:103,maxSpd:164,torpAim:torpAimProfiles.us,weapon:'400mm M26DA',torpSpeed:44,torpRange:2000,arming:354,damage:3993,flood:34},
- 'tb-lesta-leidian-fr':{...stock,name:'Bloch MB.175T',carrier:'雷电（法）',count:3,flightSize:3,hp:1950,cruise:139,minSpd:113,maxSpd:174,torpAim:torpAimProfiles.us,weapon:'400mm M26DAC',torpSpeed:44,torpRange:2000,arming:354,damage:4125,flood:35},
- 'tb-lesta-shandian-fr':{...stock,name:'S.O.8000 Narval',carrier:'闪电（法）',count:3,flightSize:3,hp:2120,cruise:160,minSpd:132,maxSpd:198,torpAim:torpAimProfiles.us,weapon:'400mm M26DAC',torpSpeed:44,torpRange:2000,arming:354,damage:4125,flood:35},
+ 'tb-lesta-ulyanovsk':{...stock,name:'Tu-91 图波列夫',carrier:'乌里扬诺夫斯克',count:5,flightSize:5,squadSize:5,hp:3800,cruise:140,minSpd:114,maxSpd:175,torpAim:torpAimProfiles.su,weapon:'45-36 MAN',torpSpeed:41,torpRange:6000,arming:661,damage:6006,flood:51},
+ 'tb-lesta-lazio':{...stock,name:'Fiat G.55S',carrier:'拉齐奥',count:6,flightSize:6,squadSize:6,hp:1230,cruise:161,minSpd:133,maxSpd:199,torpAim:torpAimProfiles.us,weapon:'450mm F200',torpSpeed:30,torpRange:3500,arming:403,damage:5328,flood:46},
+ 'tb-lesta-xiandeng':{...stock,name:'Ta 152C-1/R14',carrier:'先登',count:3,flightSize:3,squadSize:3,hp:1710,cruise:181,minSpd:151,maxSpd:221,torpAim:torpAimProfiles.de,weapon:'LT F5b',torpSpeed:42,torpRange:3000,arming:564,damage:4026,flood:34},
+ 'tb-lesta-joffre':{...stock,name:'Breguet Br.810',carrier:'霞飞',count:2,flightSize:2,squadSize:2,hp:1650,cruise:129,minSpd:103,maxSpd:164,torpAim:torpAimProfiles.us,weapon:'400mm M26DA',torpSpeed:44,torpRange:2000,arming:354,damage:3993,flood:34},
+ 'tb-lesta-leidian-fr':{...stock,name:'Bloch MB.175T',carrier:'雷电（法）',count:3,flightSize:3,squadSize:3,hp:1950,cruise:139,minSpd:113,maxSpd:174,torpAim:torpAimProfiles.us,weapon:'400mm M26DAC',torpSpeed:44,torpRange:2000,arming:354,damage:4125,flood:35},
+ 'tb-lesta-shandian-fr':{...stock,name:'S.O.8000 Narval',carrier:'闪电（法）',count:3,flightSize:3,squadSize:3,hp:2120,cruise:160,minSpd:132,maxSpd:198,torpAim:torpAimProfiles.us,weapon:'400mm M26DAC',torpSpeed:44,torpRange:2000,arming:354,damage:4125,flood:35},
 };
 /* 船体尺寸为游戏内米数：WoWS 船模按 2:1 放大绘制（官方 0.7.4 说明），故 len/beam = 历史尺寸×2。
    此前误用历史尺寸，靶舰只有游戏里一半大：船显得跑得快、贴脸雷散布宽于船宽而全闪。 */

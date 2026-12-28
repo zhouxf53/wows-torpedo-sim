@@ -180,3 +180,12 @@ squadSize 未查到故省略（后备机按 0 计）。
 马耳他喇叭口较宽取偏大值，**为近似值、无官方角度数据**），
 label 改「宽幅发散 · 抗螺旋扩圈」。抗扩圈参数保留
 （keyBloom .05 / mouseBloom 0，Wiki Malta/Implacable 依据，见六）。
+
+## 八、2026-12-28 全数据审计修正
+
+全配置审计（37 条）后修正：FDR 鱼雷 damage 4223→4233（Friendly-Helpers/wowsdb/Wiki
+鱼雷表三源一致，world.js 与 data/torpedo-bombers.csv 同改）；莱服 6 条 squadSize
+原经 {...stock} 继承 8 为虚构后备机，浩舰/公开源复查仍未查到真实中队规模，
+显式设为 =count 暂按无后备计，查到后应替换；名称小瑕 4 处（独立 Torpedo Mk.7 mod. 1*、
+基础 TBF Torpedo Mk.13-2 前缀、火箭 Panzerbrechend 2 L/4.8、RP-3 60 lb No2 Mk.I 全名）。
+白龙俯冲 penetration 300（官方 351）为有意等效穿深训练设定，用户决定保留不改。

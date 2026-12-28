@@ -20,7 +20,7 @@ Object.assign(SQUADS,{
   minRadius:[17.6,74.5],innerRadius:[13.2,35.5],maxRadius:[58,176],innerPct:25},
  'db-hakuryu':{...diveBase,carrier:'白龙',name:'J5N 天雷',nation:'jp',ammo:'AP',hp:1790,squadSize:12,
   cruise:152,minSpd:122,maxSpd:192,weapon:'Type 99 No. 80 Mk. 5',payload:1,damage:6800,
-  penetration:300,threshold:30,ricoStart:45,ricoAlways:60,releaseAt:5.1,steadyTime:4.7,
+  penetration:351,threshold:30,ricoStart:45,ricoAlways:60,releaseAt:5.1,steadyTime:4.7,
   minRadius:[17.6,70.1],innerRadius:[11.9,47.4],maxRadius:[56,168],innerPct:75},
  'db-richthofen':{...diveBase,carrier:'里希特霍芬',name:'Ta 152C-1/R14',nation:'de',ammo:'AP',hp:1530,squadSize:12,
   cruise:174,minSpd:144,maxSpd:214,weapon:'PC 1000',payload:1,damage:8800,penetration:331,threshold:30,
